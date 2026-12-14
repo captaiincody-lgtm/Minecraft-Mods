@@ -1,0 +1,11 @@
+{
+  "block.easytoolsexpanded.workbench": "Workbench",
+  "container.easytoolsexpanded.workbench": "Workbench",
+  "itemGroup.easytoolsexpanded": "Easy Tools Expanded",
+  "gui.easytoolsexpanded.tab.craft": "Craft",
+  "gui.easytoolsexpanded.tab.repair": "Repair",
+  "gui.easytoolsexpanded.craft.line1": "Tool parts and assembly",
+  "gui.easytoolsexpanded.craft.line2": "arrive in the next update.",
+  "gui.easytoolsexpanded.repair.line1": "Material bank and repairs",
+  "gui.easytoolsexpanded.repair.line2": "arrive in a later update."
+}

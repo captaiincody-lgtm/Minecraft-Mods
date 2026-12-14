@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "minecraft:crafting_table",
+    "C": "#c:cobblestones",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "PTP",
+    "C C",
+    "P P"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:workbench"
+  }
+}

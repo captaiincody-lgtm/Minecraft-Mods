@@ -1,0 +1,130 @@
+package com.captaincody.easytoolsexpanded.block;
+
+import com.captaincody.easytoolsexpanded.menu.WorkbenchMenu;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * The Workbench: a 2-block-wide table that works like a bed.
+ * <ul>
+ *   <li>The player places the MAIN half; the SIDE half appears to the player's right.</li>
+ *   <li>Breaking either half removes both. Only MAIN drops the item (see the loot table).</li>
+ *   <li>TIER (0-3) is the upgrade level. It only changes the look for now; upgrades arrive with the material bank.</li>
+ * </ul>
+ */
+public class WorkbenchBlock extends Block {
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<WorkbenchPart> PART = EnumProperty.create("part", WorkbenchPart.class);
+    public static final int MAX_TIER = 3;
+    public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, MAX_TIER);
+
+    private static final Component TITLE = Component.translatable("container.easytoolsexpanded.workbench");
+
+    public WorkbenchBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(PART, WorkbenchPart.MAIN)
+                .setValue(TIER, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, PART, TIER);
+    }
+
+    /**
+     * The direction from this half to the other half.
+     * FACING points toward the player who placed it, so the player's right-hand side
+     * is FACING rotated counter-clockwise.
+     */
+    public static Direction directionToOtherHalf(BlockState state) {
+        Direction facing = state.getValue(FACING);
+        return state.getValue(PART) == WorkbenchPart.MAIN ? facing.getCounterClockWise() : facing.getClockWise();
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction facing = context.getHorizontalDirection().getOpposite();
+        BlockPos sidePos = context.getClickedPos().relative(facing.getCounterClockWise());
+        Level level = context.getLevel();
+
+        // No room for the second half: don't place at all.
+        if (!level.getWorldBorder().isWithinBounds(sidePos) || !level.getBlockState(sidePos).canBeReplaced(context)) {
+            return null;
+        }
+        return this.defaultBlockState().setValue(FACING, facing);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide()) {
+            BlockPos sidePos = pos.relative(directionToOtherHalf(state));
+            level.setBlock(sidePos, state.setValue(PART, WorkbenchPart.SIDE), Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess,
+            BlockPos pos, Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+        if (direction == directionToOtherHalf(state)) {
+            boolean otherHalfIntact = neighbourState.is(this) && neighbourState.getValue(PART) != state.getValue(PART);
+            // If the other half is gone, this half goes too.
+            return otherHalfIntact ? state : Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighbourPos, neighbourState, random);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        // In creative, breaking the SIDE half must not make the MAIN half drop an item (same trick as beds).
+        if (!level.isClientSide() && player.preventsBlockDrops() && state.getValue(PART) == WorkbenchPart.SIDE) {
+            BlockPos mainPos = pos.relative(directionToOtherHalf(state));
+            BlockState mainState = level.getBlockState(mainPos);
+            if (mainState.is(this) && mainState.getValue(PART) == WorkbenchPart.MAIN) {
+                level.setBlock(mainPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, mainPos, Block.getId(mainState));
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!level.isClientSide()) {
+            player.openMenu(new SimpleMenuProvider(
+                    (containerId, playerInventory, p) -> new WorkbenchMenu(containerId, playerInventory, ContainerLevelAccess.create(level, pos)),
+                    TITLE));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+}
