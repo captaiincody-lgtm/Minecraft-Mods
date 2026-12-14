@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,part=main,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_main_t0"
+    },
+    "facing=north,part=main,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_main_t1"
+    },
+    "facing=north,part=main,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_main_t2"
+    },
+    "facing=north,part=main,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_main_t3"
+    },
+    "facing=north,part=side,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_side_t0"
+    },
+    "facing=north,part=side,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_side_t1"
+    },
+    "facing=north,part=side,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_side_t2"
+    },
+    "facing=north,part=side,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_side_t3"
+    },
+    "facing=east,part=main,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_main_t0",
+      "y": 90
+    },
+    "facing=east,part=main,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_main_t1",
+      "y": 90
+    },
+    "facing=east,part=main,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_main_t2",
+      "y": 90
+    },
+    "facing=east,part=main,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_main_t3",
+      "y": 90
+    },
+    "facing=east,part=side,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_side_t0",
+      "y": 90
+    },
+    "facing=east,part=side,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_side_t1",
+      "y": 90
+    },
+    "facing=east,part=side,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_side_t2",
+      "y": 90
+    },
+    "facing=east,part=side,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_side_t3",
+      "y": 90
+    },
+    "facing=south,part=main,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_main_t0",
+      "y": 180
+    },
+    "facing=south,part=main,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_main_t1",
+      "y": 180
+    },
+    "facing=south,part=main,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_main_t2",
+      "y": 180
+    },
+    "facing=south,part=main,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_main_t3",
+      "y": 180
+    },
+    "facing=south,part=side,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_side_t0",
+      "y": 180
+    },
+    "facing=south,part=side,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_side_t1",
+      "y": 180
+    },
+    "facing=south,part=side,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_side_t2",
+      "y": 180
+    },
+    "facing=south,part=side,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_side_t3",
+      "y": 180
+    },
+    "facing=west,part=main,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_main_t0",
+      "y": 270
+    },
+    "facing=west,part=main,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_main_t1",
+      "y": 270
+    },
+    "facing=west,part=main,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_main_t2",
+      "y": 270
+    },
+    "facing=west,part=main,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_main_t3",
+      "y": 270
+    },
+    "facing=west,part=side,tier=0": {
+      "model": "easytoolsexpanded:block/workbench_side_t0",
+      "y": 270
+    },
+    "facing=west,part=side,tier=1": {
+      "model": "easytoolsexpanded:block/workbench_side_t1",
+      "y": 270
+    },
+    "facing=west,part=side,tier=2": {
+      "model": "easytoolsexpanded:block/workbench_side_t2",
+      "y": 270
+    },
+    "facing=west,part=side,tier=3": {
+      "model": "easytoolsexpanded:block/workbench_side_t3",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "easytoolsexpanded:block/workbench_front_t0",
+    "down": "easytoolsexpanded:block/workbench_bottom",
+    "up": "easytoolsexpanded:block/workbench_top_main_t0",
+    "north": "easytoolsexpanded:block/workbench_front_t0",
+    "south": "easytoolsexpanded:block/workbench_end_t0",
+    "east": "easytoolsexpanded:block/workbench_end_t0",
+    "west": "easytoolsexpanded:block/workbench_end_t0"
+  }
+}
