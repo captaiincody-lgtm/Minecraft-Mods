@@ -30,10 +30,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private Button repairTabButton;
 
     public WorkbenchScreen(WorkbenchMenu menu, Inventory playerInventory, Component title) {
+        // Default container size (176 x 166) and label positions match the vanilla layout we use.
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
-        this.inventoryLabelY = this.imageHeight - 94;
     }
 
     @Override
