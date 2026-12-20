@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
  *                  X
  *                  X
  * </pre>
+ * Armor uses the vanilla armor shapes (helmet XXX/X.X, chestplate X.X/XXX/XXX, leggings XXX/X.X/X.X,
+ * boots X.X/X.X) and comes out finished, from copper up.
  * Every filled cell must be the same material. Each craft uses one item per filled cell.
  */
 public final class PartRecipes {
@@ -29,13 +32,19 @@ public final class PartRecipes {
     private static final Set<Cell> AXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0));
     private static final Set<Cell> AXE_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 1));
     private static final Set<Cell> HOE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1));
+    private static final Set<Cell> HELMET_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
+    private static final Set<Cell> CHESTPLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 1),
+            new Cell(1, 2), new Cell(2, 0), new Cell(2, 1), new Cell(2, 2));
+    private static final Set<Cell> LEGGINGS_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0),
+            new Cell(1, 2), new Cell(2, 0), new Cell(2, 2));
+    private static final Set<Cell> BOOTS_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
 
     private record Cell(int row, int col) {}
 
     private PartRecipes() {}
 
-    /** The part the grid makes, or {@link ItemStack#EMPTY}. The grid container must have 9 slots. */
-    public static ItemStack match(Container grid) {
+    /** The part or armor piece the grid makes, or {@link ItemStack#EMPTY}. The grid container must have 9 slots. */
+    public static ItemStack match(Container grid, HolderLookup.Provider registries) {
         List<Cell> cells = new ArrayList<>();
         List<ItemStack> stacks = new ArrayList<>();
         for (int i = 0; i < 9; i++) {
@@ -67,6 +76,15 @@ public final class PartRecipes {
                 return ToolBuilder.buildPart(PartType.SWORD_BLADE, material, 1);
             }
             Set<Cell> shape = normalise(cells);
+            if (ArmorStats.hasArmor(material)) {
+                ArmorPiece piece = shape.equals(HELMET_SHAPE) ? ArmorPiece.HELMET
+                        : shape.equals(CHESTPLATE_SHAPE) ? ArmorPiece.CHESTPLATE
+                        : shape.equals(LEGGINGS_SHAPE) ? ArmorPiece.LEGGINGS
+                        : shape.equals(BOOTS_SHAPE) ? ArmorPiece.BOOTS : null;
+                if (piece != null) {
+                    return ToolBuilder.buildArmor(piece, material, registries);
+                }
+            }
             if (shape.equals(PICKAXE_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.PICKAXE_HEAD, material, 1);
             }

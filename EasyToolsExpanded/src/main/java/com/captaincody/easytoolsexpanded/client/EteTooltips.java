@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
+import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.PartType;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
@@ -68,6 +69,21 @@ public final class EteTooltips {
             if (tool != ToolType.SWORD) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
                         format(ToolBuilder.miningSpeed(material, rod))).withStyle(ChatFormatting.GRAY));
+            }
+            int max = stack.getMaxDamage();
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.durability",
+                    max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
+                    material.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (ArmorPiece.of(stack.getItem()) != null) {
+            if (ToolBuilder.isBroken(stack)) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.broken_armor", material.displayName())
+                        .withStyle(ChatFormatting.RED));
+            }
+            lines.add(tierLine(material));
+            if (material.builtInBonus() > 0) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.bonus_health",
+                        format(material.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL)).withStyle(ChatFormatting.AQUA));
             }
             int max = stack.getMaxDamage();
             lines.add(Component.translatable("tooltip.easytoolsexpanded.durability",

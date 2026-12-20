@@ -12,7 +12,8 @@ import net.minecraft.world.item.ItemStack;
  * Durability rules: tools never disappear (they turn Broken at their last point of durability), and
  * repairs cost grams in exact proportion to the damage.
  *
- * <pre>cost (g) = ceil(damage / max durability * items in head * 90)</pre>
+ * <pre>cost (g) = ceil(damage / max durability * items it took to make * 90)</pre>
+ * (a tool's head, or an armor piece).
  */
 public final class Repairs {
     private Repairs() {}
@@ -24,7 +25,7 @@ public final class Repairs {
      * If the hit would destroy the tool, the tool keeps 1 durability and turns Broken instead.
      */
     public static int onDamage(ItemStack stack, int amount, LivingEntity entity) {
-        if (!ToolBuilder.isTool(stack)) {
+        if (!ToolBuilder.isGear(stack)) {
             return amount;
         }
         if (ToolBuilder.isBroken(stack)) {
@@ -50,12 +51,12 @@ public final class Repairs {
 
     // ---------------------------------------------------------------- repairing
 
-    /** Grams of the head material needed to repair {@code damage} points on this tool. */
-    public static int cost(ToolType type, int damage, int maxDamage) {
+    /** Grams of material needed to repair {@code damage} points on gear that took {@code items} items to make. */
+    public static int cost(int items, int damage, int maxDamage) {
         if (damage <= 0 || maxDamage <= 0) {
             return 0;
         }
-        double grams = (double) damage / maxDamage * type.headCost() * EteMaterial.GRAMS_PER_ITEM;
+        double grams = (double) damage / maxDamage * items * EteMaterial.GRAMS_PER_ITEM;
         return (int) Math.ceil(grams);
     }
 
@@ -70,8 +71,8 @@ public final class Repairs {
 
     /** Plan the biggest repair the bank can pay for. */
     public static Plan plan(ItemStack stack, int gramsAvailable) {
-        ToolType type = ToolType.of(stack.getItem());
-        if (type == null || !ToolBuilder.isTool(stack)) {
+        int items = ToolBuilder.repairItemCost(stack);
+        if (items <= 0 || !ToolBuilder.isGear(stack)) {
             return Plan.NONE;
         }
         int max = stack.getMaxDamage();
@@ -79,30 +80,27 @@ public final class Repairs {
         if (damage <= 0) {
             return Plan.NONE;
         }
-        int fullCost = cost(type, damage, max);
+        int fullCost = cost(items, damage, max);
         if (gramsAvailable >= fullCost) {
             return new Plan(damage, fullCost, true);
         }
         // Partial: as many durability points as the grams cover.
-        double gramsPerPoint = (double) type.headCost() * EteMaterial.GRAMS_PER_ITEM / max;
+        double gramsPerPoint = (double) items * EteMaterial.GRAMS_PER_ITEM / max;
         int points = (int) Math.floor(gramsAvailable / gramsPerPoint);
-        while (points > 0 && cost(type, points, max) > gramsAvailable) {
+        while (points > 0 && cost(items, points, max) > gramsAvailable) {
             points--;
         }
         if (points <= 0) {
             return new Plan(0, fullCost, false);
         }
-        return new Plan(points, cost(type, points, max), false);
+        return new Plan(points, cost(items, points, max), false);
     }
 
     /** Apply a planned repair to the stack (the caller takes the grams from the bank). */
     public static void apply(ItemStack stack, Plan plan, net.minecraft.core.HolderLookup.Provider registries) {
         stack.setDamageValue(Math.max(0, stack.getDamageValue() - plan.repairedDamage()));
         if (ToolBuilder.isBroken(stack)) {
-            ToolType type = ToolType.of(stack.getItem());
-            EteMaterial head = ToolBuilder.materialOf(stack).orElseThrow();
-            EteMaterial rod = ToolBuilder.rodMaterialOf(stack).orElse(EteMaterial.WOOD);
-            ToolBuilder.applyWorkingStats(stack, type, head, rod, registries);
+            ToolBuilder.restoreWorkingStats(stack, registries);
         }
     }
 }

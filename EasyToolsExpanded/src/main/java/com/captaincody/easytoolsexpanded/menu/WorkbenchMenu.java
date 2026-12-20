@@ -56,6 +56,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_CRAFT_TAB = 2;
     public static final int BUTTON_REPAIR_TAB = 3;
     public static final int BUTTON_UPGRADE = 4;
+    public static final int BUTTON_REPAIR_ARMOR = 5;
 
     // Layout (pixels from the panel's top-left corner).
     public static final int GRID_X = 8;
@@ -133,7 +134,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         this.addSlot(new RepairTabSlot(this.repairInputs, 1, REPAIR_X, REPAIR_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return ToolBuilder.isTool(stack);
+                return ToolBuilder.isGear(stack);
             }
 
             @Override
@@ -158,7 +159,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container container) {
         if (container == this.grid) {
-            this.partResult.setItem(0, PartRecipes.match(this.grid));
+            this.partResult.setItem(0, PartRecipes.match(this.grid, this.player.level().registryAccess()));
         } else if (container == this.assembly) {
             this.toolResult.setItem(0, this.assembledTool());
         }
@@ -235,6 +236,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             case BUTTON_REPAIR_TAB -> this.craftTabVisible = false;
             case BUTTON_SHRED -> this.shred();
             case BUTTON_REPAIR -> this.repair();
+            case BUTTON_REPAIR_ARMOR -> this.repairWornArmor();
             case BUTTON_UPGRADE -> {
                 if (this.bench != null && this.bench.tryUpgrade()) {
                     this.broadcastChanges();
@@ -281,6 +283,49 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         this.broadcastChanges();
     }
 
+    /** ETE armor the player is wearing that needs repair, head to feet. */
+    public java.util.List<ItemStack> wornArmorNeedingRepair() {
+        java.util.List<ItemStack> worn = new java.util.ArrayList<>();
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            ItemStack stack = this.player.getItemBySlot(slot);
+            if (ToolBuilder.isArmor(stack) && stack.getDamageValue() > 0) {
+                worn.add(stack);
+            }
+        }
+        return worn;
+    }
+
+    /** Total grams to fully repair all worn ETE armor, and whether the bank covers all of it. */
+    public int wornArmorRepairCost() {
+        int total = 0;
+        for (ItemStack stack : this.wornArmorNeedingRepair()) {
+            total += Repairs.cost(ToolBuilder.repairItemCost(stack), stack.getDamageValue(), stack.getMaxDamage());
+        }
+        return total;
+    }
+
+    /** Repair the armor the player is wearing, piece by piece, as far as the bank allows. */
+    private void repairWornArmor() {
+        if (this.bench == null) {
+            return;
+        }
+        boolean changed = false;
+        for (ItemStack stack : this.wornArmorNeedingRepair()) {
+            EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+            Repairs.Plan plan = material == null ? Repairs.Plan.NONE : Repairs.plan(stack, this.bench.getGrams(material));
+            if (plan.possible()) {
+                this.bench.spendGrams(material, plan.grams());
+                Repairs.apply(stack, plan, this.player.level().registryAccess());
+                changed = true;
+            }
+        }
+        if (changed) {
+            this.broadcastChanges();
+        }
+    }
+
     // ---------------------------------------------------------------- tabs
 
     public boolean isCraftTabVisible() {
@@ -313,7 +358,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             }
         } else if (!this.craftTabVisible) {
             // Repair tab: tools to the repair slot, materials to the shred slot.
-            if (ToolBuilder.isTool(stack)) {
+            if (ToolBuilder.isGear(stack)) {
                 if (!this.moveItemStackTo(stack, REPAIR, REPAIR + 1, false)) {
                     return ItemStack.EMPTY;
                 }
