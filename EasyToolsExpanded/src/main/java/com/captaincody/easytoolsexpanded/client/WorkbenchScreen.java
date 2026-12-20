@@ -2,9 +2,14 @@ package com.captaincody.easytoolsexpanded.client;
 
 import static com.captaincody.easytoolsexpanded.menu.WorkbenchMenu.HEAD_X;
 import static com.captaincody.easytoolsexpanded.menu.WorkbenchMenu.PART_RESULT_Y;
+import static com.captaincody.easytoolsexpanded.menu.WorkbenchMenu.SHRED_X;
+import static com.captaincody.easytoolsexpanded.menu.WorkbenchMenu.SHRED_Y;
 import static com.captaincody.easytoolsexpanded.menu.WorkbenchMenu.TOOL_RESULT_Y;
 
 import com.captaincody.easytoolsexpanded.menu.WorkbenchMenu;
+import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+import com.captaincody.easytoolsexpanded.tool.Repairs;
+import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -12,10 +17,12 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The Workbench screen with two tabs.
- * Craft: 3x3 grid -> part, and head + rod -> tool. Repair: placeholder until the material bank (milestone 3).
+ * Craft: 3x3 grid -> part, and head + rod -> tool.
+ * Repair: bank meters, a shred slot with a Shred button, and a repair slot with a Repair button that shows its cost.
  * The panel is drawn in code for now; a proper texture can replace it later.
  */
 public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
@@ -27,6 +34,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private static final int SLOT_FILL = 0xFF8B8B8B;
     private static final int TEXT = 0xFF404040;
     private static final int ARROW = 0xFF8B8B8B;
+    private static final int GOOD = 0xFF2E7D32;
+    private static final int BAD = 0xFFB71C1C;
 
     private static final int TAB_WIDTH = 60;
     private static final int TAB_HEIGHT = 20;
@@ -34,6 +43,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private Tab tab = Tab.CRAFT;
     private Button craftTabButton;
     private Button repairTabButton;
+    private Button shredButton;
+    private Button repairButton;
 
     public WorkbenchScreen(WorkbenchMenu menu, Inventory playerInventory, Component title) {
         // Default container size (176 x 166) and label positions match the vanilla layout we use.
@@ -53,15 +64,44 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
                 .pos(this.leftPos + TAB_WIDTH + 2, this.topPos - TAB_HEIGHT)
                 .size(TAB_WIDTH, TAB_HEIGHT)
                 .build());
+        this.shredButton = this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.easytoolsexpanded.shred"), b -> this.press(WorkbenchMenu.BUTTON_SHRED))
+                .pos(this.leftPos + SHRED_X + 22, this.topPos + SHRED_Y - 1)
+                .size(50, 18)
+                .build());
+        this.repairButton = this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.easytoolsexpanded.repair"), b -> this.press(WorkbenchMenu.BUTTON_REPAIR))
+                .pos(this.leftPos + 98, this.topPos + 38)
+                .size(70, 18)
+                .build());
         this.setTab(this.tab);
+    }
+
+    /** Tell the server a button was pressed (it does the shredding / repairing). */
+    private void press(int buttonId) {
+        if (this.minecraft != null && this.minecraft.gameMode != null) {
+            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, buttonId);
+        }
     }
 
     private void setTab(Tab newTab) {
         this.tab = newTab;
         this.menu.setCraftTabVisible(newTab == Tab.CRAFT);
+        this.press(newTab == Tab.CRAFT ? WorkbenchMenu.BUTTON_CRAFT_TAB : WorkbenchMenu.BUTTON_REPAIR_TAB);
         // The selected tab's button is greyed out, so it reads as "you are here".
         this.craftTabButton.active = newTab != Tab.CRAFT;
         this.repairTabButton.active = newTab != Tab.REPAIR;
+        this.shredButton.visible = newTab == Tab.REPAIR;
+        this.repairButton.visible = newTab == Tab.REPAIR;
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (this.tab == Tab.REPAIR) {
+            this.shredButton.active = !this.menu.getSlot(WorkbenchMenu.SHRED).getItem().isEmpty();
+            this.repairButton.active = this.menu.repairPlan().possible();
+        }
     }
 
     @Override
@@ -90,11 +130,45 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             graphics.text(this.font, "+", x + HEAD_X + 5, y + 39, TEXT);
             drawArrow(graphics, x + 134, y + TOOL_RESULT_Y + 4);
         } else {
-            int textX = x + 8;
-            int textY = y + 22;
-            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.repair.line1"), textX, textY, TEXT);
-            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.repair.line2"), textX, textY + 12, TEXT);
+            this.drawRepairTab(graphics, x, y);
         }
+    }
+
+    private void drawRepairTab(GuiGraphicsExtractor graphics, int x, int y) {
+        // Bank meters: one line per material.
+        int capacity = this.menu.getCapacity();
+        int lineY = y + 17;
+        for (EteMaterial material : EteMaterial.ALL) {
+            Component line = Component.translatable("gui.easytoolsexpanded.bank_line",
+                    material.displayName(), this.menu.getGrams(material), capacity);
+            graphics.text(this.font, line, x + 8, lineY, TEXT);
+            lineY += 10;
+        }
+
+        // Repair cost under the Repair button.
+        ItemStack stack = this.menu.getRepairItem();
+        EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+        if (material == null) {
+            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.repair_hint"), x + 98, y + 60, TEXT);
+            return;
+        }
+        Repairs.Plan plan = this.menu.repairPlan();
+        Component costLine;
+        int color;
+        if (stack.getDamageValue() == 0) {
+            costLine = Component.translatable("gui.easytoolsexpanded.repair_full");
+            color = GOOD;
+        } else if (plan.full()) {
+            costLine = Component.translatable("gui.easytoolsexpanded.repair_cost", plan.grams(), material.displayName());
+            color = GOOD;
+        } else if (plan.possible()) {
+            costLine = Component.translatable("gui.easytoolsexpanded.repair_partial", plan.grams(), material.displayName());
+            color = TEXT;
+        } else {
+            costLine = Component.translatable("gui.easytoolsexpanded.repair_need", plan.grams(), material.displayName());
+            color = BAD;
+        }
+        graphics.text(this.font, costLine, x + 98, y + 60, color);
     }
 
     private static void drawSlot(GuiGraphicsExtractor graphics, int x, int y) {

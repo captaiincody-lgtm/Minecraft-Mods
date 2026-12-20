@@ -3,8 +3,10 @@ package com.captaincody.easytoolsexpanded.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.PartType;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
@@ -31,6 +33,20 @@ public final class EteTooltips {
         ItemStack stack = event.getItemStack();
         List<Component> lines = new ArrayList<>();
 
+        // A Workbench item that carries a material bank.
+        Map<String, Integer> bank = stack.get(ModDataComponents.BANK.get());
+        if (bank != null && !bank.isEmpty()) {
+            for (EteMaterial m : EteMaterial.ALL) {
+                int grams = bank.getOrDefault(m.id(), 0);
+                if (grams > 0) {
+                    lines.add(Component.translatable("tooltip.easytoolsexpanded.bank", m.displayName(), grams)
+                            .withStyle(ChatFormatting.GRAY));
+                }
+            }
+            event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
+            return;
+        }
+
         ToolType tool = ToolType.of(stack.getItem());
         PartType part = PartType.of(stack);
         EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
@@ -40,6 +56,10 @@ public final class EteTooltips {
 
         if (tool != null) {
             EteMaterial rod = ToolBuilder.rodMaterialOf(stack).orElse(EteMaterial.WOOD);
+            if (ToolBuilder.isBroken(stack)) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.broken", material.displayName())
+                        .withStyle(ChatFormatting.RED));
+            }
             lines.add(tierLine(material));
             lines.add(rodLine(rod));
             if (tool != ToolType.SWORD) {

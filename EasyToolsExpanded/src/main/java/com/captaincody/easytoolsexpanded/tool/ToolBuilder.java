@@ -77,17 +77,37 @@ public final class ToolBuilder {
 
     public static ItemStack buildTool(ToolType type, EteMaterial head, EteMaterial rod, HolderLookup.Provider registries) {
         ItemStack stack = new ItemStack(type.item());
-        HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
-
         stack.set(ModDataComponents.MATERIAL.get(), head.id());
         stack.set(ModDataComponents.ROD_MATERIAL.get(), rod.id());
         stack.set(DataComponents.ITEM_NAME,
                 Component.translatable("item.easytoolsexpanded." + type.id() + ".named", head.displayName()));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(head.id(), rod.id()), List.of()));
-
         stack.set(DataComponents.MAX_DAMAGE, durability(head, rod));
         stack.set(DataComponents.DAMAGE, 0);
+        applyWorkingStats(stack, type, head, rod, registries);
+        // Repairs happen only at the Workbench, never in an anvil.
+        stack.remove(DataComponents.REPAIRABLE);
+        return stack;
+    }
+
+    /** Whether this stack is an assembled ETE tool. */
+    public static boolean isTool(ItemStack stack) {
+        return ToolType.of(stack.getItem()) != null && materialOf(stack).isPresent();
+    }
+
+    public static boolean isBroken(ItemStack stack) {
+        return stack.has(ModDataComponents.BROKEN.get());
+    }
+
+    /**
+     * Mining rules, attack stats and the normal (un-cracked) model. Used when a tool is built and when a
+     * broken tool is repaired.
+     */
+    public static void applyWorkingStats(ItemStack stack, ToolType type, EteMaterial head, EteMaterial rod,
+            HolderLookup.Provider registries) {
+        HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
+        stack.remove(ModDataComponents.BROKEN.get());
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of()));
         stack.set(DataComponents.TOOL, toolRules(type, head, rod, blocks));
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
@@ -97,10 +117,19 @@ public final class ToolBuilder {
                         new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedModifier(type, head, rod), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .build());
+    }
 
-        // Repairs happen only at the Workbench, never in an anvil.
-        stack.remove(DataComponents.REPAIRABLE);
-        return stack;
+    /**
+     * Turn a tool Broken: it mines like a bare hand (10% faster), deals hand damage, takes no more wear,
+     * and shows the cracked model. Its head, rod and durability stay, so a repair restores it.
+     */
+    public static void applyBrokenStats(ItemStack stack) {
+        stack.set(ModDataComponents.BROKEN.get(), net.minecraft.util.Unit.INSTANCE);
+        stack.set(DataComponents.TOOL, new Tool(List.of(), 1.1F, 0, true));
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        CustomModelData model = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+        List<String> strings = model != null ? model.strings() : List.of();
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), strings, List.of()));
     }
 
     private static Tool toolRules(ToolType type, EteMaterial head, EteMaterial rod, HolderGetter<Block> blocks) {

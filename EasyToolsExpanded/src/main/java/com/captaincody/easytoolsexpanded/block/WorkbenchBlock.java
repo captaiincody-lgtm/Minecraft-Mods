@@ -19,7 +19,9 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -32,10 +34,11 @@ import net.minecraft.world.phys.BlockHitResult;
  * <ul>
  *   <li>The player places the MAIN half; the SIDE half appears to the player's right.</li>
  *   <li>Breaking either half removes both. Only MAIN drops the item (see the loot table).</li>
- *   <li>TIER (0-3) is the upgrade level. It only changes the look for now; upgrades arrive with the material bank.</li>
+ *   <li>TIER (0-3) is the upgrade level: it sets the look and the bank's capacity. Upgrading arrives in milestone 4.</li>
+ *   <li>The MAIN half holds the {@link WorkbenchBlockEntity} with the material bank.</li>
  * </ul>
  */
-public class WorkbenchBlock extends Block {
+public class WorkbenchBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<WorkbenchPart> PART = EnumProperty.create("part", WorkbenchPart.class);
     public static final int MAX_TIER = 3;
@@ -64,6 +67,16 @@ public class WorkbenchBlock extends Block {
     public static Direction directionToOtherHalf(BlockState state) {
         Direction facing = state.getValue(FACING);
         return state.getValue(PART) == WorkbenchPart.MAIN ? facing.getCounterClockWise() : facing.getClockWise();
+    }
+
+    /** Position of the MAIN half, which owns the block entity. */
+    public static BlockPos mainPos(BlockState state, BlockPos pos) {
+        return state.getValue(PART) == WorkbenchPart.MAIN ? pos : pos.relative(directionToOtherHalf(state));
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(PART) == WorkbenchPart.MAIN ? new WorkbenchBlockEntity(pos, state) : null;
     }
 
     @Override
@@ -116,9 +129,13 @@ public class WorkbenchBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider(
-                    (containerId, playerInventory, p) -> new WorkbenchMenu(containerId, playerInventory, ContainerLevelAccess.create(level, pos)),
-                    TITLE));
+            BlockPos main = mainPos(state, pos);
+            if (level.getBlockEntity(main) instanceof WorkbenchBlockEntity bench) {
+                player.openMenu(new SimpleMenuProvider(
+                        (containerId, playerInventory, p) -> new WorkbenchMenu(containerId, playerInventory,
+                                ContainerLevelAccess.create(level, main), bench),
+                        TITLE));
+            }
         }
         return InteractionResult.SUCCESS;
     }
