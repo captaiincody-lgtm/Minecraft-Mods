@@ -58,9 +58,9 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
     private final ContainerLevelAccess access;
     private final Player player;
-    private final SimpleContainer grid = new SimpleContainer(9);
+    private final SimpleContainer grid = new NotifyingContainer(9);
     private final SimpleContainer partResult = new SimpleContainer(1);
-    private final SimpleContainer assembly = new SimpleContainer(2);
+    private final SimpleContainer assembly = new NotifyingContainer(2);
     private final SimpleContainer toolResult = new SimpleContainer(1);
 
     /** Client-side only: whether the Craft tab is showing. Hidden slots can't be clicked. */
@@ -105,9 +105,6 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; ++col) {
             this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
         }
-
-        this.grid.addListener(this::slotsChanged);
-        this.assembly.addListener(this::slotsChanged);
     }
 
     // ---------------------------------------------------------------- results
@@ -223,7 +220,20 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         });
     }
 
-    // ---------------------------------------------------------------- slot types
+    // ---------------------------------------------------------------- containers and slot types
+
+    /** An input container that tells the menu whenever its contents change, so the result updates. */
+    private class NotifyingContainer extends SimpleContainer {
+        NotifyingContainer(int size) {
+            super(size);
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            WorkbenchMenu.this.slotsChanged(this);
+        }
+    }
 
     /** A slot that only exists while the Craft tab is showing. */
     private class CraftTabSlot extends Slot {
