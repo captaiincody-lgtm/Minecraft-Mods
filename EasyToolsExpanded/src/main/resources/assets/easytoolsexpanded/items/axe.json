@@ -1,71 +1,149 @@
 {
   "model": {
-    "type": "minecraft:composite",
-    "models": [
-      {
-        "type": "minecraft:select",
-        "property": "minecraft:custom_model_data",
-        "index": 1,
-        "cases": [
-          {
-            "when": "wood",
-            "model": {
-              "type": "minecraft:model",
-              "model": "easytoolsexpanded:item/tool/rod_wood"
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_stone"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_iron"
+              }
             }
-          },
-          {
-            "when": "stone",
-            "model": {
-              "type": "minecraft:model",
-              "model": "easytoolsexpanded:item/tool/rod_stone"
-            }
-          },
-          {
-            "when": "iron",
-            "model": {
-              "type": "minecraft:model",
-              "model": "easytoolsexpanded:item/tool/rod_iron"
-            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/tool/rod_wood"
           }
-        ],
-        "fallback": {
-          "type": "minecraft:model",
-          "model": "easytoolsexpanded:item/tool/rod_wood"
-        }
-      },
-      {
-        "type": "minecraft:select",
-        "property": "minecraft:custom_model_data",
-        "index": 0,
-        "cases": [
-          {
-            "when": "wood",
-            "model": {
-              "type": "minecraft:model",
-              "model": "easytoolsexpanded:item/tool/axe_head_wood"
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_stone"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_iron"
+              }
             }
-          },
-          {
-            "when": "stone",
-            "model": {
-              "type": "minecraft:model",
-              "model": "easytoolsexpanded:item/tool/axe_head_stone"
-            }
-          },
-          {
-            "when": "iron",
-            "model": {
-              "type": "minecraft:model",
-              "model": "easytoolsexpanded:item/tool/axe_head_iron"
-            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/tool/axe_head_wood"
           }
-        ],
-        "fallback": {
+        },
+        {
           "type": "minecraft:model",
-          "model": "easytoolsexpanded:item/tool/axe_head_wood"
+          "model": "easytoolsexpanded:item/tool/crack"
         }
-      }
-    ]
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_stone"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_iron"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/tool/rod_wood"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_stone"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_iron"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/tool/axe_head_wood"
+          }
+        }
+      ]
+    }
   }
 }

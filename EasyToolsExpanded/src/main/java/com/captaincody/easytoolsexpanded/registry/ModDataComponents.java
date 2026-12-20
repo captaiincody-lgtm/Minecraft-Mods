@@ -9,8 +9,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Unit;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,8 +26,8 @@ public final class ModDataComponents {
             "rod_material", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
     /** Present on a tool that hit 0 durability: it works like a bare hand until repaired. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> BROKEN = COMPONENTS.registerComponentType(
-            "broken", b -> b.persistent(Codec.unit(Unit.INSTANCE)).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> BROKEN = COMPONENTS.registerComponentType(
+            "broken", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     /** Grams per material stored in a Workbench; kept on the item when the bench is broken. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Map<String, Integer>>> BANK = COMPONENTS.registerComponentType(

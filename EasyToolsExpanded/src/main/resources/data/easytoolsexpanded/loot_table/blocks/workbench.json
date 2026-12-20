@@ -7,7 +7,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "easytoolsexpanded:workbench"
+          "name": "easytoolsexpanded:workbench",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "easytoolsexpanded:bank"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

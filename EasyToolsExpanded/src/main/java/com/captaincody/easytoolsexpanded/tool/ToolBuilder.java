@@ -95,7 +95,7 @@ public final class ToolBuilder {
     }
 
     public static boolean isBroken(ItemStack stack) {
-        return stack.has(ModDataComponents.BROKEN.get());
+        return Boolean.TRUE.equals(stack.get(ModDataComponents.BROKEN.get()));
     }
 
     /**
@@ -124,7 +124,7 @@ public final class ToolBuilder {
      * and shows the cracked model. Its head, rod and durability stay, so a repair restores it.
      */
     public static void applyBrokenStats(ItemStack stack) {
-        stack.set(ModDataComponents.BROKEN.get(), net.minecraft.util.Unit.INSTANCE);
+        stack.set(ModDataComponents.BROKEN.get(), true);
         stack.set(DataComponents.TOOL, new Tool(List.of(), 1.1F, 0, true));
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         CustomModelData model = stack.get(DataComponents.CUSTOM_MODEL_DATA);

@@ -39,9 +39,10 @@ public final class Repairs {
             entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                     SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
             if (entity instanceof Player player) {
-                player.displayClientMessage(Component.translatable("message.easytoolsexpanded.broken",
+                // Action-bar message.
+                player.sendOverlayMessage(Component.translatable("message.easytoolsexpanded.broken",
                         stack.getHoverName(), ToolBuilder.materialOf(stack).map(EteMaterial::displayName).orElse(Component.empty()))
-                        .withStyle(ChatFormatting.RED), true);
+                        .withStyle(ChatFormatting.RED));
             }
         }
         return Math.max(0, remaining - 1);
