@@ -93,5 +93,9 @@
   "gui.easytoolsexpanded.repair_armor_none": "None of the armor you're wearing needs repair.",
   "gui.easytoolsexpanded.bank_title": "Bank · max %s g",
   "tooltip.easytoolsexpanded.bonus_health": "Built-in: +%s max health",
-  "tooltip.easytoolsexpanded.broken_armor": "Broken — no protection. Repair with %s at a Tool Bench"
+  "tooltip.easytoolsexpanded.broken_armor": "Broken — no protection. Repair with %s at a Tool Bench",
+  "jei.easytoolsexpanded.parts": "Tool Bench: parts & armor",
+  "jei.easytoolsexpanded.assembly": "Tool Bench: assembly",
+  "jei.easytoolsexpanded.bench_info": "Craft tab: make tool parts and armor in the 3x3 grid using the vanilla shapes, then put a head and a rod together to make a tool. Better rods add durability and speed; wood and stone rods have no downside.\n\nRepair tab: shred materials into the bench's bank (nugget 10 g, ingot or gem 90 g, block 810 g), then repair gear for exactly the grams the damage is worth. Gear that runs out of durability turns Broken instead of disappearing.\n\nUpgrades (iron, then gold, then diamond, 900 g each) double how much the bank holds.",
+  "jade.easytoolsexpanded.bench_tier": "Tier %s · holds %s g per material"
 }
