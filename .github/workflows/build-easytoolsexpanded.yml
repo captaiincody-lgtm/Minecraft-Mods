@@ -41,8 +41,10 @@ jobs:
           timeout 900 ./gradlew runGameTestServer > smoke.log 2>&1 || true
           echo "---- problems mentioning the mod or data loading ----"
           grep -nE "ERROR|WARN.*(easytoolsexpanded|Couldn't|Failed|Unknown|parse)|Exception" smoke.log | head -150 || true
+          echo "---- lines mentioning the mod (first 40) ----"
+          grep -n "easytoolsexpanded" smoke.log | head -40 || true
           echo "---- tail ----"
-          tail -n 40 smoke.log
+          tail -n 25 smoke.log
 
       - name: Upload smoke test log
         if: always()
