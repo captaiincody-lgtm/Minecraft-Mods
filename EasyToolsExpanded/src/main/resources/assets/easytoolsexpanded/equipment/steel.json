@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "easytoolsexpanded:steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "easytoolsexpanded:steel"
+      }
+    ]
+  }
+}

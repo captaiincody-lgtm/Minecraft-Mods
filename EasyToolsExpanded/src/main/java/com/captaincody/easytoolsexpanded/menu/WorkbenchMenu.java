@@ -58,24 +58,26 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_UPGRADE = 4;
     public static final int BUTTON_REPAIR_ARMOR = 5;
 
-    // Layout (pixels from the panel's top-left corner).
-    public static final int GRID_X = 8;
-    public static final int GRID_Y = 17;
-    public static final int PART_RESULT_X = 80;
-    public static final int PART_RESULT_Y = 35;
-    public static final int HEAD_X = 116;
-    public static final int HEAD_Y = 17;
-    public static final int ROD_X = 116;
-    public static final int ROD_Y = 53;
-    public static final int TOOL_RESULT_X = 152;
-    public static final int TOOL_RESULT_Y = 35;
-    public static final int SHRED_X = 8;
-    public static final int SHRED_Y = 17;
-    public static final int REPAIR_X = 116;
-    public static final int REPAIR_Y = 17;
-    public static final int INVENTORY_X = 8;
-    public static final int INVENTORY_Y = 84;
-    public static final int HOTBAR_Y = 142;
+    // Layout (pixels from the panel's top-left corner). The screen is 240 x 230.
+    public static final int WIDTH = 240;
+    public static final int HEIGHT = 230;
+    public static final int GRID_X = 14;
+    public static final int GRID_Y = 40;
+    public static final int PART_RESULT_X = 100;
+    public static final int PART_RESULT_Y = 58;
+    public static final int HEAD_X = 146;
+    public static final int HEAD_Y = 42;
+    public static final int ROD_X = 146;
+    public static final int ROD_Y = 82;
+    public static final int TOOL_RESULT_X = 204;
+    public static final int TOOL_RESULT_Y = 62;
+    public static final int SHRED_X = 12;
+    public static final int SHRED_Y = 32;
+    public static final int REPAIR_X = 12;
+    public static final int REPAIR_Y = 74;
+    public static final int INVENTORY_X = (WIDTH - 162) / 2;
+    public static final int INVENTORY_Y = HEIGHT - 82;
+    public static final int HOTBAR_Y = HEIGHT - 24;
 
     private final ContainerLevelAccess access;
     private final Player player;

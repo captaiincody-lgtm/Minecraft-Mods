@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "easytoolsexpanded:dragonsteel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "easytoolsexpanded:dragonsteel"
+      }
+    ]
+  }
+}
