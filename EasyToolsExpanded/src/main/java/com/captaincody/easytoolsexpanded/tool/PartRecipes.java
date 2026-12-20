@@ -1,0 +1,98 @@
+package com.captaincody.easytoolsexpanded.tool;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Part recipes for the Workbench's 3x3 grid. Shapes copy the vanilla tool recipes, minus the sticks:
+ * <pre>
+ *   Pickaxe head   XXX      (any row)
+ *   Axe head       XX       (or mirrored; anywhere in the grid)
+ *                  X.
+ *   Shovel head    X        (one item, anywhere)
+ *   Sword blade    X        (top and middle row of a column)
+ *                  X
+ *   Rod            .        (middle and bottom row of a column)
+ *                  X
+ *                  X
+ * </pre>
+ * Every filled cell must be the same material. Each craft uses one item per filled cell.
+ */
+public final class PartRecipes {
+    private static final Set<Cell> PICKAXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2));
+    private static final Set<Cell> AXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0));
+    private static final Set<Cell> AXE_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 1));
+
+    private record Cell(int row, int col) {}
+
+    private PartRecipes() {}
+
+    /** The part the grid makes, or {@link ItemStack#EMPTY}. The grid container must have 9 slots. */
+    public static ItemStack match(Container grid) {
+        List<Cell> cells = new ArrayList<>();
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = grid.getItem(i);
+            if (!stack.isEmpty()) {
+                cells.add(new Cell(i / 3, i % 3));
+                stacks.add(stack);
+            }
+        }
+        if (cells.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        for (EteMaterial material : EteMaterial.ALL) {
+            // Rod: two items in the middle and bottom of one column.
+            if (isColumn(cells, 1) && stacks.stream().allMatch(material::isRodIngredient)) {
+                // Planks are generous: 2 planks make 2 wooden rods (2 sticks make 1).
+                boolean allPlanks = material == EteMaterial.WOOD && stacks.stream().allMatch(s -> s.is(EteMaterial.PLANKS));
+                return ToolBuilder.buildPart(PartType.ROD, material, allPlanks ? 2 : 1);
+            }
+
+            if (!stacks.stream().allMatch(material::isHeadIngredient)) {
+                continue;
+            }
+            if (cells.size() == 1) {
+                return ToolBuilder.buildPart(PartType.SHOVEL_HEAD, material, 1);
+            }
+            if (isColumn(cells, 0)) {
+                return ToolBuilder.buildPart(PartType.SWORD_BLADE, material, 1);
+            }
+            Set<Cell> shape = normalise(cells);
+            if (shape.equals(PICKAXE_SHAPE)) {
+                return ToolBuilder.buildPart(PartType.PICKAXE_HEAD, material, 1);
+            }
+            if (shape.equals(AXE_SHAPE) || shape.equals(AXE_SHAPE_MIRRORED)) {
+                return ToolBuilder.buildPart(PartType.AXE_HEAD, material, 1);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Exactly two cells, stacked in one column, starting at {@code topRow}. */
+    private static boolean isColumn(List<Cell> cells, int topRow) {
+        if (cells.size() != 2) {
+            return false;
+        }
+        Cell a = cells.get(0);
+        Cell b = cells.get(1);
+        return a.col() == b.col() && a.row() == topRow && b.row() == topRow + 1;
+    }
+
+    /** Shift the shape so its top-left corner is at (0, 0), so it can be placed anywhere. */
+    private static Set<Cell> normalise(List<Cell> cells) {
+        int minRow = cells.stream().mapToInt(Cell::row).min().orElse(0);
+        int minCol = cells.stream().mapToInt(Cell::col).min().orElse(0);
+        Set<Cell> shape = new HashSet<>();
+        for (Cell cell : cells) {
+            shape.add(new Cell(cell.row() - minRow, cell.col() - minCol));
+        }
+        return shape;
+    }
+}

@@ -1,0 +1,58 @@
+package com.captaincody.easytoolsexpanded.tool;
+
+import com.captaincody.easytoolsexpanded.registry.ModItems;
+
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/** Tool parts crafted in the Workbench grid. Heads decide the tool type; the rod is shared by all tools. */
+public enum PartType {
+    PICKAXE_HEAD("pickaxe_head", ToolType.PICKAXE),
+    AXE_HEAD("axe_head", ToolType.AXE),
+    SHOVEL_HEAD("shovel_head", ToolType.SHOVEL),
+    SWORD_BLADE("sword_blade", ToolType.SWORD),
+    ROD("rod", null);
+
+    private final String id;
+    private final ToolType tool;
+
+    PartType(String id, ToolType tool) {
+        this.id = id;
+        this.tool = tool;
+    }
+
+    public String id() {
+        return this.id;
+    }
+
+    /** The tool this head makes, or null for the rod. */
+    public ToolType tool() {
+        return this.tool;
+    }
+
+    public boolean isHead() {
+        return this.tool != null;
+    }
+
+    public Item item() {
+        return switch (this) {
+            case PICKAXE_HEAD -> ModItems.PICKAXE_HEAD.get();
+            case AXE_HEAD -> ModItems.AXE_HEAD.get();
+            case SHOVEL_HEAD -> ModItems.SHOVEL_HEAD.get();
+            case SWORD_BLADE -> ModItems.SWORD_BLADE.get();
+            case ROD -> ModItems.ROD.get();
+        };
+    }
+
+    public static PartType of(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        for (PartType type : values()) {
+            if (stack.is(type.item())) {
+                return type;
+            }
+        }
+        return null;
+    }
+}

@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 
 import com.captaincody.easytoolsexpanded.registry.ModBlocks;
 import com.captaincody.easytoolsexpanded.registry.ModCreativeTabs;
+import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.registry.ModItems;
 import com.captaincody.easytoolsexpanded.registry.ModMenus;
 import com.mojang.logging.LogUtils;
@@ -25,6 +26,7 @@ public class EasyToolsExpanded {
     public EasyToolsExpanded(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModDataComponents.COMPONENTS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
     }
