@@ -1,0 +1,49 @@
+{
+  "tier": 9,
+  "order": 90,
+  "color": "#52B062",
+  "head_ingredient": "c:ingots/adamant",
+  "incorrect_for_drops": "easytoolsexpanded:incorrect_for_adamant_tool",
+  "tool": {
+    "durability": 4500,
+    "mining_speed": 11.0,
+    "attack_damage_bonus": 6.0,
+    "axe_damage": 5.0,
+    "axe_speed": -3.0
+  },
+  "rod": {
+    "ingredients": [
+      "c:ingots/adamant"
+    ],
+    "durability_bonus": 0.7,
+    "speed_bonus": 0.35
+  },
+  "built_in_bonus": 2,
+  "fireproof": true,
+  "shred": [
+    {
+      "tag": "c:nuggets/adamant",
+      "grams": 10
+    },
+    {
+      "tag": "c:ingots/adamant",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/adamant",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 55,
+    "defense": [
+      4,
+      9,
+      7,
+      4
+    ],
+    "toughness": 5.0,
+    "knockback_resistance": 0.15,
+    "asset": "easytoolsexpanded:adamant"
+  }
+}

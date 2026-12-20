@@ -1,0 +1,47 @@
+{
+  "tier": 6,
+  "order": 60,
+  "color": "#4FE3D2",
+  "head_ingredient": "c:gems/diamond",
+  "incorrect_for_drops": "minecraft:incorrect_for_diamond_tool",
+  "tool": {
+    "durability": 1561,
+    "mining_speed": 8.0,
+    "attack_damage_bonus": 3.0,
+    "axe_damage": 5.0,
+    "axe_speed": -3.0
+  },
+  "rod": {
+    "ingredients": [
+      "c:gems/diamond"
+    ],
+    "durability_bonus": 0.4,
+    "speed_bonus": 0.2
+  },
+  "shred": [
+    {
+      "tag": "c:nuggets/diamond",
+      "grams": 10
+    },
+    {
+      "tag": "c:gems/diamond",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/diamond",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 33,
+    "defense": [
+      3,
+      8,
+      6,
+      3
+    ],
+    "toughness": 2.0,
+    "knockback_resistance": 0.0,
+    "asset": "minecraft:diamond"
+  }
+}

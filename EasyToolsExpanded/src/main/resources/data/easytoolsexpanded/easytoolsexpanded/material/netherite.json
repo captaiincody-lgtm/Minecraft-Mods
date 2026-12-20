@@ -1,0 +1,48 @@
+{
+  "tier": 7,
+  "order": 70,
+  "color": "#5A4E55",
+  "head_ingredient": "c:ingots/netherite",
+  "incorrect_for_drops": "minecraft:incorrect_for_netherite_tool",
+  "tool": {
+    "durability": 2031,
+    "mining_speed": 9.0,
+    "attack_damage_bonus": 4.0,
+    "axe_damage": 5.0,
+    "axe_speed": -3.0
+  },
+  "rod": {
+    "ingredients": [
+      "c:ingots/netherite"
+    ],
+    "durability_bonus": 0.5,
+    "speed_bonus": 0.25
+  },
+  "fireproof": true,
+  "shred": [
+    {
+      "tag": "c:nuggets/netherite",
+      "grams": 10
+    },
+    {
+      "tag": "c:ingots/netherite",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/netherite",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 37,
+    "defense": [
+      3,
+      8,
+      6,
+      3
+    ],
+    "toughness": 3.0,
+    "knockback_resistance": 0.1,
+    "asset": "minecraft:netherite"
+  }
+}

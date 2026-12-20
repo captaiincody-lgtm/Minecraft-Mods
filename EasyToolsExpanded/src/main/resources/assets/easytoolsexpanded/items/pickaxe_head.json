@@ -84,7 +84,14 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "easytoolsexpanded:item/part/pickaxe_head_wood"
+      "model": "easytoolsexpanded:item/template/pickaxe_head",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 11184810
+        }
+      ]
     }
   }
 }

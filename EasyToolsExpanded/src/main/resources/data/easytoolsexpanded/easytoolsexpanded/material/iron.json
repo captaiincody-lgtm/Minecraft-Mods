@@ -1,0 +1,47 @@
+{
+  "tier": 4,
+  "order": 40,
+  "color": "#DCDCDC",
+  "head_ingredient": "c:ingots/iron",
+  "incorrect_for_drops": "minecraft:incorrect_for_iron_tool",
+  "tool": {
+    "durability": 250,
+    "mining_speed": 6.0,
+    "attack_damage_bonus": 2.0,
+    "axe_damage": 6.0,
+    "axe_speed": -3.1
+  },
+  "rod": {
+    "ingredients": [
+      "c:ingots/iron"
+    ],
+    "durability_bonus": 0.2,
+    "speed_bonus": 0.1
+  },
+  "shred": [
+    {
+      "tag": "c:nuggets/iron",
+      "grams": 10
+    },
+    {
+      "tag": "c:ingots/iron",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/iron",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 15,
+    "defense": [
+      2,
+      6,
+      5,
+      2
+    ],
+    "toughness": 0.0,
+    "knockback_resistance": 0.0,
+    "asset": "minecraft:iron"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "tier": 10,
+  "order": 100,
+  "color": "#C23636",
+  "head_ingredient": "c:ingots/dragonsteel",
+  "incorrect_for_drops": "easytoolsexpanded:incorrect_for_dragonsteel_tool",
+  "tool": {
+    "durability": 6500,
+    "mining_speed": 12.0,
+    "attack_damage_bonus": 7.0,
+    "axe_damage": 5.0,
+    "axe_speed": -3.0
+  },
+  "rod": {
+    "ingredients": [
+      "c:ingots/dragonsteel"
+    ],
+    "durability_bonus": 0.8,
+    "speed_bonus": 0.4
+  },
+  "built_in_bonus": 3,
+  "fireproof": true,
+  "shred": [
+    {
+      "tag": "c:nuggets/dragonsteel",
+      "grams": 10
+    },
+    {
+      "tag": "c:ingots/dragonsteel",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/dragonsteel",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 66,
+    "defense": [
+      5,
+      10,
+      8,
+      5
+    ],
+    "toughness": 6.0,
+    "knockback_resistance": 0.2,
+    "asset": "easytoolsexpanded:dragonsteel"
+  }
+}

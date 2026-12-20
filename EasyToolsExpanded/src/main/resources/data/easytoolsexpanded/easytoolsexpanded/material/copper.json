@@ -1,0 +1,47 @@
+{
+  "tier": 3,
+  "order": 30,
+  "color": "#D27A4C",
+  "head_ingredient": "c:ingots/copper",
+  "incorrect_for_drops": "minecraft:incorrect_for_copper_tool",
+  "tool": {
+    "durability": 190,
+    "mining_speed": 5.0,
+    "attack_damage_bonus": 1.0,
+    "axe_damage": 7.0,
+    "axe_speed": -3.2
+  },
+  "rod": {
+    "ingredients": [
+      "c:ingots/copper"
+    ],
+    "durability_bonus": 0.1,
+    "speed_bonus": 0.05
+  },
+  "shred": [
+    {
+      "tag": "c:nuggets/copper",
+      "grams": 10
+    },
+    {
+      "tag": "c:ingots/copper",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/copper",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 11,
+    "defense": [
+      2,
+      4,
+      3,
+      1
+    ],
+    "toughness": 0.0,
+    "knockback_resistance": 0.0,
+    "asset": "minecraft:copper"
+  }
+}
