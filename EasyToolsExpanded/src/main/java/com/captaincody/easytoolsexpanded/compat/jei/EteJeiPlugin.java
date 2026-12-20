@@ -9,6 +9,7 @@ import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
 import com.captaincody.easytoolsexpanded.tool.ArmorStats;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.PartType;
+import com.captaincody.easytoolsexpanded.tool.Plating;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 import com.captaincody.easytoolsexpanded.tool.ToolType;
 
@@ -28,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * JEI support: every Tool Bench recipe is browsable. Two categories:
@@ -53,6 +55,7 @@ public class EteJeiPlugin implements IModPlugin {
             new Shape(new String[] {".X.", ".X.", "..."}, PartType.SWORD_BLADE, null),
             new Shape(new String[] {"XX.", "...", "..."}, PartType.HOE_HEAD, null),
             new Shape(new String[] {"...", ".X.", ".X."}, PartType.ROD, null),
+            new Shape(new String[] {"XX.", "XX.", "..."}, PartType.PLATE, null),
             new Shape(new String[] {"XXX", "X.X", "..."}, null, ArmorPiece.HELMET),
             new Shape(new String[] {"X.X", "XXX", "XXX"}, null, ArmorPiece.CHESTPLATE),
             new Shape(new String[] {"XXX", "X.X", "X.X"}, null, ArmorPiece.LEGGINGS),
@@ -137,10 +140,22 @@ public class EteJeiPlugin implements IModPlugin {
                 recipes.add(new AssemblyDisplay(ToolBuilder.buildPart(headPart, head, 1), rods, results));
             }
         }
+        // Armor + plate: shown on vanilla iron armor, but any armor works.
+        for (ItemStack armor : List.of(new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_CHESTPLATE),
+                new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_BOOTS))) {
+            List<ItemStack> plates = new ArrayList<>();
+            List<ItemStack> results = new ArrayList<>();
+            for (EteMaterial plate : EteMaterial.all()) {
+                plates.add(ToolBuilder.buildPart(PartType.PLATE, plate, 1));
+                results.add(Plating.plated(armor, plate, registries));
+            }
+            recipes.add(new AssemblyDisplay(armor, plates, results));
+        }
         return recipes;
     }
 
     private static PartType headFor(ToolType tool) {
+        // (PLATE has no tool, so it never matches here.)
         for (PartType part : PartType.values()) {
             if (part.tool() == tool) {
                 return part;

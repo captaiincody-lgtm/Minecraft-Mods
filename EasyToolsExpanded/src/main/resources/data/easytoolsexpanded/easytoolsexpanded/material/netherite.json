@@ -33,16 +33,9 @@
       "grams": 810
     }
   ],
-  "armor": {
-    "durability_multiplier": 37,
-    "defense": [
-      3,
-      8,
-      6,
-      3
-    ],
-    "toughness": 3.0,
-    "knockback_resistance": 0.1,
-    "asset": "minecraft:netherite"
+  "plate": {
+    "durability_bonus": 0.8,
+    "armor": 2.5,
+    "toughness": 2.0
   }
 }

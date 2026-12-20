@@ -34,6 +34,11 @@
       "grams": 810
     }
   ],
+  "plate": {
+    "durability_bonus": 1.5,
+    "armor": 4.0,
+    "toughness": 3.5
+  },
   "armor": {
     "durability_multiplier": 66,
     "defense": [

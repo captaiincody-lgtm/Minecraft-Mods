@@ -23,5 +23,10 @@
       "tag": "c:cobblestones",
       "grams": 90
     }
-  ]
+  ],
+  "plate": {
+    "durability_bonus": 0.15,
+    "armor": 1.0,
+    "toughness": 0.0
+  }
 }

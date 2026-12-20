@@ -6,6 +6,7 @@ import com.captaincody.easytoolsexpanded.registry.ModMenus;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.PartRecipes;
 import com.captaincody.easytoolsexpanded.tool.PartType;
+import com.captaincody.easytoolsexpanded.tool.Plating;
 import com.captaincody.easytoolsexpanded.tool.Repairs;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 
@@ -117,13 +118,19 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 PartType part = PartType.of(stack);
-                return part != null && part.isHead();
+                return (part != null && part.isHead()) || Plating.isPlateable(stack);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 64;
             }
         });
         this.addSlot(new CraftTabSlot(this.assembly, 1, ROD_X, ROD_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return PartType.of(stack) == PartType.ROD;
+                PartType part = PartType.of(stack);
+                return part == PartType.ROD || part == PartType.PLATE;
             }
         });
         this.addSlot(new OutputSlot(this.toolResult, 0, TOOL_RESULT_X, TOOL_RESULT_Y, this::consumeAssembly));
@@ -171,6 +178,12 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     private ItemStack assembledTool() {
         ItemStack head = this.assembly.getItem(0);
         ItemStack rod = this.assembly.getItem(1);
+        // Armor + plate = plated armor (any armor, vanilla or modded).
+        if (Plating.isPlateable(head) && PartType.of(rod) == PartType.PLATE) {
+            return ToolBuilder.materialOf(rod)
+                    .map(plate -> Plating.plated(head, plate, this.player.level().registryAccess()))
+                    .orElse(ItemStack.EMPTY);
+        }
         PartType headType = PartType.of(head);
         if (headType == null || !headType.isHead() || PartType.of(rod) != PartType.ROD) {
             return ItemStack.EMPTY;
@@ -224,7 +237,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     /** The repair that pressing Repair would do right now. */
     public Repairs.Plan repairPlan() {
         ItemStack stack = this.getRepairItem();
-        EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+        EteMaterial material = ToolBuilder.repairMaterialOf(stack).orElse(null);
         if (material == null) {
             return Repairs.Plan.NONE;
         }
@@ -271,7 +284,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
     private void repair() {
         ItemStack stack = this.getRepairItem();
-        EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+        EteMaterial material = ToolBuilder.repairMaterialOf(stack).orElse(null);
         if (this.bench == null || material == null) {
             return;
         }
@@ -292,7 +305,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
                 net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
             ItemStack stack = this.player.getItemBySlot(slot);
-            if (ToolBuilder.isArmor(stack) && stack.getDamageValue() > 0) {
+            if ((ToolBuilder.isArmor(stack) || Plating.isPlated(stack)) && stack.getDamageValue() > 0) {
                 worn.add(stack);
             }
         }
@@ -315,7 +328,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         }
         boolean changed = false;
         for (ItemStack stack : this.wornArmorNeedingRepair()) {
-            EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+            EteMaterial material = ToolBuilder.repairMaterialOf(stack).orElse(null);
             Repairs.Plan plan = material == null ? Repairs.Plan.NONE : Repairs.plan(stack, this.bench.getGrams(material));
             if (plan.possible()) {
                 this.bench.spendGrams(material, plan.grams());
@@ -368,13 +381,14 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            // Craft tab: heads and rods go to assembly, anything else to the grid.
+            // Craft tab: heads and armor go to the first assembly slot, rods and plates to the second,
+            // anything else to the grid.
             PartType part = PartType.of(stack);
-            if (part != null && part.isHead()) {
+            if ((part != null && part.isHead()) || Plating.isPlateable(stack)) {
                 if (!this.moveItemStackTo(stack, HEAD, HEAD + 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (part == PartType.ROD) {
+            } else if (part == PartType.ROD || part == PartType.PLATE) {
                 if (!this.moveItemStackTo(stack, ROD, ROD + 1, false)) {
                     return ItemStack.EMPTY;
                 }

@@ -55,6 +55,16 @@ public enum ArmorPiece {
         };
     }
 
+    /** The piece worn in an equipment slot, or null for hands and other slots. */
+    public static ArmorPiece forSlot(EquipmentSlot slot) {
+        for (ArmorPiece piece : values()) {
+            if (piece.slot == slot) {
+                return piece;
+            }
+        }
+        return null;
+    }
+
     public static ArmorPiece of(Item item) {
         for (ArmorPiece piece : values()) {
             if (piece.item() == item) {

@@ -1,0 +1,97 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "wood",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_wood"
+        }
+      },
+      {
+        "when": "stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_stone"
+        }
+      },
+      {
+        "when": "copper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_copper"
+        }
+      },
+      {
+        "when": "iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_iron"
+        }
+      },
+      {
+        "when": "steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_steel"
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_diamond"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_netherite"
+        }
+      },
+      {
+        "when": "mithril",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_mithril"
+        }
+      },
+      {
+        "when": "adamant",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_adamant"
+        }
+      },
+      {
+        "when": "dragonsteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_dragonsteel"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/plate_gold"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "easytoolsexpanded:item/template/plate",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 11184810
+        }
+      ]
+    }
+  }
+}

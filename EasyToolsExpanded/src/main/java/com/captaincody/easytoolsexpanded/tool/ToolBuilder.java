@@ -106,38 +106,55 @@ public final class ToolBuilder {
     }
 
     private static void setFireproof(ItemStack stack, EteMaterial material, HolderLookup.Provider registries) {
+        setFireproofIf(stack, material, registries);
+    }
+
+    /** Fireproof (survives lava and fire) when the material says so. */
+    public static void setFireproofIf(ItemStack stack, EteMaterial material, HolderLookup.Provider registries) {
         if (material.fireproof()) {
             stack.set(DataComponents.DAMAGE_RESISTANT,
                     new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
         }
     }
 
+    /** Clears the "Broken" look flag while keeping the material strings and tint colours. */
+    public static void setWorkingModel(ItemStack stack) {
+        CustomModelData model = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+        if (model != null) {
+            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(false), model.strings(), model.colors()));
+        }
+    }
+
     // ---------------------------------------------------------------- armor
 
+    /**
+     * ETE's own armor (only for materials nothing else makes armor from: steel, Mithril, Adamant, Dragonsteel).
+     * It comes plated with its own material.
+     */
     public static ItemStack buildArmor(ArmorPiece piece, EteMaterial material, HolderLookup.Provider registries) {
         ArmorStats stats = ArmorStats.of(material);
         ItemStack stack = new ItemStack(piece.item());
         stack.set(ModDataComponents.MATERIAL.get(), material.id());
         stack.set(DataComponents.ITEM_NAME,
                 Component.translatable("item.easytoolsexpanded." + piece.id() + ".named", material.displayName()));
-        stack.set(DataComponents.MAX_DAMAGE, stats.durability(piece));
         stack.set(DataComponents.DAMAGE, 0);
         stack.set(DataComponents.EQUIPPABLE, Equippable.builder(piece.slot())
                 .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON)
                 .setAsset(stats.asset())
                 .build());
-        setFireproof(stack, material, registries);
-        applyWorkingArmorStats(stack, piece, material);
-        stack.remove(DataComponents.REPAIRABLE);
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(false), List.of(material.id()), List.of(material.color())));
+        Plating.apply(stack, material, registries);
         return stack;
     }
 
+    /** Whether this stack is one of ETE's own armor pieces. */
     public static boolean isArmor(ItemStack stack) {
         return ArmorPiece.of(stack.getItem()) != null && materialOf(stack).isPresent();
     }
 
-    /** Armor, toughness, knockback resistance, tier 8-10 health, and the normal model. */
-    public static void applyWorkingArmorStats(ItemStack stack, ArmorPiece piece, EteMaterial material) {
+    /** Base attributes of an ETE armor piece (before its plate): armor, toughness, knockback resistance. */
+    public static ItemAttributeModifiers eteArmorModifiers(ArmorPiece piece, EteMaterial material) {
         ArmorStats stats = ArmorStats.of(material);
         EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(piece.slot());
         Identifier id = EasyToolsExpanded.id("armor." + piece.id());
@@ -148,21 +165,20 @@ public final class ToolBuilder {
             modifiers.add(Attributes.KNOCKBACK_RESISTANCE,
                     new AttributeModifier(id, stats.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), slot);
         }
-        if (material.builtInBonus() > 0) {
-            modifiers.add(Attributes.MAX_HEALTH, new AttributeModifier(id,
-                    material.builtInBonus() * BONUS_HEALTH_PER_PIECE_LEVEL, AttributeModifier.Operation.ADD_VALUE), slot);
-        }
-        stack.remove(ModDataComponents.BROKEN.get());
-        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(false), List.of(material.id()), List.of(material.color())));
+        return modifiers.build();
     }
 
     // ---------------------------------------------------------------- tools and armor together
 
-    /** Any ETE tool or armor piece: things that wear, break and get repaired. */
+    /** Things that wear, break and get repaired at the Tool Bench: ETE tools, ETE armor, and any plated armor. */
     public static boolean isGear(ItemStack stack) {
-        return isTool(stack) || isArmor(stack);
+        return isTool(stack) || isArmor(stack) || Plating.isPlated(stack);
+    }
+
+    /** The material a piece of gear is repaired with: a tool's head, or an armor piece's plate. */
+    public static Optional<EteMaterial> repairMaterialOf(ItemStack stack) {
+        Optional<EteMaterial> plate = Plating.plateOf(stack);
+        return plate.isPresent() ? plate : materialOf(stack);
     }
 
     /** Material items it took to make this gear's head or piece; a full repair costs the same. */
@@ -171,25 +187,19 @@ public final class ToolBuilder {
         if (type != null) {
             return type.headCost();
         }
-        ArmorPiece piece = ArmorPiece.of(stack.getItem());
+        ArmorPiece piece = Plating.pieceOf(stack);
         return piece != null ? piece.cost() : 0;
     }
 
     /** Bring Broken gear back to working order (after a repair). */
     public static void restoreWorkingStats(ItemStack stack, HolderLookup.Provider registries) {
-        EteMaterial material = materialOf(stack).orElse(null);
-        if (material == null) {
-            return;
-        }
         ToolType type = ToolType.of(stack.getItem());
-        if (type != null) {
+        EteMaterial material = materialOf(stack).orElse(null);
+        if (type != null && material != null) {
             applyWorkingStats(stack, type, material, rodMaterialOf(stack).orElse(material), registries);
             return;
         }
-        ArmorPiece piece = ArmorPiece.of(stack.getItem());
-        if (piece != null) {
-            applyWorkingArmorStats(stack, piece, material);
-        }
+        Plating.plateOf(stack).ifPresent(plate -> Plating.apply(stack, plate, registries));
     }
 
     /** Whether this stack is an assembled ETE tool. */

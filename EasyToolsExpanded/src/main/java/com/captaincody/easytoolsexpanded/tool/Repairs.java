@@ -42,7 +42,7 @@ public final class Repairs {
             if (entity instanceof Player player) {
                 // Action-bar message.
                 player.sendOverlayMessage(Component.translatable("message.easytoolsexpanded.broken",
-                        stack.getHoverName(), ToolBuilder.materialOf(stack).map(EteMaterial::displayName).orElse(Component.empty()))
+                        stack.getHoverName(), ToolBuilder.repairMaterialOf(stack).map(EteMaterial::displayName).orElse(Component.empty()))
                         .withStyle(ChatFormatting.RED));
             }
         }

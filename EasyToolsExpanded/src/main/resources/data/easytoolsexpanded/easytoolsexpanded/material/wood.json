@@ -25,5 +25,10 @@
       "tag": "minecraft:planks",
       "grams": 90
     }
-  ]
+  ],
+  "plate": {
+    "durability_bonus": 0.1,
+    "armor": 0.5,
+    "toughness": 0.0
+  }
 }

@@ -27,6 +27,7 @@ public final class ModItems {
     public static final DeferredItem<Item> SWORD_BLADE = ITEMS.registerItem("sword_blade", Item::new);
     public static final DeferredItem<Item> HOE_HEAD = ITEMS.registerItem("hoe_head", Item::new);
     public static final DeferredItem<Item> ROD = ITEMS.registerItem("rod", Item::new);
+    public static final DeferredItem<Item> PLATE = ITEMS.registerItem("plate", Item::new);
 
     // Tools: one item per type. The wood values here are only defaults; the Workbench writes the
     // real stats onto each assembled stack. Axe and shovel keep their vanilla classes for stripping logs
