@@ -8,7 +8,19 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Milestone 2 — Parts and assembly (current)**
+**Milestone 3 — Material bank, repairs, Broken state (current)**
+
+- Repair tab: put materials in the shred slot and press **Shred** to add grams to the bench's bank
+  (nugget 10 g, ingot/plank/cobblestone 90 g, block 810 g). Each material has its own meter, capped at 2,000 g.
+- Put a tool in the repair slot: the screen shows the exact cost; **Repair** spends it. If the bank is short,
+  it repairs as much as the grams cover.
+  `cost (g) = ceil(damage / max durability × items in head × 90)`
+- The bank lives in the bench and stays in its item when you break it.
+- At 0 durability tools turn **Broken** instead of disappearing: they keep 1 durability, mine like a bare
+  hand (+10% speed), deal hand damage, take no more wear, get a cracked look and a red tooltip.
+  Any repair brings them back.
+
+**Milestone 2 — Parts and assembly (done)**
 
 - Craft tab: 3x3 grid makes parts in vanilla tool shapes; head + rod makes the tool.
 - Materials: wood (planks), stone (any cobblestone), iron (ingots). Inputs are matched by tags.
@@ -46,8 +58,9 @@ P   P     C = cobblestone (any c:cobblestones)
 src/main/java/com/captaincody/easytoolsexpanded/
   EasyToolsExpanded.java     main mod class
   registry/                  blocks, items, menus, data components, creative tab
-  tool/                      materials, part/tool types, part recipes, tool builder
-  block/                     WorkbenchBlock, WorkbenchPart
+  tool/                      materials, part/tool types, part recipes, tool builder, repairs
+  block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
+  item/                      tool item classes (Broken rule)
   menu/                      WorkbenchMenu (server + client container)
   client/                    screen registration, WorkbenchScreen, tooltips
 src/main/resources/
