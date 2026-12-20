@@ -13,7 +13,7 @@ public final class ModBlocks {
 
     /** The 2-block-wide Workbench: crafting (parts + assembly) and repairs in one block. */
     public static final DeferredBlock<WorkbenchBlock> WORKBENCH = BLOCKS.registerBlock("workbench", WorkbenchBlock::new,
-            p -> p.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+            p -> p.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
 
     // Ores for the top tiers. Each needs the previous tier's tool (see the needs_*_tool block tags).
     public static final DeferredBlock<net.minecraft.world.level.block.Block> MITHRIL_ORE = BLOCKS.registerSimpleBlock("mithril_ore",

@@ -91,14 +91,7 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/template/rod_handheld",
-            "tints": [
-              {
-                "type": "minecraft:custom_model_data",
-                "index": 1,
-                "default": 11184810
-              }
-            ]
+            "model": "easytoolsexpanded:item/tool/rod_wood"
           }
         },
         {
@@ -186,14 +179,7 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/template/sword_blade_handheld",
-            "tints": [
-              {
-                "type": "minecraft:custom_model_data",
-                "index": 0,
-                "default": 11184810
-              }
-            ]
+            "model": "easytoolsexpanded:item/tool/sword_blade_wood"
           }
         },
         {
@@ -296,14 +282,7 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/template/rod_handheld",
-            "tints": [
-              {
-                "type": "minecraft:custom_model_data",
-                "index": 1,
-                "default": 11184810
-              }
-            ]
+            "model": "easytoolsexpanded:item/tool/rod_wood"
           }
         },
         {
@@ -391,14 +370,7 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/template/sword_blade_handheld",
-            "tints": [
-              {
-                "type": "minecraft:custom_model_data",
-                "index": 0,
-                "default": 11184810
-              }
-            ]
+            "model": "easytoolsexpanded:item/tool/sword_blade_wood"
           }
         }
       ]

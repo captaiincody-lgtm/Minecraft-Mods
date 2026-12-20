@@ -27,7 +27,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The Workbench: a 2-block-wide table that works like a bed.
@@ -43,6 +46,9 @@ public class WorkbenchBlock extends Block implements EntityBlock {
     public static final EnumProperty<WorkbenchPart> PART = EnumProperty.create("part", WorkbenchPart.class);
     public static final int MAX_TIER = 3;
     public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, MAX_TIER);
+
+    /** Table height: the top is at 15 pixels; the tools and pegboard on top are decoration only. */
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 15, 16);
 
     private static final Component TITLE = Component.translatable("container.easytoolsexpanded.workbench");
 
@@ -138,6 +144,11 @@ public class WorkbenchBlock extends Block implements EntityBlock {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override
