@@ -33,6 +33,6 @@ public class PartsCategory extends AbstractRecipeCategory<PartDisplay> {
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, PartDisplay recipe, IFocusGroup focuses) {
-        builder.addRecipeArrowWidget().setPosition(62, 19);
+        builder.addRecipeArrow().setPosition(62, 19);
     }
 }

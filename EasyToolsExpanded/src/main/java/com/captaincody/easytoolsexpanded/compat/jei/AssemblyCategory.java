@@ -27,6 +27,6 @@ public class AssemblyCategory extends AbstractRecipeCategory<AssemblyDisplay> {
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, AssemblyDisplay recipe, IFocusGroup focuses) {
-        builder.addRecipeArrowWidget().setPosition(40, 12);
+        builder.addRecipeArrow().setPosition(40, 12);
     }
 }
