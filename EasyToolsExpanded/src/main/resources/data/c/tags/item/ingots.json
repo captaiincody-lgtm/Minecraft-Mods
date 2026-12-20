@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "easytoolsexpanded:steel_ingot",
+    "easytoolsexpanded:mithril_ingot",
+    "easytoolsexpanded:adamant_ingot",
+    "easytoolsexpanded:dragonsteel_ingot"
+  ]
+}

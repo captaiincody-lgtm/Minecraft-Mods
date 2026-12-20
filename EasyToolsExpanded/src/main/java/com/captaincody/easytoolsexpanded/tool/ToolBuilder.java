@@ -94,7 +94,8 @@ public final class ToolBuilder {
         stack.set(DataComponents.MAX_DAMAGE, durability(head, rod));
         stack.set(DataComponents.DAMAGE, 0);
         if (head.fireproof()) {
-            stack.set(DataComponents.DAMAGE_RESISTANT, new DamageResistant(DamageTypeTags.IS_FIRE));
+            stack.set(DataComponents.DAMAGE_RESISTANT,
+                    new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
         }
         applyWorkingStats(stack, type, head, rod, registries);
         // Repairs happen only at the Workbench, never in an anvil.

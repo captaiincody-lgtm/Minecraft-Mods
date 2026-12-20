@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "easytoolsexpanded:raw_adamant",
+  "result": {
+    "id": "easytoolsexpanded:adamant_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

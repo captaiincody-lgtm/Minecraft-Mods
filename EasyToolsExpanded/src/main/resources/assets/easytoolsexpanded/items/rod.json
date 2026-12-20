@@ -19,10 +19,66 @@
         }
       },
       {
+        "when": "copper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_copper"
+        }
+      },
+      {
         "when": "iron",
         "model": {
           "type": "minecraft:model",
           "model": "easytoolsexpanded:item/part/rod_iron"
+        }
+      },
+      {
+        "when": "steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_steel"
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_diamond"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_netherite"
+        }
+      },
+      {
+        "when": "mithril",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_mithril"
+        }
+      },
+      {
+        "when": "adamant",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_adamant"
+        }
+      },
+      {
+        "when": "dragonsteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_dragonsteel"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/rod_gold"
         }
       }
     ],

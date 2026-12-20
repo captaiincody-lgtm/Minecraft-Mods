@@ -26,10 +26,66 @@
               }
             },
             {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_copper"
+              }
+            },
+            {
               "when": "iron",
               "model": {
                 "type": "minecraft:model",
                 "model": "easytoolsexpanded:item/tool/rod_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_gold"
               }
             }
           ],
@@ -58,10 +114,66 @@
               }
             },
             {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_copper"
+              }
+            },
+            {
               "when": "iron",
               "model": {
                 "type": "minecraft:model",
                 "model": "easytoolsexpanded:item/tool/axe_head_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_gold"
               }
             }
           ],
@@ -72,7 +184,13 @@
         },
         {
           "type": "minecraft:model",
-          "model": "easytoolsexpanded:item/tool/crack"
+          "model": "easytoolsexpanded:item/tool/crack",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
         }
       ]
     },
@@ -99,10 +217,66 @@
               }
             },
             {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_copper"
+              }
+            },
+            {
               "when": "iron",
               "model": {
                 "type": "minecraft:model",
                 "model": "easytoolsexpanded:item/tool/rod_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_gold"
               }
             }
           ],
@@ -131,10 +305,66 @@
               }
             },
             {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_copper"
+              }
+            },
+            {
               "when": "iron",
               "model": {
                 "type": "minecraft:model",
                 "model": "easytoolsexpanded:item/tool/axe_head_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/axe_head_gold"
               }
             }
           ],
