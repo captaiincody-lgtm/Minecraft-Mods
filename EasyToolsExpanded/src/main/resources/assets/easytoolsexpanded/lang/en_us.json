@@ -4,8 +4,6 @@
   "itemGroup.easytoolsexpanded": "Easy Tools Expanded",
   "gui.easytoolsexpanded.tab.craft": "Craft",
   "gui.easytoolsexpanded.tab.repair": "Repair",
-  "gui.easytoolsexpanded.repair.line1": "Material bank and repairs",
-  "gui.easytoolsexpanded.repair.line2": "arrive in a later update.",
   "item.easytoolsexpanded.pickaxe_head": "Pickaxe Head",
   "item.easytoolsexpanded.pickaxe_head.named": "%s Pickaxe Head",
   "item.easytoolsexpanded.axe_head": "Axe Head",
@@ -35,5 +33,16 @@
   "tooltip.easytoolsexpanded.durability": "Durability %s / %s",
   "tooltip.easytoolsexpanded.repairs_with": "Repairs with %s",
   "tooltip.easytoolsexpanded.head_hint": "Add a rod at the Workbench to make a tool",
-  "tooltip.easytoolsexpanded.rod_hint": "Add a head at the Workbench to make a tool"
+  "tooltip.easytoolsexpanded.rod_hint": "Add a head at the Workbench to make a tool",
+  "gui.easytoolsexpanded.shred": "Shred",
+  "gui.easytoolsexpanded.repair": "Repair",
+  "gui.easytoolsexpanded.bank_line": "%s: %s / %s g",
+  "gui.easytoolsexpanded.repair_hint": "Place a tool above",
+  "gui.easytoolsexpanded.repair_full": "Fully repaired",
+  "gui.easytoolsexpanded.repair_cost": "Costs %s g %s",
+  "gui.easytoolsexpanded.repair_partial": "Partial: %s g %s",
+  "gui.easytoolsexpanded.repair_need": "Need %s g %s",
+  "tooltip.easytoolsexpanded.broken": "Broken — repair with %s at a Workbench",
+  "tooltip.easytoolsexpanded.bank": "Stored %s: %s g",
+  "message.easytoolsexpanded.broken": "%s broke! Repair it with %s at a Workbench."
 }

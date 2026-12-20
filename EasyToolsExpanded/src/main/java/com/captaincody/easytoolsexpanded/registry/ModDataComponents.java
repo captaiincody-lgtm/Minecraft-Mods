@@ -1,6 +1,9 @@
 package com.captaincody.easytoolsexpanded.registry;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import java.util.HashMap;
+import java.util.Map;
+
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.component.DataComponentType;
@@ -21,6 +24,15 @@ public final class ModDataComponents {
     /** Material id of a tool's rod. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ROD_MATERIAL = COMPONENTS.registerComponentType(
             "rod_material", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** Present on a tool that hit 0 durability: it works like a bare hand until repaired. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> BROKEN = COMPONENTS.registerComponentType(
+            "broken", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Grams per material stored in a Workbench; kept on the item when the bench is broken. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Map<String, Integer>>> BANK = COMPONENTS.registerComponentType(
+            "bank", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT))
+                    .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)));
 
     private ModDataComponents() {}
 }

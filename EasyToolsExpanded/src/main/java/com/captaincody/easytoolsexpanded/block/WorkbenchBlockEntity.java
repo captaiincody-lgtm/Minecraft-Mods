@@ -1,0 +1,125 @@
+package com.captaincody.easytoolsexpanded.block;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.captaincody.easytoolsexpanded.registry.ModBlockEntities;
+import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
+import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+/**
+ * The Workbench's material bank: grams per material, stored on the MAIN half.
+ * Capacity per material doubles with each bench tier (2,000 g at tier 0). The grams travel with the
+ * bench's item when it is broken.
+ */
+public class WorkbenchBlockEntity extends BlockEntity {
+    public static final int BASE_CAPACITY = 2000;
+
+    private final Map<String, Integer> grams = new HashMap<>();
+
+    public WorkbenchBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.WORKBENCH.get(), pos, state);
+    }
+
+    // ---------------------------------------------------------------- bank
+
+    public int capacity() {
+        int tier = this.getBlockState().hasProperty(WorkbenchBlock.TIER) ? this.getBlockState().getValue(WorkbenchBlock.TIER) : 0;
+        return BASE_CAPACITY << tier;
+    }
+
+    public int getGrams(EteMaterial material) {
+        return this.grams.getOrDefault(material.id(), 0);
+    }
+
+    public int spaceFor(EteMaterial material) {
+        return Math.max(0, this.capacity() - this.getGrams(material));
+    }
+
+    public void addGrams(EteMaterial material, int amount) {
+        this.grams.put(material.id(), Math.min(this.capacity(), this.getGrams(material) + amount));
+        this.setChanged();
+    }
+
+    public void spendGrams(EteMaterial material, int amount) {
+        this.grams.put(material.id(), Math.max(0, this.getGrams(material) - amount));
+        this.setChanged();
+    }
+
+    /**
+     * Read-only view for the menu: one slot per material (in {@link EteMaterial#ALL} order), then capacity.
+     * Values sync to the client as shorts, so capacity must stay under 32,768 g.
+     */
+    public ContainerData dataAccess() {
+        return new ContainerData() {
+            @Override
+            public int get(int index) {
+                if (index < EteMaterial.ALL.size()) {
+                    return WorkbenchBlockEntity.this.getGrams(EteMaterial.ALL.get(index));
+                }
+                return WorkbenchBlockEntity.this.capacity();
+            }
+
+            @Override
+            public void set(int index, int value) {}
+
+            @Override
+            public int getCount() {
+                return EteMaterial.ALL.size() + 1;
+            }
+        };
+    }
+
+    // ---------------------------------------------------------------- saving
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        for (Map.Entry<String, Integer> entry : this.grams.entrySet()) {
+            output.putInt("grams_" + entry.getKey(), entry.getValue());
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.grams.clear();
+        for (EteMaterial material : EteMaterial.ALL) {
+            int value = input.getIntOr("grams_" + material.id(), 0);
+            if (value > 0) {
+                this.grams.put(material.id(), value);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- item <-> block
+
+    /** Copies the bank onto the bench item when it drops (the loot table uses copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (!this.grams.isEmpty()) {
+            components.set(ModDataComponents.BANK.get(), Map.copyOf(this.grams));
+        }
+    }
+
+    /** Restores the bank from the bench item when it is placed. */
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        Map<String, Integer> stored = components.get(ModDataComponents.BANK.get());
+        this.grams.clear();
+        if (stored != null) {
+            this.grams.putAll(stored);
+        }
+    }
+}

@@ -35,19 +35,31 @@ public record EteMaterial(
         float axeDamage,
         float axeSpeed,
         float rodDurabilityBonus,
-        float rodSpeedBonus) {
+        float rodSpeedBonus,
+        List<ShredValue> shredValues) {
+
+    /** Grams of material in one item (an ingot, gem, plank or cobblestone). */
+    public static final int GRAMS_PER_ITEM = 90;
+
+    /** How many grams one item of a tag adds to the material bank when shredded. */
+    public record ShredValue(TagKey<Item> tag, int grams) {}
 
     public static final TagKey<Item> PLANKS = itemTag("minecraft", "planks");
     public static final TagKey<Item> STICKS = itemTag("c", "rods/wooden");
     public static final TagKey<Item> COBBLESTONES = itemTag("c", "cobblestones");
     public static final TagKey<Item> IRON_INGOTS = itemTag("c", "ingots/iron");
+    public static final TagKey<Item> IRON_NUGGETS = itemTag("c", "nuggets/iron");
+    public static final TagKey<Item> IRON_BLOCKS = itemTag("c", "storage_blocks/iron");
 
     public static final EteMaterial WOOD = new EteMaterial("wood", 1, PLANKS, List.of(STICKS, PLANKS),
-            blockTag("incorrect_for_wooden_tool"), 59, 2.0F, 0.0F, 6.0F, -3.2F, 0.0F, 0.0F);
+            blockTag("incorrect_for_wooden_tool"), 59, 2.0F, 0.0F, 6.0F, -3.2F, 0.0F, 0.0F,
+            List.of(new ShredValue(PLANKS, GRAMS_PER_ITEM)));
     public static final EteMaterial STONE = new EteMaterial("stone", 2, COBBLESTONES, List.of(COBBLESTONES),
-            blockTag("incorrect_for_stone_tool"), 131, 4.0F, 1.0F, 7.0F, -3.2F, 0.0F, 0.0F);
+            blockTag("incorrect_for_stone_tool"), 131, 4.0F, 1.0F, 7.0F, -3.2F, 0.0F, 0.0F,
+            List.of(new ShredValue(COBBLESTONES, GRAMS_PER_ITEM)));
     public static final EteMaterial IRON = new EteMaterial("iron", 4, IRON_INGOTS, List.of(IRON_INGOTS),
-            blockTag("incorrect_for_iron_tool"), 250, 6.0F, 2.0F, 6.0F, -3.1F, 0.20F, 0.10F);
+            blockTag("incorrect_for_iron_tool"), 250, 6.0F, 2.0F, 6.0F, -3.1F, 0.20F, 0.10F,
+            List.of(new ShredValue(IRON_NUGGETS, 10), new ShredValue(IRON_INGOTS, GRAMS_PER_ITEM), new ShredValue(IRON_BLOCKS, 810)));
 
     /** Every material, lowest tier first. */
     public static final List<EteMaterial> ALL = List.of(WOOD, STONE, IRON);
@@ -65,6 +77,21 @@ public record EteMaterial(
 
     public boolean isRodIngredient(ItemStack stack) {
         return this.rodIngredients.stream().anyMatch(stack::is);
+    }
+
+    /** Grams one of these items is worth to this material's bank, or 0. */
+    public int shredGrams(ItemStack stack) {
+        for (ShredValue value : this.shredValues) {
+            if (stack.is(value.tag())) {
+                return value.grams();
+            }
+        }
+        return 0;
+    }
+
+    /** The material an item shreds into, if any. */
+    public static Optional<EteMaterial> shreddableAs(ItemStack stack) {
+        return ALL.stream().filter(m -> m.shredGrams(stack) > 0).findFirst();
     }
 
     public boolean hasRodBonus() {
