@@ -33,6 +33,26 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
+      # Boots a headless game-test server with the mod loaded. It catches registry errors and bad data files
+      # (recipes, loot tables, tags, worldgen) without anyone opening the game. Problems are listed in the log;
+      # the step itself never fails the build.
+      - name: Smoke test (boot a server with the mod)
+        run: |
+          timeout 900 ./gradlew runGameTestServer > smoke.log 2>&1 || true
+          echo "---- problems mentioning the mod or data loading ----"
+          grep -nE "ERROR|WARN.*(easytoolsexpanded|Couldn't|Failed|Unknown|parse)|Exception" smoke.log | head -150 || true
+          echo "---- lines mentioning the mod (first 40) ----"
+          grep -n "easytoolsexpanded" smoke.log | head -40 || true
+          echo "---- tail ----"
+          tail -n 25 smoke.log
+
+      - name: Upload smoke test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-log
+          path: EasyToolsExpanded/smoke.log
+
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:

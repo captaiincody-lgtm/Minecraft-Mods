@@ -8,7 +8,29 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Milestone 3 — Material bank, repairs, Broken state (current)**
+**Milestone 4 — Full tier ladder, ores, bench upgrades (current)**
+
+| Tier | Material | Durability | Speed | Rod bonus | Built-in bonus | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Wood | 59 | 2 | — | — | planks |
+| 2 | Stone | 131 | 4 | — | — | cobblestone |
+| 3 | Copper | 190 | 5 | +10% / +5% | — | copper ingots |
+| 4 | Iron | 250 | 6 | +20% / +10% | — | iron ingots |
+| 5 | Steel | 800 | 7 | +30% / +15% | — | blast an iron ingot, or any mod's steel |
+| 6 | Diamond | 1,561 | 8 | +40% / +20% | — | diamonds |
+| 7 | Netherite | 2,031 | 9 | +50% / +25% | fireproof | netherite ingots |
+| 8 | Mithril | 3,000 | 10 | +60% / +30% | +10% mining or +1 damage | ore deep in the overworld (y −64 to −16), needs netherite |
+| 9 | Adamant | 4,500 | 11 | +70% / +35% | +20% mining or +2 damage | ore in the Nether, needs mithril |
+| 10 | Dragonsteel | 6,500 | 12 | +80% / +40% | +30% mining or +3 damage | ore in the End, needs adamant |
+| — | Gold | 32 | 12 | +0% / +20% | — | gold ingots (fast but fragile) |
+
+- **Hoe** added (head: 2 side by side). Tilling works as in vanilla.
+- **Bench upgrades** on the Repair tab: 900 g of iron → tier 1, gold → tier 2, diamond → tier 3. Each doubles
+  capacity (2,000 → 16,000 g) and changes the bench's trim.
+- Repair tab now shows one meter: the material of the tool being repaired, else of the item being shredded,
+  else whichever you pick with the arrows.
+
+**Milestone 3 — Material bank, repairs, Broken state (done)**
 
 - Repair tab: put materials in the shred slot and press **Shred** to add grams to the bench's bank
   (nugget 10 g, ingot/plank/cobblestone 90 g, block 810 g). Each material has its own meter, capped at 2,000 g.

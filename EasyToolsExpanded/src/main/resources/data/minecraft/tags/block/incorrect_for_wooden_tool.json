@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#easytoolsexpanded:needs_netherite_tool",
+    "#easytoolsexpanded:needs_mithril_tool",
+    "#easytoolsexpanded:needs_adamant_tool"
+  ]
+}

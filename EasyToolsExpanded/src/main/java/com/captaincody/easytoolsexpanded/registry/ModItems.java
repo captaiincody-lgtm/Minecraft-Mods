@@ -2,6 +2,7 @@ package com.captaincody.easytoolsexpanded.registry;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteAxeItem;
+import com.captaincody.easytoolsexpanded.item.EteHoeItem;
 import com.captaincody.easytoolsexpanded.item.EteShovelItem;
 import com.captaincody.easytoolsexpanded.item.EteToolItem;
 
@@ -21,6 +22,7 @@ public final class ModItems {
     public static final DeferredItem<Item> AXE_HEAD = ITEMS.registerItem("axe_head", Item::new);
     public static final DeferredItem<Item> SHOVEL_HEAD = ITEMS.registerItem("shovel_head", Item::new);
     public static final DeferredItem<Item> SWORD_BLADE = ITEMS.registerItem("sword_blade", Item::new);
+    public static final DeferredItem<Item> HOE_HEAD = ITEMS.registerItem("hoe_head", Item::new);
     public static final DeferredItem<Item> ROD = ITEMS.registerItem("rod", Item::new);
 
     // Tools: one item per type. The wood values here are only defaults; the Workbench writes the
@@ -34,6 +36,21 @@ public final class ModItems {
             p -> new EteShovelItem(ToolMaterial.WOOD, 1.5F, -3.0F, p));
     public static final DeferredItem<EteToolItem> SWORD = ITEMS.registerItem("sword",
             p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 3.0F, -2.4F)));
+    public static final DeferredItem<EteHoeItem> HOE = ITEMS.registerItem("hoe",
+            p -> new EteHoeItem(ToolMaterial.WOOD, 0.0F, -3.0F, p));
+
+    // Materials. Steel comes from a blast furnace (iron ingot -> steel ingot); any mod's c:ingots/steel also works.
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerItem("steel_ingot", Item::new);
+    public static final DeferredItem<Item> RAW_MITHRIL = ITEMS.registerItem("raw_mithril", Item::new);
+    public static final DeferredItem<Item> MITHRIL_INGOT = ITEMS.registerItem("mithril_ingot", Item::new);
+    public static final DeferredItem<Item> RAW_ADAMANT = ITEMS.registerItem("raw_adamant", p -> new Item(p.fireResistant()));
+    public static final DeferredItem<Item> ADAMANT_INGOT = ITEMS.registerItem("adamant_ingot", p -> new Item(p.fireResistant()));
+    public static final DeferredItem<Item> RAW_DRAGONSTEEL = ITEMS.registerItem("raw_dragonsteel", p -> new Item(p.fireResistant()));
+    public static final DeferredItem<Item> DRAGONSTEEL_INGOT = ITEMS.registerItem("dragonsteel_ingot", p -> new Item(p.fireResistant()));
+
+    public static final DeferredItem<BlockItem> MITHRIL_ORE = ITEMS.registerSimpleBlockItem("mithril_ore", ModBlocks.MITHRIL_ORE);
+    public static final DeferredItem<BlockItem> ADAMANT_ORE = ITEMS.registerSimpleBlockItem("adamant_ore", ModBlocks.ADAMANT_ORE);
+    public static final DeferredItem<BlockItem> DRAGONSTEEL_ORE = ITEMS.registerSimpleBlockItem("dragonsteel_ore", ModBlocks.DRAGONSTEEL_ORE);
 
     private ModItems() {}
 }

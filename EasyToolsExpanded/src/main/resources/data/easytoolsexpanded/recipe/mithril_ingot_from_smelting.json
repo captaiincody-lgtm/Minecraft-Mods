@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "easytoolsexpanded:raw_mithril",
+  "result": {
+    "id": "easytoolsexpanded:mithril_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

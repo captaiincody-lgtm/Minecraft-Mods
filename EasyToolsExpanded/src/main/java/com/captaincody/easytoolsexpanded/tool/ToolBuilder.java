@@ -3,6 +3,7 @@ package com.captaincody.easytoolsexpanded.tool;
 import java.util.List;
 import java.util.Optional;
 
+import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 
 import net.minecraft.core.HolderGetter;
@@ -11,13 +12,16 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +35,12 @@ import net.minecraft.world.level.block.Blocks;
 public final class ToolBuilder {
     /** The player's base attack speed; vanilla tool modifiers are relative to it. */
     private static final float PLAYER_ATTACK_SPEED = 4.0F;
+
+    /** Tier 8-10 built-in bonuses, per bonus level (1-3). */
+    public static final float BONUS_DAMAGE_PER_LEVEL = 1.0F;
+    public static final float BONUS_MINING_PER_LEVEL = 0.10F;
+    private static final Identifier BONUS_DAMAGE_ID = EasyToolsExpanded.id("tier_bonus_damage");
+    private static final Identifier BONUS_MINING_ID = EasyToolsExpanded.id("tier_bonus_mining");
 
     private ToolBuilder() {}
 
@@ -83,6 +93,10 @@ public final class ToolBuilder {
                 Component.translatable("item.easytoolsexpanded." + type.id() + ".named", head.displayName()));
         stack.set(DataComponents.MAX_DAMAGE, durability(head, rod));
         stack.set(DataComponents.DAMAGE, 0);
+        if (head.fireproof()) {
+            stack.set(DataComponents.DAMAGE_RESISTANT,
+                    new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
+        }
         applyWorkingStats(stack, type, head, rod, registries);
         // Repairs happen only at the Workbench, never in an anvil.
         stack.remove(DataComponents.REPAIRABLE);
@@ -109,14 +123,25 @@ public final class ToolBuilder {
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of()));
         stack.set(DataComponents.TOOL, toolRules(type, head, rod, blocks));
-        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+        ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
                         new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage(type, head), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED,
                         new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedModifier(type, head, rod), AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.MAINHAND)
-                .build());
+                        EquipmentSlotGroup.MAINHAND);
+        int bonus = head.builtInBonus();
+        if (bonus > 0 && type.bonusIsDamage()) {
+            modifiers.add(Attributes.ATTACK_DAMAGE,
+                    new AttributeModifier(BONUS_DAMAGE_ID, bonus * BONUS_DAMAGE_PER_LEVEL, AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND);
+        }
+        if (bonus > 0 && type.bonusIsMining()) {
+            modifiers.add(Attributes.BLOCK_BREAK_SPEED,
+                    new AttributeModifier(BONUS_MINING_ID, bonus * BONUS_MINING_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+                    EquipmentSlotGroup.MAINHAND);
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
     }
 
     /**
