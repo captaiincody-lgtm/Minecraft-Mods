@@ -8,7 +8,16 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Milestone 5 — Armor, plus UI feedback (current)**
+**Milestone 6 — JEI and Jade (current)**
+
+- **JEI** (optional): two Tool Bench categories. *Parts & armor* shows every grid shape in every material;
+  *Assembly* shows head + rod = tool, with the rod and result cycling together through every material.
+  The Tool Bench is the catalyst for both and has an info page (bank, shredding, repairs, upgrades).
+- **Jade** (optional): looking at a Tool Bench shows its tier and how much it holds per material.
+- Both load in the dev client (`./gradlew runClient`) so they can be tested there; neither is required.
+- **EMI:** no 26.1.2 build of EMI exists yet, so there is no EMI support for now.
+
+**Milestone 5 — Armor, plus UI feedback (done)**
 
 - **Armor** from copper up, crafted straight from material in the grid in the vanilla shapes (no parts).
   Vanilla materials keep vanilla stats and looks; steel sits between iron and diamond; Mithril, Adamant and
