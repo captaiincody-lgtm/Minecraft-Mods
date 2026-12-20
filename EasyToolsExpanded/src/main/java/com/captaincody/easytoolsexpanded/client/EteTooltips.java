@@ -1,0 +1,92 @@
+package com.captaincody.easytoolsexpanded.client;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+import com.captaincody.easytoolsexpanded.tool.PartType;
+import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
+import com.captaincody.easytoolsexpanded.tool.ToolType;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+/**
+ * Tooltips for parts and tools: tier, rod bonus, final stats and what repairs it.
+ * Attack damage and speed come from vanilla's own attribute lines.
+ */
+@EventBusSubscriber(modid = EasyToolsExpanded.MODID, value = Dist.CLIENT)
+public final class EteTooltips {
+    private EteTooltips() {}
+
+    @SubscribeEvent
+    static void onTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        List<Component> lines = new ArrayList<>();
+
+        ToolType tool = ToolType.of(stack.getItem());
+        PartType part = PartType.of(stack);
+        EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+        if (material == null) {
+            return;
+        }
+
+        if (tool != null) {
+            EteMaterial rod = ToolBuilder.rodMaterialOf(stack).orElse(EteMaterial.WOOD);
+            lines.add(tierLine(material));
+            lines.add(rodLine(rod));
+            if (tool != ToolType.SWORD) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
+                        format(ToolBuilder.miningSpeed(material, rod))).withStyle(ChatFormatting.GRAY));
+            }
+            int max = stack.getMaxDamage();
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.durability",
+                    max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
+                    material.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (part != null) {
+            lines.add(tierLine(material));
+            if (part == PartType.ROD) {
+                lines.add(rodBonus(material));
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.rod_hint").withStyle(ChatFormatting.DARK_GRAY));
+            } else {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.head_hint").withStyle(ChatFormatting.DARK_GRAY));
+            }
+        } else {
+            return;
+        }
+
+        // Right under the item name.
+        List<Component> tooltip = event.getToolTip();
+        tooltip.addAll(Math.min(1, tooltip.size()), lines);
+    }
+
+    private static Component tierLine(EteMaterial material) {
+        return Component.translatable("tooltip.easytoolsexpanded.tier", material.tier(), material.displayName())
+                .withStyle(ChatFormatting.GOLD);
+    }
+
+    private static Component rodLine(EteMaterial rod) {
+        return Component.translatable("tooltip.easytoolsexpanded.rod", rod.displayName(), rodBonus(rod))
+                .withStyle(ChatFormatting.GRAY);
+    }
+
+    private static Component rodBonus(EteMaterial rod) {
+        if (!rod.hasRodBonus()) {
+            return Component.translatable("tooltip.easytoolsexpanded.rod_bonus_none").withStyle(ChatFormatting.GRAY);
+        }
+        return Component.translatable("tooltip.easytoolsexpanded.rod_bonus",
+                Math.round(rod.rodDurabilityBonus() * 100), Math.round(rod.rodSpeedBonus() * 100)).withStyle(ChatFormatting.GREEN);
+    }
+
+    private static String format(float value) {
+        return String.format(Locale.ROOT, "%.1f", value);
+    }
+}
