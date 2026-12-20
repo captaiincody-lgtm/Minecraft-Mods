@@ -22,6 +22,16 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.WORKBENCH.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.WORKBENCH.get());
+                output.accept(ModItems.STEEL_INGOT.get());
+                output.accept(ModItems.MITHRIL_ORE.get());
+                output.accept(ModItems.RAW_MITHRIL.get());
+                output.accept(ModItems.MITHRIL_INGOT.get());
+                output.accept(ModItems.ADAMANT_ORE.get());
+                output.accept(ModItems.RAW_ADAMANT.get());
+                output.accept(ModItems.ADAMANT_INGOT.get());
+                output.accept(ModItems.DRAGONSTEEL_ORE.get());
+                output.accept(ModItems.RAW_DRAGONSTEEL.get());
+                output.accept(ModItems.DRAGONSTEEL_INGOT.get());
                 // Every part in every material, then every tool with a matching rod.
                 for (EteMaterial material : EteMaterial.ALL) {
                     for (PartType part : PartType.values()) {

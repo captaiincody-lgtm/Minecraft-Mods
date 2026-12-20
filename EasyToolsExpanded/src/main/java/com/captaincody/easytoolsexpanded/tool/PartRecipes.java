@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
  *   Axe head       XX       (or mirrored; anywhere in the grid)
  *                  X.
  *   Shovel head    X        (one item, anywhere)
+ *   Hoe head       XX       (two side by side, anywhere)
  *   Sword blade    X        (top and middle row of a column)
  *                  X
  *   Rod            .        (middle and bottom row of a column)
@@ -27,6 +28,7 @@ public final class PartRecipes {
     private static final Set<Cell> PICKAXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2));
     private static final Set<Cell> AXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0));
     private static final Set<Cell> AXE_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 1));
+    private static final Set<Cell> HOE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1));
 
     private record Cell(int row, int col) {}
 
@@ -67,6 +69,9 @@ public final class PartRecipes {
             Set<Cell> shape = normalise(cells);
             if (shape.equals(PICKAXE_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.PICKAXE_HEAD, material, 1);
+            }
+            if (shape.equals(HOE_SHAPE)) {
+                return ToolBuilder.buildPart(PartType.HOE_HEAD, material, 1);
             }
             if (shape.equals(AXE_SHAPE) || shape.equals(AXE_SHAPE_MIRRORED)) {
                 return ToolBuilder.buildPart(PartType.AXE_HEAD, material, 1);

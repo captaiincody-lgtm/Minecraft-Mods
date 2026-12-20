@@ -18,11 +18,17 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The Workbench's material bank: grams per material, stored on the MAIN half.
- * Capacity per material doubles with each bench tier (2,000 g at tier 0). The grams travel with the
- * bench's item when it is broken.
+ * Capacity per material doubles with each bench tier (2,000 g at tier 0, 16,000 g at tier 3). The grams
+ * travel with the bench's item when it is broken.
+ *
+ * <p>Upgrades are paid from the bank itself: 900 g of iron, then gold, then diamond (10 ingots / gems each).
  */
 public class WorkbenchBlockEntity extends BlockEntity {
     public static final int BASE_CAPACITY = 2000;
+    public static final int UPGRADE_GRAMS = 900;
+
+    /** What the next upgrade costs, by the bench's current tier. */
+    public record UpgradeCost(EteMaterial material, int grams) {}
 
     private final Map<String, Integer> grams = new HashMap<>();
 
@@ -32,9 +38,41 @@ public class WorkbenchBlockEntity extends BlockEntity {
 
     // ---------------------------------------------------------------- bank
 
+    public int tier() {
+        return this.getBlockState().hasProperty(WorkbenchBlock.TIER) ? this.getBlockState().getValue(WorkbenchBlock.TIER) : 0;
+    }
+
     public int capacity() {
-        int tier = this.getBlockState().hasProperty(WorkbenchBlock.TIER) ? this.getBlockState().getValue(WorkbenchBlock.TIER) : 0;
-        return BASE_CAPACITY << tier;
+        return BASE_CAPACITY << this.tier();
+    }
+
+    /** The cost of upgrading from {@code tier}, or null at the top tier. */
+    public static UpgradeCost upgradeCost(int tier) {
+        return switch (tier) {
+            case 0 -> new UpgradeCost(EteMaterial.IRON, UPGRADE_GRAMS);
+            case 1 -> new UpgradeCost(EteMaterial.GOLD, UPGRADE_GRAMS);
+            case 2 -> new UpgradeCost(EteMaterial.DIAMOND, UPGRADE_GRAMS);
+            default -> null;
+        };
+    }
+
+    /** Pay for and apply the next upgrade. Both halves change look; capacity doubles. */
+    public boolean tryUpgrade() {
+        UpgradeCost cost = upgradeCost(this.tier());
+        if (cost == null || this.level == null || this.getGrams(cost.material()) < cost.grams()) {
+            return false;
+        }
+        this.spendGrams(cost.material(), cost.grams());
+        int newTier = this.tier() + 1;
+        BlockState state = this.getBlockState();
+        BlockPos otherPos = this.worldPosition.relative(WorkbenchBlock.directionToOtherHalf(state));
+        BlockState other = this.level.getBlockState(otherPos);
+        this.level.setBlock(this.worldPosition, state.setValue(WorkbenchBlock.TIER, newTier), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        if (other.getBlock() instanceof WorkbenchBlock) {
+            this.level.setBlock(otherPos, other.setValue(WorkbenchBlock.TIER, newTier), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        this.setChanged();
+        return true;
     }
 
     public int getGrams(EteMaterial material) {
@@ -56,7 +94,7 @@ public class WorkbenchBlockEntity extends BlockEntity {
     }
 
     /**
-     * Read-only view for the menu: one slot per material (in {@link EteMaterial#ALL} order), then capacity.
+     * Read-only view for the menu: one slot per material (in {@link EteMaterial#ALL} order), then capacity, then tier.
      * Values sync to the client as shorts, so capacity must stay under 32,768 g.
      */
     public ContainerData dataAccess() {
@@ -66,7 +104,7 @@ public class WorkbenchBlockEntity extends BlockEntity {
                 if (index < EteMaterial.ALL.size()) {
                     return WorkbenchBlockEntity.this.getGrams(EteMaterial.ALL.get(index));
                 }
-                return WorkbenchBlockEntity.this.capacity();
+                return index == EteMaterial.ALL.size() ? WorkbenchBlockEntity.this.capacity() : WorkbenchBlockEntity.this.tier();
             }
 
             @Override
@@ -74,7 +112,7 @@ public class WorkbenchBlockEntity extends BlockEntity {
 
             @Override
             public int getCount() {
-                return EteMaterial.ALL.size() + 1;
+                return EteMaterial.ALL.size() + 2;
             }
         };
     }

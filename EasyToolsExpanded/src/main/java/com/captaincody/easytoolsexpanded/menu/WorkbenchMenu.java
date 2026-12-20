@@ -55,6 +55,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_REPAIR = 1;
     public static final int BUTTON_CRAFT_TAB = 2;
     public static final int BUTTON_REPAIR_TAB = 3;
+    public static final int BUTTON_UPGRADE = 4;
 
     // Layout (pixels from the panel's top-left corner).
     public static final int GRID_X = 8;
@@ -68,7 +69,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int TOOL_RESULT_X = 152;
     public static final int TOOL_RESULT_Y = 35;
     public static final int SHRED_X = 8;
-    public static final int SHRED_Y = 52;
+    public static final int SHRED_Y = 17;
     public static final int REPAIR_X = 116;
     public static final int REPAIR_Y = 17;
     public static final int INVENTORY_X = 8;
@@ -101,7 +102,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         this.access = access;
         this.player = playerInventory.player;
         this.bench = bench;
-        this.bankData = bench != null ? bench.dataAccess() : new SimpleContainerData(EteMaterial.ALL.size() + 1);
+        this.bankData = bench != null ? bench.dataAccess() : new SimpleContainerData(EteMaterial.ALL.size() + 2);
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 3; ++col) {
@@ -203,6 +204,16 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         return this.bankData.get(EteMaterial.ALL.size());
     }
 
+    public int getBenchTier() {
+        return this.bankData.get(EteMaterial.ALL.size() + 1);
+    }
+
+    /** Whether the bank can pay for the next upgrade (works on both sides). */
+    public boolean canUpgrade() {
+        WorkbenchBlockEntity.UpgradeCost cost = WorkbenchBlockEntity.upgradeCost(this.getBenchTier());
+        return cost != null && this.getGrams(cost.material()) >= cost.grams();
+    }
+
     public ItemStack getRepairItem() {
         return this.repairInputs.getItem(1);
     }
@@ -224,6 +235,11 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             case BUTTON_REPAIR_TAB -> this.craftTabVisible = false;
             case BUTTON_SHRED -> this.shred();
             case BUTTON_REPAIR -> this.repair();
+            case BUTTON_UPGRADE -> {
+                if (this.bench != null && this.bench.tryUpgrade()) {
+                    this.broadcastChanges();
+                }
+            }
             default -> {
                 return false;
             }

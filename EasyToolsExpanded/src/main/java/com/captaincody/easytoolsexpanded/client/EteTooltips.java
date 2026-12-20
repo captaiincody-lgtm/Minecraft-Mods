@@ -62,6 +62,9 @@ public final class EteTooltips {
             }
             lines.add(tierLine(material));
             lines.add(rodLine(rod));
+            if (material.builtInBonus() > 0) {
+                lines.add(bonusLine(tool, material));
+            }
             if (tool != ToolType.SWORD) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
                         format(ToolBuilder.miningSpeed(material, rod))).withStyle(ChatFormatting.GRAY));
@@ -89,8 +92,27 @@ public final class EteTooltips {
     }
 
     private static Component tierLine(EteMaterial material) {
+        if (material.tier() == 0) {
+            return Component.translatable("tooltip.easytoolsexpanded.tier_side", material.displayName())
+                    .withStyle(ChatFormatting.GOLD);
+        }
         return Component.translatable("tooltip.easytoolsexpanded.tier", material.tier(), material.displayName())
                 .withStyle(ChatFormatting.GOLD);
+    }
+
+    private static Component bonusLine(ToolType tool, EteMaterial material) {
+        int level = material.builtInBonus();
+        if (tool.bonusIsDamage() && tool.bonusIsMining()) {
+            return Component.translatable("tooltip.easytoolsexpanded.bonus_both",
+                    Math.round(level * ToolBuilder.BONUS_MINING_PER_LEVEL * 100), format(level * ToolBuilder.BONUS_DAMAGE_PER_LEVEL))
+                    .withStyle(ChatFormatting.AQUA);
+        }
+        if (tool.bonusIsDamage()) {
+            return Component.translatable("tooltip.easytoolsexpanded.bonus_damage", format(level * ToolBuilder.BONUS_DAMAGE_PER_LEVEL))
+                    .withStyle(ChatFormatting.AQUA);
+        }
+        return Component.translatable("tooltip.easytoolsexpanded.bonus_mining", Math.round(level * ToolBuilder.BONUS_MINING_PER_LEVEL * 100))
+                .withStyle(ChatFormatting.AQUA);
     }
 
     private static Component rodLine(EteMaterial rod) {

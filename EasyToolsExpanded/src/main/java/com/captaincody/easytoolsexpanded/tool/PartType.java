@@ -11,6 +11,7 @@ public enum PartType {
     AXE_HEAD("axe_head", ToolType.AXE),
     SHOVEL_HEAD("shovel_head", ToolType.SHOVEL),
     SWORD_BLADE("sword_blade", ToolType.SWORD),
+    HOE_HEAD("hoe_head", ToolType.HOE),
     ROD("rod", null);
 
     private final String id;
@@ -40,6 +41,7 @@ public enum PartType {
             case AXE_HEAD -> ModItems.AXE_HEAD.get();
             case SHOVEL_HEAD -> ModItems.SHOVEL_HEAD.get();
             case SWORD_BLADE -> ModItems.SWORD_BLADE.get();
+            case HOE_HEAD -> ModItems.HOE_HEAD.get();
             case ROD -> ModItems.ROD.get();
         };
     }

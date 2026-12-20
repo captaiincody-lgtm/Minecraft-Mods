@@ -8,12 +8,16 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
-/** The finished tools. Base damage/speed are vanilla's per-type values (axes take theirs from the material). */
+/**
+ * The finished tools. Base damage/speed are vanilla's per-type values. Axes and hoes take theirs from the
+ * material, as in vanilla (hoes always hit for 1, and swing faster at higher tiers).
+ */
 public enum ToolType {
     PICKAXE("pickaxe", "mineable/pickaxe", 1.0F, -2.8F, 3),
     AXE("axe", "mineable/axe", 0.0F, 0.0F, 3),
     SHOVEL("shovel", "mineable/shovel", 1.5F, -3.0F, 1),
-    SWORD("sword", null, 3.0F, -2.4F, 2);
+    SWORD("sword", null, 3.0F, -2.4F, 2),
+    HOE("hoe", "mineable/hoe", 0.0F, 0.0F, 2);
 
     private final String id;
     private final TagKey<Block> mineable;
@@ -45,11 +49,29 @@ public enum ToolType {
     }
 
     public float baseDamage(EteMaterial head) {
-        return this == AXE ? head.axeDamage() : this.baseDamage;
+        return switch (this) {
+            case AXE -> head.axeDamage();
+            case HOE -> -head.attackDamageBonus();
+            default -> this.baseDamage;
+        };
     }
 
     public float baseAttackSpeed(EteMaterial head) {
-        return this == AXE ? head.axeSpeed() : this.baseAttackSpeed;
+        return switch (this) {
+            case AXE -> head.axeSpeed();
+            case HOE -> head.hoeSpeed();
+            default -> this.baseAttackSpeed;
+        };
+    }
+
+    /** Whether tier 8-10 bonuses add attack damage (weapons) rather than mining speed. */
+    public boolean bonusIsDamage() {
+        return this == SWORD || this == AXE;
+    }
+
+    /** Whether tier 8-10 bonuses add mining speed. */
+    public boolean bonusIsMining() {
+        return this != SWORD;
     }
 
     public Item item() {
@@ -58,6 +80,7 @@ public enum ToolType {
             case AXE -> ModItems.AXE.get();
             case SHOVEL -> ModItems.SHOVEL.get();
             case SWORD -> ModItems.SWORD.get();
+            case HOE -> ModItems.HOE.get();
         };
     }
 
