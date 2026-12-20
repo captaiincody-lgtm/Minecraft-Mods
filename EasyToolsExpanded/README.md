@@ -8,7 +8,31 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Milestone 7 — Materials are data (current)**
+**Armor plates (current)**
+
+Rods upgrade tools; **plates upgrade armor**. Craft a plate from a 2×2 of any material, then put **any armor**
+(vanilla, another mod's, or ETE's) and a plate in the Tool Bench's assembly slots.
+
+| Plate | Durability | Armor / piece | Toughness / piece | Extra |
+| --- | --- | --- | --- | --- |
+| Wood | +10% | +0.5 | — | |
+| Stone | +15% | +1 | — | |
+| Copper | +25% | +1 | — | |
+| Iron | +35% | +1.5 | +0.5 | |
+| Gold | +15% | +1 | — | |
+| Steel | +50% | +2 | +1 | |
+| Diamond | +65% | +2 | +1.5 | |
+| Netherite | +80% | +2.5 | +2 | fireproof |
+| Mithril | +100% | +3 | +2.5 | +25% health per set, fireproof |
+| Adamant | +125% | +3.5 | +3 | +50% health per set, fireproof |
+| Dragonsteel | +150% | +4 | +3.5 | +75% health per set, fireproof |
+
+Plated armor is repaired at the Tool Bench with the plate's material and turns **Broken** at 0 durability
+instead of being destroyed. Re-plating replaces the old plate (bonuses never stack). ETE only makes armor itself
+for materials nothing else does (steel, Mithril, Adamant, Dragonsteel); that armor comes plated with its own
+material. Vanilla-material armor is crafted the vanilla way.
+
+**Milestone 7 — Materials are data (done)**
 
 Every material is a JSON file in a data pack, loaded into a synced registry. A data pack can rebalance ETE's
 materials (put a file at the same path) or add new ones (any namespace). No code needed.
@@ -43,7 +67,8 @@ materials (put a file at the same path) or add new ones (any namespace). No code
 | `built_in_bonus` | 0–3; tiers 8–10 use 1–3 (+25/50/75% mining speed, +3/6/9 damage, +25/50/75% health per armor set) |
 | `fireproof` | Tools and armor survive lava |
 | `shred` | Grams per item of each tag when shredded |
-| `armor` | Optional. Defense is helmet, chestplate, leggings, boots. `asset` picks the worn look (`assets/<ns>/equipment/<name>.json`) |
+| `plate` | What a plate of this material adds to armor: `durability_bonus`, `armor`, `toughness` (per piece) |
+| `armor` | Optional: ETE makes armor of this material (leave it out if vanilla or another mod already does). Defense is helmet, chestplate, leggings, boots; `asset` picks the worn look |
 
 The display name comes from the lang key `material.<namespace>.<name>`, falling back to the capitalised name.
 The server log prints `Loaded N Easy Tools Expanded materials: [...]` at startup.
