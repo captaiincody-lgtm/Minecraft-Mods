@@ -58,12 +58,11 @@ public final class PartRecipes {
             return ItemStack.EMPTY;
         }
 
-        for (EteMaterial material : EteMaterial.ALL) {
+        for (EteMaterial material : EteMaterial.all()) {
             // Rod: two items in the middle and bottom of one column.
             if (isColumn(cells, 1) && stacks.stream().allMatch(material::isRodIngredient)) {
-                // Planks are generous: 2 planks make 2 wooden rods (2 sticks make 1).
-                boolean allPlanks = material == EteMaterial.WOOD && stacks.stream().allMatch(s -> s.is(EteMaterial.PLANKS));
-                return ToolBuilder.buildPart(PartType.ROD, material, allPlanks ? 2 : 1);
+                // Some inputs are generous: 2 planks make 2 wooden rods (2 sticks make 1).
+                return ToolBuilder.buildPart(PartType.ROD, material, material.rodYield(stacks));
             }
 
             if (!stacks.stream().allMatch(material::isHeadIngredient)) {

@@ -1,8 +1,9 @@
 package com.captaincody.easytoolsexpanded.tool;
 
-import java.util.Map;
+import java.util.List;
 
-import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -10,47 +11,46 @@ import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 
 /**
- * Armor values per material. Vanilla materials keep vanilla numbers and vanilla looks; steel sits between
- * iron and diamond; Mithril, Adamant and Dragonsteel go past netherite. Wood and stone have no armor.
+ * Armor values for a material (the optional "armor" object in a material file).
  *
- * @param durabilityMultiplier piece durability = piece factor (11/16/15/13) x this
- * @param defense              helmet, chestplate, leggings, boots
+ * <pre>
+ * "armor": {
+ *   "durability_multiplier": 15,        // piece durability = 11 / 16 / 15 / 13 x this
+ *   "defense": [2, 6, 5, 2],            // helmet, chestplate, leggings, boots
+ *   "toughness": 0.0,
+ *   "knockback_resistance": 0.0,
+ *   "asset": "minecraft:iron"           // equipment model: assets/<ns>/equipment/<name>.json
+ * }
+ * </pre>
  */
-public record ArmorStats(int durabilityMultiplier, int[] defense, float toughness, float knockbackResistance,
-        ResourceKey<EquipmentAsset> asset) {
+public record ArmorStats(int durabilityMultiplier, List<Integer> defense, float toughness, float knockbackResistance,
+        Identifier assetId) {
 
-    private static final Map<String, ArmorStats> BY_MATERIAL = Map.of(
-            "copper", new ArmorStats(11, new int[] {2, 4, 3, 1}, 0.0F, 0.0F, vanilla("copper")),
-            "gold", new ArmorStats(7, new int[] {2, 5, 3, 1}, 0.0F, 0.0F, vanilla("gold")),
-            "iron", new ArmorStats(15, new int[] {2, 6, 5, 2}, 0.0F, 0.0F, vanilla("iron")),
-            "steel", new ArmorStats(24, new int[] {3, 7, 5, 2}, 1.0F, 0.0F, ete("steel")),
-            "diamond", new ArmorStats(33, new int[] {3, 8, 6, 3}, 2.0F, 0.0F, vanilla("diamond")),
-            "netherite", new ArmorStats(37, new int[] {3, 8, 6, 3}, 3.0F, 0.1F, vanilla("netherite")),
-            "mithril", new ArmorStats(45, new int[] {4, 9, 7, 4}, 4.0F, 0.1F, ete("mithril")),
-            "adamant", new ArmorStats(55, new int[] {4, 9, 7, 4}, 5.0F, 0.15F, ete("adamant")),
-            "dragonsteel", new ArmorStats(66, new int[] {5, 10, 8, 5}, 6.0F, 0.2F, ete("dragonsteel")));
+    public static final Codec<ArmorStats> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.INT.fieldOf("durability_multiplier").forGetter(ArmorStats::durabilityMultiplier),
+            Codec.INT.listOf(4, 4).fieldOf("defense").forGetter(ArmorStats::defense),
+            Codec.FLOAT.optionalFieldOf("toughness", 0.0F).forGetter(ArmorStats::toughness),
+            Codec.FLOAT.optionalFieldOf("knockback_resistance", 0.0F).forGetter(ArmorStats::knockbackResistance),
+            Identifier.CODEC.fieldOf("asset").forGetter(ArmorStats::assetId)
+    ).apply(i, ArmorStats::new));
 
     public static ArmorStats of(EteMaterial material) {
-        return BY_MATERIAL.get(material.id());
+        return material.data().armor().orElse(null);
     }
 
     public static boolean hasArmor(EteMaterial material) {
-        return BY_MATERIAL.containsKey(material.id());
+        return material.data().armor().isPresent();
+    }
+
+    public ResourceKey<EquipmentAsset> asset() {
+        return ResourceKey.create(EquipmentAssets.ROOT_ID, this.assetId);
     }
 
     public int defense(ArmorPiece piece) {
-        return this.defense[piece.ordinal()];
+        return this.defense.get(piece.ordinal());
     }
 
     public int durability(ArmorPiece piece) {
         return piece.baseDurability() * this.durabilityMultiplier;
-    }
-
-    private static ResourceKey<EquipmentAsset> vanilla(String name) {
-        return ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath("minecraft", name));
-    }
-
-    private static ResourceKey<EquipmentAsset> ete(String name) {
-        return ResourceKey.create(EquipmentAssets.ROOT_ID, EasyToolsExpanded.id(name));
     }
 }

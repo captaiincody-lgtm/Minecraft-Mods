@@ -35,17 +35,17 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.RAW_DRAGONSTEEL.get());
                 output.accept(ModItems.DRAGONSTEEL_INGOT.get());
                 // Every part in every material, then every tool with a matching rod.
-                for (EteMaterial material : EteMaterial.ALL) {
+                for (EteMaterial material : EteMaterial.all()) {
                     for (PartType part : PartType.values()) {
                         output.accept(ToolBuilder.buildPart(part, material, 1));
                     }
                 }
-                for (EteMaterial material : EteMaterial.ALL) {
+                for (EteMaterial material : EteMaterial.all()) {
                     for (ToolType tool : ToolType.values()) {
                         output.accept(ToolBuilder.buildTool(tool, material, material, parameters.holders()));
                     }
                 }
-                for (EteMaterial material : EteMaterial.ALL) {
+                for (EteMaterial material : EteMaterial.all()) {
                     if (ArmorStats.hasArmor(material)) {
                         for (ArmorPiece piece : ArmorPiece.values()) {
                             output.accept(ToolBuilder.buildArmor(piece, material, parameters.holders()));

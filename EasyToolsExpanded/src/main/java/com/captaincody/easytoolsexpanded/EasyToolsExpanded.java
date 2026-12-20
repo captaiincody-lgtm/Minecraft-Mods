@@ -10,10 +10,16 @@ import com.captaincody.easytoolsexpanded.registry.ModItems;
 import com.captaincody.easytoolsexpanded.registry.ModMenus;
 import com.mojang.logging.LogUtils;
 
+import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+import com.captaincody.easytoolsexpanded.tool.MaterialData;
+
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
 /**
  * Easy Tools Expanded — main mod entry point.
@@ -31,6 +37,12 @@ public class EasyToolsExpanded {
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
+
+        // Materials are data: data/<namespace>/easytoolsexpanded/material/<name>.json, synced to players.
+        modEventBus.addListener((DataPackRegistryEvent.NewRegistry event) ->
+                event.dataPackRegistry(EteMaterial.REGISTRY_KEY, MaterialData.CODEC, MaterialData.CODEC));
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) ->
+                EteMaterial.load(event.getServer().registryAccess()));
     }
 
     /** Shorthand for an identifier in this mod's namespace, e.g. {@code id("workbench")}. */

@@ -30,6 +30,9 @@ public class WorkbenchBlockEntity extends BlockEntity {
     /** What the next upgrade costs, by the bench's current tier. */
     public record UpgradeCost(EteMaterial material, int grams) {}
 
+    private static final com.mojang.serialization.Codec<Map<String, Integer>> BANK_CODEC =
+            com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.INT);
+
     private final Map<String, Integer> grams = new HashMap<>();
 
     public WorkbenchBlockEntity(BlockPos pos, BlockState state) {
@@ -48,12 +51,14 @@ public class WorkbenchBlockEntity extends BlockEntity {
 
     /** The cost of upgrading from {@code tier}, or null at the top tier. */
     public static UpgradeCost upgradeCost(int tier) {
-        return switch (tier) {
-            case 0 -> new UpgradeCost(EteMaterial.IRON, UPGRADE_GRAMS);
-            case 1 -> new UpgradeCost(EteMaterial.GOLD, UPGRADE_GRAMS);
-            case 2 -> new UpgradeCost(EteMaterial.DIAMOND, UPGRADE_GRAMS);
+        String materialId = switch (tier) {
+            case 0 -> EteMaterial.IRON_ID;
+            case 1 -> EteMaterial.GOLD_ID;
+            case 2 -> EteMaterial.DIAMOND_ID;
             default -> null;
         };
+        // If a pack removed the material, that upgrade isn't available.
+        return EteMaterial.byId(materialId).map(m -> new UpgradeCost(m, UPGRADE_GRAMS)).orElse(null);
     }
 
     /** Pay for and apply the next upgrade. Both halves change look; capacity doubles. */
@@ -101,10 +106,10 @@ public class WorkbenchBlockEntity extends BlockEntity {
         return new ContainerData() {
             @Override
             public int get(int index) {
-                if (index < EteMaterial.ALL.size()) {
-                    return WorkbenchBlockEntity.this.getGrams(EteMaterial.ALL.get(index));
+                if (index < EteMaterial.all().size()) {
+                    return WorkbenchBlockEntity.this.getGrams(EteMaterial.all().get(index));
                 }
-                return index == EteMaterial.ALL.size() ? WorkbenchBlockEntity.this.capacity() : WorkbenchBlockEntity.this.tier();
+                return index == EteMaterial.all().size() ? WorkbenchBlockEntity.this.capacity() : WorkbenchBlockEntity.this.tier();
             }
 
             @Override
@@ -112,7 +117,7 @@ public class WorkbenchBlockEntity extends BlockEntity {
 
             @Override
             public int getCount() {
-                return EteMaterial.ALL.size() + 2;
+                return EteMaterial.all().size() + 2;
             }
         };
     }
@@ -122,19 +127,20 @@ public class WorkbenchBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        for (Map.Entry<String, Integer> entry : this.grams.entrySet()) {
-            output.putInt("grams_" + entry.getKey(), entry.getValue());
-        }
+        // Stored as one map so grams of any material (including pack-added ones) are kept.
+        output.store("bank", BANK_CODEC, Map.copyOf(this.grams));
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.grams.clear();
-        for (EteMaterial material : EteMaterial.ALL) {
-            int value = input.getIntOr("grams_" + material.id(), 0);
-            if (value > 0) {
-                this.grams.put(material.id(), value);
+        input.read("bank", BANK_CODEC).ifPresent(this.grams::putAll);
+        // Benches saved before milestone 7 stored one "grams_<material>" value per material.
+        for (EteMaterial material : EteMaterial.all()) {
+            int legacy = input.getIntOr("grams_" + material.id(), 0);
+            if (legacy > 0) {
+                this.grams.merge(material.id(), legacy, Math::max);
             }
         }
     }
