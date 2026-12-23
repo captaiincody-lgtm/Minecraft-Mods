@@ -14,6 +14,15 @@ public enum PartType {
     HOE_HEAD("hoe_head", ToolType.HOE),
     DRILL_HEAD("drill_head", ToolType.DRILL),
     COMBI_HEAD("combi_head", ToolType.COMBI),
+    LONGSWORD_BLADE("longsword_blade", ToolType.LONGSWORD),
+    RAPIER_BLADE("rapier_blade", ToolType.RAPIER),
+    DAGGER_BLADE("dagger_blade", ToolType.DAGGER),
+    CLAYMORE_BLADE("claymore_blade", ToolType.CLAYMORE),
+    POLEARM_HEAD("polearm_head", ToolType.POLEARM),
+    /** Goes together with plain string instead of a rod. */
+    BOW_HANDLE("bow_handle", ToolType.BOW),
+    /** Goes together with plain string instead of a rod. */
+    SLINGSHOT_FRAME("slingshot_frame", ToolType.SLINGSHOT),
     ROD("rod", null),
     /** Not a tool part: goes on armor in the assembly slots. */
     PLATE("plate", null);
@@ -39,6 +48,11 @@ public enum PartType {
         return this.tool != null;
     }
 
+    /** Whether this head is finished with string rather than a rod (bows and slingshots). */
+    public boolean takesString() {
+        return this.tool != null && this.tool.isRanged();
+    }
+
     public Item item() {
         return switch (this) {
             case PICKAXE_HEAD -> ModItems.PICKAXE_HEAD.get();
@@ -48,6 +62,13 @@ public enum PartType {
             case HOE_HEAD -> ModItems.HOE_HEAD.get();
             case DRILL_HEAD -> ModItems.DRILL_HEAD.get();
             case COMBI_HEAD -> ModItems.COMBI_HEAD.get();
+            case LONGSWORD_BLADE -> ModItems.LONGSWORD_BLADE.get();
+            case RAPIER_BLADE -> ModItems.RAPIER_BLADE.get();
+            case DAGGER_BLADE -> ModItems.DAGGER_BLADE.get();
+            case CLAYMORE_BLADE -> ModItems.CLAYMORE_BLADE.get();
+            case POLEARM_HEAD -> ModItems.POLEARM_HEAD.get();
+            case BOW_HANDLE -> ModItems.BOW_HANDLE.get();
+            case SLINGSHOT_FRAME -> ModItems.SLINGSHOT_FRAME.get();
             case ROD -> ModItems.ROD.get();
             case PLATE -> ModItems.PLATE.get();
         };

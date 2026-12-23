@@ -1,0 +1,401 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/rod_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/dagger_blade_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/tool/crack"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/rod_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/rod_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/dagger_blade_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/dagger_blade_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

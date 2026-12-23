@@ -21,14 +21,47 @@ public enum ToolType {
     /** 3x3 mining tool for both stone/minerals and dirt/sand/gravel (head costs 6 items). */
     DRILL("drill", "mineable/pickaxe", 2.0F, -3.1F, 6),
     /** Pickaxe + axe + shovel + hoe in one (crafted from all four heads: 3+3+1+2 = 9 items). */
-    COMBI("combi", "mineable/pickaxe", 3.0F, -2.8F, 9);
+    COMBI("combi", "mineable/pickaxe", 3.0F, -2.8F, 9),
+
+    // Weapons. Each has one trait of its own. The last number scales the material's damage (and the tier 8-10
+    // bonus) to the swing speed, so slow and fast weapons stay about as strong as the sword at every tier.
+    /** A bit more reach than the sword, slower swing. */
+    LONGSWORD("longsword", 4.0F, -2.7F, 3, 1.25F),
+    /** Quick, and ignores part of the target's armor. */
+    RAPIER("rapier", 2.0F, -2.1F, 3, 0.8F),
+    /** The fastest weapon; hits harder from behind. */
+    DAGGER("dagger", 1.5F, -1.8F, 2, 0.65F),
+    /** The slowest and heaviest; its sweep hits everything around the target hard. */
+    CLAYMORE("claymore", 6.5F, -3.1F, 6, 1.75F),
+    /** The longest reach. */
+    POLEARM("polearm", 4.0F, -2.9F, 4, 1.3F),
+
+    // Ranged weapons: a handle or frame plus string, no rod.
+    BOW("bow", 3),
+    /** Fires a spread of pebbles. */
+    SLINGSHOT("slingshot", 4);
+
+    /** Extra reach in blocks. */
+    public static final float LONGSWORD_REACH = 0.5F;
+    public static final float POLEARM_REACH = 1.5F;
+    /** Share of a claymore's damage that its sweep deals to everything else it hits. */
+    public static final float CLAYMORE_SWEEP = 0.75F;
+    /** Share of the armor's protection that a rapier ignores. */
+    public static final float RAPIER_ARMOR_PIERCE = 0.3F;
+    /** Extra damage of a dagger hit from behind. */
+    public static final float DAGGER_BACKSTAB = 0.5F;
+
+    private enum Kind { TOOL, MELEE, RANGED }
 
     private final String id;
     private final TagKey<Block> mineable;
     private final float baseDamage;
     private final float baseAttackSpeed;
     private final int headCost;
+    private final Kind kind;
+    private final float damageScale;
 
+    /** A mining tool, or the sword (no mineable tag). */
     ToolType(String id, String mineablePath, float baseDamage, float baseAttackSpeed, int headCost) {
         this.id = id;
         this.mineable = mineablePath == null ? null
@@ -36,6 +69,59 @@ public enum ToolType {
         this.baseDamage = baseDamage;
         this.baseAttackSpeed = baseAttackSpeed;
         this.headCost = headCost;
+        this.kind = mineablePath == null ? Kind.MELEE : Kind.TOOL;
+        this.damageScale = 1.0F;
+    }
+
+    /** A melee weapon. */
+    ToolType(String id, float baseDamage, float baseAttackSpeed, int headCost, float damageScale) {
+        this.id = id;
+        this.mineable = null;
+        this.baseDamage = baseDamage;
+        this.baseAttackSpeed = baseAttackSpeed;
+        this.headCost = headCost;
+        this.kind = Kind.MELEE;
+        this.damageScale = damageScale;
+    }
+
+    /** A ranged weapon. */
+    ToolType(String id, int headCost) {
+        this.id = id;
+        this.mineable = null;
+        this.baseDamage = 0.0F;
+        this.baseAttackSpeed = 0.0F;
+        this.headCost = headCost;
+        this.kind = Kind.RANGED;
+        this.damageScale = 1.0F;
+    }
+
+    /** Swords and the other close-combat weapons (not axes, which are tools). */
+    public boolean isMelee() {
+        return this.kind == Kind.MELEE;
+    }
+
+    /** Bows and slingshots: assembled with string, no rod. */
+    public boolean isRanged() {
+        return this.kind == Kind.RANGED;
+    }
+
+    /** How much of the material's attack damage (and tier 8-10 damage bonus) this weapon gets per hit. */
+    public float damageScale() {
+        return this.damageScale;
+    }
+
+    /** Weapons whose full-strength swing also hits mobs next to the target. */
+    public boolean sweeps() {
+        return this == SWORD || this == LONGSWORD || this == CLAYMORE;
+    }
+
+    /** Extra entity reach in blocks. */
+    public float extraReach() {
+        return switch (this) {
+            case LONGSWORD -> LONGSWORD_REACH;
+            case POLEARM -> POLEARM_REACH;
+            default -> 0.0F;
+        };
     }
 
     /** How many material items the head took to craft; a full repair costs the same. */
@@ -47,7 +133,7 @@ public enum ToolType {
         return this.id;
     }
 
-    /** Blocks this tool mines quickly; null for the sword. */
+    /** Blocks this tool mines quickly; null for weapons. */
     public TagKey<Block> mineable() {
         return this.mineable;
     }
@@ -70,12 +156,12 @@ public enum ToolType {
 
     /** Whether tier 8-10 bonuses add attack damage (weapons) rather than mining speed. */
     public boolean bonusIsDamage() {
-        return this == SWORD || this == AXE;
+        return this.isMelee() || this == AXE;
     }
 
     /** Whether tier 8-10 bonuses add mining speed. */
     public boolean bonusIsMining() {
-        return this != SWORD;
+        return this.kind == Kind.TOOL;
     }
 
     public Item item() {
@@ -87,6 +173,13 @@ public enum ToolType {
             case HOE -> ModItems.HOE.get();
             case DRILL -> ModItems.DRILL.get();
             case COMBI -> ModItems.COMBI.get();
+            case LONGSWORD -> ModItems.LONGSWORD.get();
+            case RAPIER -> ModItems.RAPIER.get();
+            case DAGGER -> ModItems.DAGGER.get();
+            case CLAYMORE -> ModItems.CLAYMORE.get();
+            case POLEARM -> ModItems.POLEARM.get();
+            case BOW -> ModItems.BOW.get();
+            case SLINGSHOT -> ModItems.SLINGSHOT.get();
         };
     }
 

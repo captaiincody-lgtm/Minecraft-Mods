@@ -55,6 +55,13 @@ public class EteJeiPlugin implements IModPlugin {
             new Shape(new String[] {".X.", ".X.", "..."}, PartType.SWORD_BLADE, null),
             new Shape(new String[] {"XX.", "...", "..."}, PartType.HOE_HEAD, null),
             new Shape(new String[] {".X.", "XXX", "X.X"}, PartType.DRILL_HEAD, null),
+            new Shape(new String[] {".X.", ".X.", ".X."}, PartType.LONGSWORD_BLADE, null),
+            new Shape(new String[] {"..X", ".X.", "X.."}, PartType.RAPIER_BLADE, null),
+            new Shape(new String[] {".X.", "X..", "..."}, PartType.DAGGER_BLADE, null),
+            new Shape(new String[] {"XX.", "XX.", "XX."}, PartType.CLAYMORE_BLADE, null),
+            new Shape(new String[] {".X.", "XXX", "..."}, PartType.POLEARM_HEAD, null),
+            new Shape(new String[] {".X.", "X..", ".X."}, PartType.BOW_HANDLE, null),
+            new Shape(new String[] {"X.X", ".X.", ".X."}, PartType.SLINGSHOT_FRAME, null),
             new Shape(new String[] {"...", ".X.", ".X."}, PartType.ROD, null),
             new Shape(new String[] {"XX.", "XX.", "..."}, PartType.PLATE, null),
             new Shape(new String[] {"XXX", "X.X", "..."}, null, ArmorPiece.HELMET),
@@ -144,6 +151,11 @@ public class EteJeiPlugin implements IModPlugin {
         for (ToolType tool : ToolType.values()) {
             PartType headPart = headFor(tool);
             for (EteMaterial head : EteMaterial.all()) {
+                if (tool.isRanged()) {
+                    recipes.add(new AssemblyDisplay(ToolBuilder.buildPart(headPart, head, 1),
+                            List.of(new ItemStack(Items.STRING)), List.of(ToolBuilder.buildTool(tool, head, head, registries))));
+                    continue;
+                }
                 List<ItemStack> rods = new ArrayList<>();
                 List<ItemStack> results = new ArrayList<>();
                 for (EteMaterial rod : EteMaterial.all()) {

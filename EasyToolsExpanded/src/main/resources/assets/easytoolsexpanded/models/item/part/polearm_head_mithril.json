@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "easytoolsexpanded:item/polearm_head_mithril"
+  }
+}

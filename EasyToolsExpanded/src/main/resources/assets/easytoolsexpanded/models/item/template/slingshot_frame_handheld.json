@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "easytoolsexpanded:item/slingshot_frame_template"
+  }
+}

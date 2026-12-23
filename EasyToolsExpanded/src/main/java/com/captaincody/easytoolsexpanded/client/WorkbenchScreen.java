@@ -203,7 +203,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         // Right: assemble / swap rod / plate armor.
         graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.assemble"), x + 150, y + 23, TEXT, false);
         graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.head"), x + HEAD_X + 20, y + HEAD_Y + 4, HINT, false);
-        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.rod"), x + ROD_X + 20, y + ROD_Y + 4, HINT, false);
+        graphics.text(this.font, Component.translatable(
+                this.menu.needsString() ? "gui.easytoolsexpanded.string" : "gui.easytoolsexpanded.rod"), x + ROD_X + 20, y + ROD_Y + 4, HINT, false);
         graphics.text(this.font, "+", x + HEAD_X + 5, y + 66, TEXT, false);
         drawArrow(graphics, x + 206, y + TOOL_RESULT_Y + 4);
     }

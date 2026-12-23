@@ -1,0 +1,441 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/slingshot_frame_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/slingshot_frame_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/tool/slingshot_band"
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/tool/crack"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:use_duration",
+        "scale": 0.05,
+        "fallback": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "wood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_wood"
+                  }
+                },
+                {
+                  "when": "stone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_stone"
+                  }
+                },
+                {
+                  "when": "copper",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_copper"
+                  }
+                },
+                {
+                  "when": "iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_iron"
+                  }
+                },
+                {
+                  "when": "steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_steel"
+                  }
+                },
+                {
+                  "when": "diamond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_diamond"
+                  }
+                },
+                {
+                  "when": "netherite",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_netherite"
+                  }
+                },
+                {
+                  "when": "mithril",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_mithril"
+                  }
+                },
+                {
+                  "when": "adamant",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_adamant"
+                  }
+                },
+                {
+                  "when": "dragonsteel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_dragonsteel"
+                  }
+                },
+                {
+                  "when": "gold",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/slingshot_frame_gold"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/template/slingshot_frame_handheld",
+                "tints": [
+                  {
+                    "type": "minecraft:custom_model_data",
+                    "index": 0,
+                    "default": 11184810
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:model",
+              "model": "easytoolsexpanded:item/tool/slingshot_band_pulling_0"
+            }
+          ]
+        },
+        "entries": [
+          {
+            "threshold": 0.4,
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:select",
+                  "property": "minecraft:custom_model_data",
+                  "index": 0,
+                  "cases": [
+                    {
+                      "when": "wood",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_wood"
+                      }
+                    },
+                    {
+                      "when": "stone",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_stone"
+                      }
+                    },
+                    {
+                      "when": "copper",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_copper"
+                      }
+                    },
+                    {
+                      "when": "iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_iron"
+                      }
+                    },
+                    {
+                      "when": "steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_steel"
+                      }
+                    },
+                    {
+                      "when": "diamond",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_diamond"
+                      }
+                    },
+                    {
+                      "when": "netherite",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_netherite"
+                      }
+                    },
+                    {
+                      "when": "mithril",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_mithril"
+                      }
+                    },
+                    {
+                      "when": "adamant",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_adamant"
+                      }
+                    },
+                    {
+                      "when": "dragonsteel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_dragonsteel"
+                      }
+                    },
+                    {
+                      "when": "gold",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/slingshot_frame_gold"
+                      }
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/template/slingshot_frame_handheld",
+                    "tints": [
+                      {
+                        "type": "minecraft:custom_model_data",
+                        "index": 0,
+                        "default": 11184810
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_band_pulling_1"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:composite",
+        "models": [
+          {
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 0,
+            "cases": [
+              {
+                "when": "wood",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_wood"
+                }
+              },
+              {
+                "when": "stone",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_stone"
+                }
+              },
+              {
+                "when": "copper",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_copper"
+                }
+              },
+              {
+                "when": "iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_iron"
+                }
+              },
+              {
+                "when": "steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_steel"
+                }
+              },
+              {
+                "when": "diamond",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_diamond"
+                }
+              },
+              {
+                "when": "netherite",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_netherite"
+                }
+              },
+              {
+                "when": "mithril",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_mithril"
+                }
+              },
+              {
+                "when": "adamant",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_adamant"
+                }
+              },
+              {
+                "when": "dragonsteel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_dragonsteel"
+                }
+              },
+              {
+                "when": "gold",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/slingshot_frame_gold"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "easytoolsexpanded:item/template/slingshot_frame_handheld",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 0,
+                  "default": 11184810
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/tool/slingshot_band"
+          }
+        ]
+      }
+    }
+  }
+}

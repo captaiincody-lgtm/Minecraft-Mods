@@ -1,0 +1,548 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool/bow_handle_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/bow_handle_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/tool/bow_string"
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/tool/bow_crack"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:use_duration",
+        "scale": 0.05,
+        "fallback": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "wood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_wood"
+                  }
+                },
+                {
+                  "when": "stone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_stone"
+                  }
+                },
+                {
+                  "when": "copper",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_copper"
+                  }
+                },
+                {
+                  "when": "iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_iron"
+                  }
+                },
+                {
+                  "when": "steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_steel"
+                  }
+                },
+                {
+                  "when": "diamond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_diamond"
+                  }
+                },
+                {
+                  "when": "netherite",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_netherite"
+                  }
+                },
+                {
+                  "when": "mithril",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_mithril"
+                  }
+                },
+                {
+                  "when": "adamant",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_adamant"
+                  }
+                },
+                {
+                  "when": "dragonsteel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_dragonsteel"
+                  }
+                },
+                {
+                  "when": "gold",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/tool/bow_handle_gold"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/template/bow_handle_handheld",
+                "tints": [
+                  {
+                    "type": "minecraft:custom_model_data",
+                    "index": 0,
+                    "default": 11184810
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:model",
+              "model": "easytoolsexpanded:item/tool/bow_string_pulling_0"
+            }
+          ]
+        },
+        "entries": [
+          {
+            "threshold": 0.65,
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:select",
+                  "property": "minecraft:custom_model_data",
+                  "index": 0,
+                  "cases": [
+                    {
+                      "when": "wood",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_wood"
+                      }
+                    },
+                    {
+                      "when": "stone",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_stone"
+                      }
+                    },
+                    {
+                      "when": "copper",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_copper"
+                      }
+                    },
+                    {
+                      "when": "iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_iron"
+                      }
+                    },
+                    {
+                      "when": "steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_steel"
+                      }
+                    },
+                    {
+                      "when": "diamond",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_diamond"
+                      }
+                    },
+                    {
+                      "when": "netherite",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_netherite"
+                      }
+                    },
+                    {
+                      "when": "mithril",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_mithril"
+                      }
+                    },
+                    {
+                      "when": "adamant",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_adamant"
+                      }
+                    },
+                    {
+                      "when": "dragonsteel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_dragonsteel"
+                      }
+                    },
+                    {
+                      "when": "gold",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_gold"
+                      }
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/template/bow_handle_handheld",
+                    "tints": [
+                      {
+                        "type": "minecraft:custom_model_data",
+                        "index": 0,
+                        "default": 11184810
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_string_pulling_1"
+                }
+              ]
+            }
+          },
+          {
+            "threshold": 0.9,
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:select",
+                  "property": "minecraft:custom_model_data",
+                  "index": 0,
+                  "cases": [
+                    {
+                      "when": "wood",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_wood"
+                      }
+                    },
+                    {
+                      "when": "stone",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_stone"
+                      }
+                    },
+                    {
+                      "when": "copper",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_copper"
+                      }
+                    },
+                    {
+                      "when": "iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_iron"
+                      }
+                    },
+                    {
+                      "when": "steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_steel"
+                      }
+                    },
+                    {
+                      "when": "diamond",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_diamond"
+                      }
+                    },
+                    {
+                      "when": "netherite",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_netherite"
+                      }
+                    },
+                    {
+                      "when": "mithril",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_mithril"
+                      }
+                    },
+                    {
+                      "when": "adamant",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_adamant"
+                      }
+                    },
+                    {
+                      "when": "dragonsteel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_dragonsteel"
+                      }
+                    },
+                    {
+                      "when": "gold",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "easytoolsexpanded:item/tool/bow_handle_gold"
+                      }
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:model",
+                    "model": "easytoolsexpanded:item/template/bow_handle_handheld",
+                    "tints": [
+                      {
+                        "type": "minecraft:custom_model_data",
+                        "index": 0,
+                        "default": 11184810
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_string_pulling_2"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:composite",
+        "models": [
+          {
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 0,
+            "cases": [
+              {
+                "when": "wood",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_wood"
+                }
+              },
+              {
+                "when": "stone",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_stone"
+                }
+              },
+              {
+                "when": "copper",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_copper"
+                }
+              },
+              {
+                "when": "iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_iron"
+                }
+              },
+              {
+                "when": "steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_steel"
+                }
+              },
+              {
+                "when": "diamond",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_diamond"
+                }
+              },
+              {
+                "when": "netherite",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_netherite"
+                }
+              },
+              {
+                "when": "mithril",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_mithril"
+                }
+              },
+              {
+                "when": "adamant",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_adamant"
+                }
+              },
+              {
+                "when": "dragonsteel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_dragonsteel"
+                }
+              },
+              {
+                "when": "gold",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "easytoolsexpanded:item/tool/bow_handle_gold"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "easytoolsexpanded:item/template/bow_handle_handheld",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 0,
+                  "default": 11184810
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/tool/bow_string"
+          }
+        ]
+      }
+    }
+  }
+}
