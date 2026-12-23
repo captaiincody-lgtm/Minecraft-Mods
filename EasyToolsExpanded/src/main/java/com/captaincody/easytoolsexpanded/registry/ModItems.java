@@ -6,7 +6,6 @@ import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteArmorItem;
-import com.captaincody.easytoolsexpanded.item.EteArrowItem;
 import com.captaincody.easytoolsexpanded.item.EteAxeItem;
 import com.captaincody.easytoolsexpanded.item.EteBowItem;
 import com.captaincody.easytoolsexpanded.item.EteCombiItem;
@@ -19,6 +18,7 @@ import com.captaincody.easytoolsexpanded.item.GemItem;
 import com.captaincody.easytoolsexpanded.tool.Gem;
 import com.captaincody.easytoolsexpanded.tool.GemType;
 
+import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
@@ -52,7 +52,7 @@ public final class ModItems {
 
     // Ammo. Its material is stored on the stack too.
     public static final DeferredItem<Item> PEBBLE = ITEMS.registerItem("pebble", Item::new);
-    public static final DeferredItem<EteArrowItem> ARROW = ITEMS.registerItem("arrow", EteArrowItem::new);
+    public static final DeferredItem<ArrowItem> ARROW = ITEMS.registerItem("arrow", ArrowItem::new);
 
     // Tools: one item per type. The wood values here are only defaults; the Workbench writes the
     // real stats onto each assembled stack. Axe and shovel keep their vanilla classes for stripping logs
