@@ -29,9 +29,11 @@ jobs:
           wait_for() { for k in $(seq ${2:-300}); do grep -q "$1" server.log && return 0; sleep 0.5; done; echo "timeout $1"; return 1; }
           for i in $(seq 60); do grep -q 'player joined' server.log && break; xdotool mousemove 280 690; sleep 0.2; xdotool mousemove 286 691 mousedown 1; sleep 0.3; xdotool mouseup 1; sleep 3; done; shot joined; ls run
           clk() { xdotool mousemove $(($1-3)) $2; sleep 0.1; xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.35; }
-          wait_for 'STAGE gui' 80 && { sleep 1; clk 726 112; shot gems-empty; xdotool keydown shift; clk 496 560; xdotool keyup shift; shot gems-tool
-            clk 532 560; clk 448 264; shot gems-one; clk 544 264; clk 832 264; clk 532 560; clk 568 560; clk 640 264; clk 568 560; shot gems-full
-            clk 448 264; shot gems-taken; clk 448 264; xdotool mousemove 224 154; xdotool mousemove 420 200; sleep 0.3; shot tip-tool; xdotool mousemove 532 562; sleep 0.3; shot tip-gem; xdotool mousemove 640 562; sleep 0.3; shot tip-max; xdotool mousemove 60 600; shot gems-final; clk 580 112; shot repair-tab; clk 440 112; shot craft-tab; clk 726 112; xdotool keydown shift; clk 420 200; clk 640 560; xdotool keyup shift; xdotool mousemove 60 600; shot five; xdotool mousemove 224 154; xdotool mousemove 420 200; sleep 0.3; shot tip-five; xdotool mousemove 676 452; sleep 0.3; for q in 748:484 712:484; do xdotool mousemove ${q%:*} ${q#*:}; sleep 0.4; import -window root shots/tip-${q%:*}.png; done; }
+          pull() { wait_for "STAGE $1" 400; sleep 0.5; xdotool mousemove 640 360 mousedown 3; sleep 1.8; import -window root shots/$1.png; sleep 0.2; xdotool mouseup 3; }
+          wait_for 'STAGE pebbles' 600; sleep 1; xdotool mousemove 60 600; shot pebbles; xdotool mousemove 590 260; xdotool mousemove 592 262; sleep 0.4; import -window root shots/tip-pebble.png
+          wait_for 'STAGE arrows'; sleep 1; xdotool mousemove 590 260; xdotool mousemove 592 262; sleep 0.4; import -window root shots/tip-arrow.png; xdotool mousemove 60 600
+          pull bowempty; pull bowloaded; pull slingempty
+          wait_for 'STAGE scatter'; sleep 0.6; import -window root shots/scatter.png; wait_for 'STAGE bench'; shot bench
           wait_for 'STAGE end' 60; shot end
           
           echo ==== SELFTEST; grep -A3 SELFTEST server.log | cut -c1-260 | head -400
