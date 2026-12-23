@@ -5,6 +5,9 @@ import static com.captaincody.easytoolsexpanded.menu.WorkbenchMenu.*;
 import com.captaincody.easytoolsexpanded.block.WorkbenchBlockEntity;
 import com.captaincody.easytoolsexpanded.menu.WorkbenchMenu;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+import com.captaincody.easytoolsexpanded.tool.GemType;
+import com.captaincody.easytoolsexpanded.tool.Gems;
+import com.captaincody.easytoolsexpanded.tool.Leveling;
 import com.captaincody.easytoolsexpanded.tool.Repairs;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 
@@ -18,17 +21,16 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Tool Bench screen (272 x 230) with two tabs. All text is drawn without a shadow, for readability.
+ * The Tool Bench screen (272 x 230) with three tabs. All text is drawn without a shadow, for readability.
  * <ul>
  *   <li>Craft: "Make parts" (3x3 grid -> part or armor) on the left, "Assemble" (head + rod -> tool) on the right.</li>
  *   <li>Repair: shred and repair on the left; the material bank on the right, one bar per material with its
  *       grams; the Upgrade button in the bank's header.</li>
+ *   <li>Gems: a tool or weapon, its level and experience, and its five gem slots.</li>
  * </ul>
  * The panel is drawn in code; a texture can replace it later.
  */
 public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
-    private enum Tab { CRAFT, REPAIR }
-
     private static final int PANEL = 0xFFC6C6C6;
     private static final int LIGHT_EDGE = 0xFFFFFFFF;
     private static final int DARK_EDGE = 0xFF555555;
@@ -40,6 +42,9 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private static final int BAD = 0xFFB71C1C;
     private static final int BAR_BACK = 0xFF3A3A3A;
     private static final int TAB_MARK = 0xFF3B7BD4;
+
+    private static final int XP_BAR = 0xFF66B82E;
+    private static final int LOCKED = 0xFF5E5E5E;
 
     private static final int TAB_WIDTH = 70;
     private static final int TAB_HEIGHT = 20;
@@ -58,6 +63,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private int bankScroll = 0;
     private Button craftTabButton;
     private Button repairTabButton;
+    private Button gemsTabButton;
     private Button shredButton;
     private Button repairButton;
     private Button repairArmorButton;
@@ -80,6 +86,10 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         this.repairTabButton = this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.easytoolsexpanded.tab.repair"), b -> this.setTab(Tab.REPAIR))
                 .pos(x + TAB_WIDTH + 2, y - TAB_HEIGHT).size(TAB_WIDTH, TAB_HEIGHT).build());
+
+        this.gemsTabButton = this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.easytoolsexpanded.tab.gems"), b -> this.setTab(Tab.GEMS))
+                .pos(x + 2 * (TAB_WIDTH + 2), y - TAB_HEIGHT).size(TAB_WIDTH, TAB_HEIGHT).build());
 
         this.shredButton = this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.easytoolsexpanded.shred"), b -> this.press(BUTTON_SHRED))
@@ -105,9 +115,13 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
     private void setTab(Tab newTab) {
         this.tab = newTab;
-        this.menu.setCraftTabVisible(newTab == Tab.CRAFT);
-        this.press(newTab == Tab.CRAFT ? BUTTON_CRAFT_TAB : BUTTON_REPAIR_TAB);
-        // Both tab buttons stay clickable; the selected one gets a coloured bar (drawn in extractBackground).
+        this.menu.setTab(newTab);
+        this.press(switch (newTab) {
+            case CRAFT -> BUTTON_CRAFT_TAB;
+            case REPAIR -> BUTTON_REPAIR_TAB;
+            case GEMS -> BUTTON_GEMS_TAB;
+        });
+        // The tab buttons stay clickable; the selected one gets a coloured bar (drawn in extractBackground).
         boolean repair = newTab == Tab.REPAIR;
         this.shredButton.visible = repair;
         this.repairButton.visible = repair;
@@ -155,7 +169,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         drawVanillaPanel(graphics, x, y, this.imageWidth, this.imageHeight);
 
         // Selected tab indicator bar along the panel's top edge, under its button.
-        int tabX = x + (this.tab == Tab.CRAFT ? 3 : TAB_WIDTH + 2);
+        int tabX = x + (this.tab == Tab.CRAFT ? 3 : this.tab.ordinal() * (TAB_WIDTH + 2));
         int tabW = this.tab == Tab.CRAFT ? TAB_WIDTH - 3 : TAB_WIDTH;
         graphics.fill(tabX, y + 1, tabX + tabW, y + 3, TAB_MARK);
 
@@ -163,6 +177,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         if (this.tab == Tab.CRAFT) {
             drawInsetPanel(graphics, x + 8, y + 18, 128, 112);
             drawInsetPanel(graphics, x + 142, y + 18, 122, 112);
+        } else if (this.tab == Tab.GEMS) {
+            drawInsetPanel(graphics, x + 8, y + 18, this.imageWidth - 16, 112);
         } else {
             drawInsetPanel(graphics, x + 7, y + 17, 90, 114);
             drawInsetPanel(graphics, x + 101, y + 17, 166, 114);
@@ -189,6 +205,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
         if (this.tab == Tab.CRAFT) {
             this.drawCraftTab(graphics, x, y);
+        } else if (this.tab == Tab.GEMS) {
+            this.drawGemsTab(graphics, x, y);
         } else {
             this.drawRepairTab(graphics, x, y);
         }
@@ -207,6 +225,55 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
                 this.menu.needsString() ? "gui.easytoolsexpanded.string" : "gui.easytoolsexpanded.rod"), x + ROD_X + 20, y + ROD_Y + 4, HINT, false);
         graphics.text(this.font, "+", x + HEAD_X + 5, y + 66, TEXT, false);
         drawArrow(graphics, x + 206, y + TOOL_RESULT_Y + 4);
+    }
+
+    private void drawGemsTab(GuiGraphicsExtractor graphics, int x, int y) {
+        ItemStack tool = this.menu.getGemTool();
+        int left = x + GEM_TOOL_X + 26;
+        int right = x + this.imageWidth - 18;
+        if (tool.isEmpty()) {
+            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.gems_hint"), left, y + GEM_TOOL_Y + 4, HINT, false);
+        } else {
+            // Level, experience and a progress bar.
+            int level = Leveling.level(tool);
+            int start = Leveling.xpAt(level);
+            boolean max = level >= Leveling.MAX_LEVEL;
+            int gained = Leveling.xp(tool) - start;
+            int needed = max ? 1 : Leveling.xpAt(level + 1) - start;
+            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.level", level), left, y + GEM_TOOL_Y - 1, TEXT, false);
+            Component progress = max ? Component.translatable("gui.easytoolsexpanded.level_max")
+                    : Component.translatable("gui.easytoolsexpanded.xp", gained, needed);
+            graphics.text(this.font, progress, right - this.font.width(progress), y + GEM_TOOL_Y - 1, TEXT, false);
+            int barTop = y + GEM_TOOL_Y + 10;
+            graphics.fill(left, barTop, right, barTop + 6, BAR_BACK);
+            int filled = max ? right - left : (right - left) * gained / needed;
+            graphics.fill(left, barTop + 1, left + filled, barTop + 5, XP_BAR);
+            graphics.fill(left, barTop + 1, left + filled, barTop + 2, shade(XP_BAR, 1.25F));
+        }
+
+        // Locked slots are darkened and say which level opens them.
+        int open = this.menu.openGemSlots();
+        for (int i = 0; i < Leveling.MAX_SLOTS; i++) {
+            int slotX = x + GEMS_X + i * GEM_SPACING;
+            if (i >= open) {
+                graphics.fill(slotX, y + GEMS_Y, slotX + 16, y + GEMS_Y + 16, LOCKED);
+                Component label = Component.translatable("gui.easytoolsexpanded.unlock_level", Leveling.unlockLevel(i));
+                graphics.text(this.font, label, slotX + 8 - this.font.width(label) / 2, y + GEMS_Y + 21, HINT, false);
+            }
+        }
+
+        // What the slotted gems do, in two columns.
+        int line = 0;
+        for (GemType type : GemType.values()) {
+            int tier = Gems.tier(tool, type);
+            if (tier > 0) {
+                graphics.text(this.font, type.effect(tier), x + 18 + (line % 2) * 122, y + 94 + (line / 2) * 12, GOOD, false);
+                line++;
+            }
+        }
+        if (line == 0 && !tool.isEmpty()) {
+            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.gems_empty"), x + 18, y + 94, HINT, false);
+        }
     }
 
     private void drawRepairTab(GuiGraphicsExtractor graphics, int x, int y) {
@@ -336,7 +403,23 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     /** Faint silhouette icons inside empty special slots so players immediately see what goes where. */
     private static void drawGhostIcon(GuiGraphicsExtractor graphics, int slotIndex, int x, int y) {
         int c = 0xFF6E6E6E;
-        if (slotIndex == HEAD) {
+        if (slotIndex == GEM_TOOL) {
+            // Subtle sword
+            for (int i = 0; i < 8; i++) {
+                graphics.fill(x + 5 + i, y + 10 - i, x + 7 + i, y + 11 - i, c);
+            }
+            graphics.fill(x + 4, y + 8, x + 6, y + 9, c);
+            graphics.fill(x + 6, y + 11, x + 8, y + 12, c);
+            graphics.fill(x + 3, y + 11, x + 5, y + 13, c);
+        } else if (slotIndex >= GEM_START && slotIndex < GEM_END) {
+            // Subtle gem outline
+            for (int i = 0; i < 4; i++) {
+                graphics.fill(x + 7 - i, y + 4 + i, x + 8 - i, y + 5 + i, c);
+                graphics.fill(x + 8 + i, y + 4 + i, x + 9 + i, y + 5 + i, c);
+                graphics.fill(x + 7 - i, y + 11 - i, x + 8 - i, y + 12 - i, c);
+                graphics.fill(x + 8 + i, y + 11 - i, x + 9 + i, y + 12 - i, c);
+            }
+        } else if (slotIndex == HEAD) {
             // Subtle pickaxe-head arc
             graphics.fill(x + 4, y + 3, x + 11, y + 5, c);
             graphics.fill(x + 10, y + 5, x + 12, y + 11, c);

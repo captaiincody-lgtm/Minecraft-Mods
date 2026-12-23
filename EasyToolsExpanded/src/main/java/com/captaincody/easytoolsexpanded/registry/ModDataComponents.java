@@ -2,6 +2,7 @@ package com.captaincody.easytoolsexpanded.registry;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -37,6 +38,15 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Map<String, Integer>>> BANK = COMPONENTS.registerComponentType(
             "bank", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT))
                     .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)));
+
+    /** Total experience of a tool or weapon; its level follows from it (see Leveling). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> XP = COMPONENTS.registerComponentType(
+            "xp", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation());
+
+    /** Gems slotted into a tool or weapon, by slot, e.g. ["speed_2", "", "luck_1"] ("" = empty slot). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<String>>> GEMS = COMPONENTS.registerComponentType(
+            "gems", b -> b.persistent(Codec.STRING.listOf())
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
 
     private ModDataComponents() {}
 }

@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 
 /** Axe that keeps vanilla log stripping, with ETE's Broken rule. */
-public class EteAxeItem extends AxeItem {
+public class EteAxeItem extends AxeItem implements LeveledItem {
     public EteAxeItem(ToolMaterial material, float attackDamage, float attackSpeed, Properties properties) {
         super(material, attackDamage, attackSpeed, properties);
     }

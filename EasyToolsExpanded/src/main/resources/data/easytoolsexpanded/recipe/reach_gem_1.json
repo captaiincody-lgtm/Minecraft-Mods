@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "#c:ender_pearls"
+  },
+  "pattern": [
+    " G ",
+    "G G",
+    " G "
+  ],
+  "result": {
+    "id": "easytoolsexpanded:reach_gem_1"
+  }
+}

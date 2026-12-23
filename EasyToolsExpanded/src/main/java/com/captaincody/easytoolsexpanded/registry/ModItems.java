@@ -1,5 +1,9 @@
 package com.captaincody.easytoolsexpanded.registry;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteArmorItem;
 import com.captaincody.easytoolsexpanded.item.EteAxeItem;
@@ -10,6 +14,9 @@ import com.captaincody.easytoolsexpanded.item.EteHoeItem;
 import com.captaincody.easytoolsexpanded.item.EteShovelItem;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
 import com.captaincody.easytoolsexpanded.item.EteToolItem;
+import com.captaincody.easytoolsexpanded.item.GemItem;
+import com.captaincody.easytoolsexpanded.tool.Gem;
+import com.captaincody.easytoolsexpanded.tool.GemType;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -76,6 +83,9 @@ public final class ModItems {
     public static final DeferredItem<EteSlingshotItem> SLINGSHOT = ITEMS.registerItem("slingshot",
             p -> new EteSlingshotItem(p.durability(384).enchantable(1)));
 
+    // Gems, tiers I to III of each kind: speed_gem_1, speed_gem_2, ...
+    private static final Map<Gem, DeferredItem<GemItem>> GEMS = registerGems();
+
     // Armor: one item per slot; material, stats and look are written onto each stack when crafted.
     public static final DeferredItem<EteArmorItem> HELMET = ITEMS.registerItem("helmet",
             p -> new EteArmorItem(p.humanoidArmor(ArmorMaterials.IRON, ArmorType.HELMET)));
@@ -103,6 +113,26 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> MITHRIL_BLOCK = ITEMS.registerSimpleBlockItem("mithril_block", ModBlocks.MITHRIL_BLOCK);
     public static final DeferredItem<BlockItem> ADAMANT_BLOCK = ITEMS.registerSimpleBlockItem("adamant_block", ModBlocks.ADAMANT_BLOCK);
     public static final DeferredItem<BlockItem> DRAGONSTEEL_BLOCK = ITEMS.registerSimpleBlockItem("dragonsteel_block", ModBlocks.DRAGONSTEEL_BLOCK);
+
+    private static Map<Gem, DeferredItem<GemItem>> registerGems() {
+        Map<Gem, DeferredItem<GemItem>> gems = new LinkedHashMap<>();
+        for (GemType type : GemType.values()) {
+            for (int tier = 1; tier <= GemType.MAX_TIER; tier++) {
+                Gem gem = new Gem(type, tier);
+                gems.put(gem, ITEMS.registerItem(type.id() + "_gem_" + tier, p -> new GemItem(gem, p)));
+            }
+        }
+        return gems;
+    }
+
+    public static GemItem gem(Gem gem) {
+        return GEMS.get(gem).get();
+    }
+
+    /** Every gem item, by kind and then tier. */
+    public static List<GemItem> gems() {
+        return GEMS.values().stream().map(DeferredItem::get).toList();
+    }
 
     private ModItems() {}
 }

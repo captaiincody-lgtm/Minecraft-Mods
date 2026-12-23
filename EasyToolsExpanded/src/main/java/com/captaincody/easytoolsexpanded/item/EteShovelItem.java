@@ -11,7 +11,7 @@ import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ToolMaterial;
 
 /** Shovel that keeps vanilla path making, with ETE's Broken rule. */
-public class EteShovelItem extends ShovelItem {
+public class EteShovelItem extends ShovelItem implements LeveledItem {
     public EteShovelItem(ToolMaterial material, float attackDamage, float attackSpeed, Properties properties) {
         super(material, attackDamage, attackSpeed, properties);
     }

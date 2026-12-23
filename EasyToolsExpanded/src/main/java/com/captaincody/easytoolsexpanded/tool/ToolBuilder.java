@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.Blocks;
 public final class ToolBuilder {
     /** The player's base attack speed; vanilla tool modifiers are relative to it. */
     private static final float PLAYER_ATTACK_SPEED = 4.0F;
+    /** The damage of a bare hand, which weapon damage is added to. */
+    private static final float PLAYER_ATTACK_DAMAGE = 1.0F;
 
     /** Tier 8-10 built-in bonuses, per bonus level (1-3). */
     public static final float BONUS_DAMAGE_PER_LEVEL = 3.0F;
@@ -44,7 +46,10 @@ public final class ToolBuilder {
     /** Armor: extra max health per piece and bonus level (a full tier-8 set = +5 health = 2.5 hearts, 25% of base). */
     public static final float BONUS_HEALTH_PER_PIECE_LEVEL = 1.25F;
     private static final int RANGED_BASE_DURABILITY = 325;
+    /** The Drill mines nine blocks at once, a bit slower. */
+    public static final float DRILL_SPEED = 0.75F;
     private static final Identifier REACH_ID = EasyToolsExpanded.id("weapon_reach");
+    private static final Identifier GEM_REACH_ID = EasyToolsExpanded.id("gem_reach");
     private static final Identifier SWEEP_ID = EasyToolsExpanded.id("weapon_sweep");
     private static final Identifier BONUS_DAMAGE_ID = EasyToolsExpanded.id("tier_bonus_damage");
     private static final Identifier BONUS_MINING_ID = EasyToolsExpanded.id("tier_bonus_mining");
@@ -102,6 +107,11 @@ public final class ToolBuilder {
         return 1.0F + handle.rodSpeedBonus();
     }
 
+    /** Draw speed of a finished bow or slingshot, with its speed gems. */
+    public static float drawSpeed(ItemStack stack) {
+        return materialOf(stack).map(ToolBuilder::drawSpeed).orElse(1.0F) * Gems.speedMultiplier(stack);
+    }
+
     /** Multiplies the damage of any arrow the bow fires; 1.0 = vanilla. */
     public static float arrowDamageMultiplier(EteMaterial handle) {
         return 1.0F + 0.1F * handle.attackDamageBonus() + 0.25F * handle.builtInBonus();
@@ -110,6 +120,16 @@ public final class ToolBuilder {
     /** Damage of each pebble at full pull. */
     public static float pebbleDamage(EteMaterial frame) {
         return 1.25F + 0.25F * frame.attackDamageBonus() + 0.6F * frame.builtInBonus();
+    }
+
+    /** Arrow damage multiplier of a finished bow, with its power gem. */
+    public static float arrowDamageMultiplier(ItemStack stack) {
+        return materialOf(stack).map(ToolBuilder::arrowDamageMultiplier).orElse(1.0F) * Gems.powerMultiplier(stack);
+    }
+
+    /** Pebble damage of a finished slingshot, with its power gem. */
+    public static float pebbleDamage(ItemStack stack) {
+        return materialOf(stack).map(ToolBuilder::pebbleDamage).orElse(1.0F) * Gems.powerMultiplier(stack);
     }
 
     /** Attack-speed modifier: the rod's speed bonus scales the final attack speed. */
@@ -129,7 +149,7 @@ public final class ToolBuilder {
         }
         stack.set(DataComponents.ITEM_NAME,
                 Component.translatable("item.easytoolsexpanded." + type.id() + ".named", head.displayName()));
-        stack.set(DataComponents.MAX_DAMAGE, type.isRanged() ? rangedDurability(head) : durability(head, rod));
+        stack.set(DataComponents.MAX_DAMAGE, maxDurability(stack, type, head, rod));
         stack.set(DataComponents.DAMAGE, 0);
         setFireproof(stack, head, registries);
         applyWorkingStats(stack, type, head, rod, registries);
@@ -153,7 +173,7 @@ public final class ToolBuilder {
         int oldDamage = result.getDamageValue();
         boolean wasBroken = isBroken(result);
 
-        int newMax = durability(head, newRod);
+        int newMax = maxDurability(result, type, head, newRod);
         result.set(ModDataComponents.ROD_MATERIAL.get(), newRod.id());
         result.set(DataComponents.MAX_DAMAGE, newMax);
         result.remove(DataComponents.REPAIRABLE);
@@ -169,6 +189,35 @@ public final class ToolBuilder {
             applyWorkingStats(result, type, head, newRod, registries);
         }
         return result;
+    }
+
+    /** Maximum durability of this stack, with its durability gems. */
+    private static int maxDurability(ItemStack stack, ToolType type, EteMaterial head, EteMaterial rod) {
+        int base = type.isRanged() ? rangedDurability(head) : durability(head, rod);
+        return Math.round(base * Gems.durabilityMultiplier(stack));
+    }
+
+    /**
+     * Rewrite a tool's stats after its gems changed. The share of durability left stays the same, so moving gems in
+     * and out never repairs anything, and a Broken tool stays Broken.
+     */
+    public static void refreshStats(ItemStack stack, HolderLookup.Provider registries) {
+        ToolType type = ToolType.of(stack.getItem());
+        EteMaterial head = materialOf(stack).orElse(null);
+        if (type == null || head == null) {
+            return;
+        }
+        EteMaterial rod = rodMaterialOf(stack).orElse(head);
+        int oldMax = Math.max(1, stack.getMaxDamage());
+        int oldDamage = stack.getDamageValue();
+        int newMax = maxDurability(stack, type, head, rod);
+        stack.set(DataComponents.MAX_DAMAGE, newMax);
+        if (isBroken(stack)) {
+            stack.setDamageValue(newMax - 1);
+            return;
+        }
+        stack.setDamageValue(Math.min(newMax - 1, (int) Math.round((double) oldDamage / oldMax * newMax)));
+        applyWorkingStats(stack, type, head, rod, registries);
     }
 
     private static void setFireproof(ItemStack stack, EteMaterial material, HolderLookup.Provider registries) {
@@ -273,6 +322,12 @@ public final class ToolBuilder {
         return ToolType.of(stack.getItem()) != null && materialOf(stack).isPresent();
     }
 
+    /** Whether this stack is an assembled ETE tool for working blocks (not a weapon). */
+    public static boolean isMiningTool(ItemStack stack) {
+        ToolType type = ToolType.of(stack.getItem());
+        return type != null && !type.isMelee() && !type.isRanged();
+    }
+
     public static boolean isBroken(ItemStack stack) {
         return Boolean.TRUE.equals(stack.get(ModDataComponents.BROKEN.get()));
     }
@@ -292,20 +347,29 @@ public final class ToolBuilder {
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
             return;
         }
+        float gemSpeed = Gems.speedMultiplier(stack);
+        float gemPower = Gems.powerMultiplier(stack);
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of(head.color(), rod.color())));
-        stack.set(DataComponents.TOOL, toolRules(type, head, rod, blocks));
+        stack.set(DataComponents.TOOL, toolRules(type, miningSpeed(head, rod) * gemSpeed, head, blocks));
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
-                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage(type, head), AttributeModifier.Operation.ADD_VALUE),
+                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,
+                                (PLAYER_ATTACK_DAMAGE + attackDamage(type, head)) * gemPower - PLAYER_ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED,
-                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedModifier(type, head, rod), AttributeModifier.Operation.ADD_VALUE),
+                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, (PLAYER_ATTACK_SPEED + attackSpeedModifier(type, head, rod)) * gemSpeed - PLAYER_ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND);
         if (type.extraReach() > 0) {
             modifiers.add(Attributes.ENTITY_INTERACTION_RANGE,
                     new AttributeModifier(REACH_ID, type.extraReach(), AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
+        }
+        float gemReach = Gems.extraReach(stack);
+        if (gemReach > 0) {
+            AttributeModifier reach = new AttributeModifier(GEM_REACH_ID, gemReach, AttributeModifier.Operation.ADD_VALUE);
+            modifiers.add(Attributes.ENTITY_INTERACTION_RANGE, reach, EquipmentSlotGroup.MAINHAND);
+            modifiers.add(Attributes.BLOCK_INTERACTION_RANGE, reach, EquipmentSlotGroup.MAINHAND);
         }
         if (type == ToolType.CLAYMORE) {
             modifiers.add(Attributes.SWEEPING_DAMAGE_RATIO,
@@ -315,7 +379,7 @@ public final class ToolBuilder {
         int bonus = head.builtInBonus();
         if (bonus > 0 && type.bonusIsDamage()) {
             modifiers.add(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(BONUS_DAMAGE_ID, bonusDamage(type, head), AttributeModifier.Operation.ADD_VALUE),
+                    new AttributeModifier(BONUS_DAMAGE_ID, bonusDamage(type, head) * gemPower, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
         if (bonus > 0 && type.bonusIsMining()) {
@@ -343,7 +407,7 @@ public final class ToolBuilder {
         stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), strings, colors));
     }
 
-    private static Tool toolRules(ToolType type, EteMaterial head, EteMaterial rod, HolderGetter<Block> blocks) {
+    private static Tool toolRules(ToolType type, float speed, EteMaterial head, HolderGetter<Block> blocks) {
         if (type.isMelee()) {
             // Vanilla sword rules: fast on cobwebs and sword-efficient blocks, never breaks blocks in creative.
             return new Tool(List.of(
@@ -352,15 +416,13 @@ public final class ToolBuilder {
                     1.0F, 2, false);
         }
         if (type == ToolType.DRILL) {
-            float speed = miningSpeed(head, rod) * 0.75F;
             return new Tool(List.of(
                     Tool.Rule.deniesDrops(blocks.getOrThrow(head.incorrectForDrops())),
-                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
-                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed)),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed * DRILL_SPEED),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed * DRILL_SPEED)),
                     1.0F, 1, true);
         }
         if (type == ToolType.COMBI) {
-            float speed = miningSpeed(head, rod);
             return new Tool(List.of(
                     Tool.Rule.deniesDrops(blocks.getOrThrow(head.incorrectForDrops())),
                     Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
@@ -371,7 +433,7 @@ public final class ToolBuilder {
         }
         return new Tool(List.of(
                 Tool.Rule.deniesDrops(blocks.getOrThrow(head.incorrectForDrops())),
-                Tool.Rule.minesAndDrops(blocks.getOrThrow(type.mineable()), miningSpeed(head, rod))),
+                Tool.Rule.minesAndDrops(blocks.getOrThrow(type.mineable()), speed)),
                 1.0F, 1, true);
     }
 }

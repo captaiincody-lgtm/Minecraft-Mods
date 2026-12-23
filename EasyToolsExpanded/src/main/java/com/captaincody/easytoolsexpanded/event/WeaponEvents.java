@@ -36,7 +36,7 @@ public final class WeaponEvents {
         }
         if (type == ToolType.BOW) {
             if (source.getDirectEntity() instanceof AbstractArrow) {
-                event.setAmount(event.getAmount() * ToolBuilder.arrowDamageMultiplier(material));
+                event.setAmount(event.getAmount() * ToolBuilder.arrowDamageMultiplier(weapon));
             }
             return;
         }

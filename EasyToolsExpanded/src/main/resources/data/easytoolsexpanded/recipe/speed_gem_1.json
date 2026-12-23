@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "#c:dusts/redstone"
+  },
+  "pattern": [
+    " G ",
+    "G G",
+    " G "
+  ],
+  "result": {
+    "id": "easytoolsexpanded:speed_gem_1"
+  }
+}

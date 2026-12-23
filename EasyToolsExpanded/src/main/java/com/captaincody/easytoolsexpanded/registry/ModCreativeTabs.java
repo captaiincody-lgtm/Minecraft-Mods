@@ -38,6 +38,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.RAW_DRAGONSTEEL.get());
                 output.accept(ModItems.DRAGONSTEEL_INGOT.get());
                 output.accept(ModItems.DRAGONSTEEL_BLOCK.get());
+                ModItems.gems().forEach(output::accept);
                 // Every part in every material, then every tool with a matching rod.
                 for (EteMaterial material : EteMaterial.all()) {
                     for (PartType part : PartType.values()) {
