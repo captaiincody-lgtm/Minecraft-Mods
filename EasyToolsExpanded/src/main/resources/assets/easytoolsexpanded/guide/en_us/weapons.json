@@ -1,0 +1,68 @@
+{
+  "order": 50,
+  "title": "Melee weapons",
+  "icon": "tool:claymore:mithril",
+  "content": [
+    "A blade or head plus a rod. Each has its own trait. The stats are with a wood rod.",
+    {
+      "type": "tool",
+      "tool": "sword",
+      "rows": [
+        ".X.",
+        ".X.",
+        "..."
+      ],
+      "text": "The all-rounder. Sweeps mobs next to your target."
+    },
+    {
+      "type": "tool",
+      "tool": "longsword",
+      "rows": [
+        ".X.",
+        ".X.",
+        ".X."
+      ],
+      "text": "Reaches {longsword_reach} blocks further than a sword, and sweeps."
+    },
+    {
+      "type": "tool",
+      "tool": "rapier",
+      "rows": [
+        "..X",
+        ".X.",
+        "X.."
+      ],
+      "text": "Quick. Ignores {rapier_pierce} of the target's armor."
+    },
+    {
+      "type": "tool",
+      "tool": "dagger",
+      "rows": [
+        ".X.",
+        "X..",
+        "..."
+      ],
+      "text": "The fastest weapon. Deals {dagger_backstab} more damage from behind."
+    },
+    {
+      "type": "tool",
+      "tool": "claymore",
+      "rows": [
+        "XX.",
+        "XX.",
+        "XX."
+      ],
+      "text": "Slow and heavy. Its sweep deals {claymore_sweep} of the damage to mobs around the target."
+    },
+    {
+      "type": "tool",
+      "tool": "polearm",
+      "rows": [
+        ".X.",
+        "XXX",
+        "..."
+      ],
+      "text": "The longest reach: {polearm_reach} blocks further than a sword."
+    }
+  ]
+}

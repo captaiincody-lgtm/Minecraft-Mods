@@ -15,6 +15,7 @@ import com.captaincody.easytoolsexpanded.item.EteShovelItem;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
 import com.captaincody.easytoolsexpanded.item.EteToolItem;
 import com.captaincody.easytoolsexpanded.item.GemItem;
+import com.captaincody.easytoolsexpanded.item.GuideBookItem;
 import com.captaincody.easytoolsexpanded.tool.Gem;
 import com.captaincody.easytoolsexpanded.tool.GemType;
 
@@ -30,6 +31,7 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EasyToolsExpanded.MODID);
 
     public static final DeferredItem<BlockItem> WORKBENCH = ITEMS.registerSimpleBlockItem("workbench", ModBlocks.WORKBENCH);
+    public static final DeferredItem<GuideBookItem> GUIDE_BOOK = ITEMS.registerItem("guide_book", p -> new GuideBookItem(p.stacksTo(1)));
 
     // Parts. Their material is stored on the stack (see ModDataComponents.MATERIAL).
     public static final DeferredItem<Item> PICKAXE_HEAD = ITEMS.registerItem("pickaxe_head", Item::new);

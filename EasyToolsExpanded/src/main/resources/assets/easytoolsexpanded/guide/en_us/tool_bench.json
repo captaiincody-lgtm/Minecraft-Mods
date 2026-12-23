@@ -1,0 +1,30 @@
+{
+  "order": 20,
+  "title": "The Tool Bench",
+  "icon": "easytoolsexpanded:workbench",
+  "content": [
+    "Everything happens here. The bench has three tabs.",
+    {
+      "type": "list",
+      "entries": [
+        "*Craft*: make parts on the left, put them together on the right.",
+        "*Repair*: store materials and repair gear.",
+        "*Gems*: see a tool's level and slot gems."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The bank"
+    },
+    "The bench stores materials as *grams*, a separate amount for each material. Repairs and upgrades are paid from it. If you break the bench, the grams stay in the item.",
+    {
+      "type": "heading",
+      "text": "Upgrades"
+    },
+    "Press *Upgrade* on the Repair tab. Each upgrade doubles how much the bank holds and changes the look of the bench.",
+    {
+      "type": "bench_tiers"
+    },
+    "The price is {upgrade_grams} g of that material, taken from the bank."
+  ]
+}

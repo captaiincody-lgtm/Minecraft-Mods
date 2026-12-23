@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.WORKBENCH.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.WORKBENCH.get());
+                output.accept(ModItems.GUIDE_BOOK.get());
                 output.accept(ModItems.STEEL_INGOT.get());
                 output.accept(ModItems.STEEL_BLOCK.get());
                 output.accept(ModItems.MITHRIL_ORE.get());

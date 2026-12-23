@@ -1,0 +1,21 @@
+{
+  "order": 90,
+  "title": "Levels",
+  "icon": "minecraft:experience_bottle",
+  "content": [
+    "Tools and weapons gain experience as you use them. Levels open *gem slots*.",
+    {
+      "type": "list",
+      "entries": [
+        "Tools earn 1 XP each time a use wears them, such as mining a block.",
+        "Tools and weapons earn 1 XP per point of damage you deal.",
+        "Broken gear earns nothing."
+      ]
+    },
+    {
+      "type": "gem_slots"
+    },
+    "The first level takes {first_level_xp} XP, and each one after that takes {xp_step} more. The highest level is {max_level}.",
+    "The tooltip shows a tool's level. The bench's *Gems* tab shows its progress too."
+  ]
+}

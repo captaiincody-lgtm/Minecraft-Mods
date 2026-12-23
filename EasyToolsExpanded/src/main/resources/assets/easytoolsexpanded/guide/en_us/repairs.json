@@ -1,0 +1,41 @@
+{
+  "order": 80,
+  "title": "Repairs",
+  "icon": "minecraft:anvil",
+  "content": [
+    "Repairs happen on the bench's *Repair* tab. They cost no experience, and you pay only for the damage.",
+    {
+      "type": "heading",
+      "text": "1. Shred"
+    },
+    "Put materials in the top slot and press *Shred*. They go into the bank as grams. You can't turn them back.",
+    {
+      "type": "list",
+      "entries": [
+        "Nugget: {grams_per_nugget} g",
+        "Ingot, gem, plank or cobblestone: {grams_per_item} g",
+        "Storage block: {grams_per_block} g"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "2. Repair"
+    },
+    "Put your gear in the lower slot. The bench shows the exact cost. Press *Repair*.",
+    {
+      "type": "list",
+      "entries": [
+        "Tools use the material of their *head*. Rods never wear out.",
+        "Armor uses the material of its *plate*.",
+        "A full repair costs what the head or armor piece took to make. Half worn costs half.",
+        "If the bank is short, you get as much repair as it can pay for."
+      ]
+    },
+    "*Repair armor* fixes everything you are wearing in one go.",
+    {
+      "type": "heading",
+      "text": "Broken gear"
+    },
+    "At 0 durability, gear turns *Broken*. Tools work like a bare hand, bows can't be drawn and armor protects from nothing. Any repair brings it back."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "order": 40,
+  "title": "Materials",
+  "icon": "easytoolsexpanded:mithril_ingot",
+  "content": [
+    "Materials form a ladder from wood to dragonsteel. Each step up lasts longer and mines faster. Gold sits beside the ladder: fast, but fragile.",
+    "Each entry shows what the material does as a *head*, as a *rod* and as an *armor plate*.",
+    "Mithril, adamant and dragonsteel ore drops raw metal. Smelt it in any furnace.",
+    {
+      "type": "materials",
+      "sources": {
+        "wood": "Any planks. Rods can also be made from sticks.",
+        "stone": "Any cobblestone.",
+        "copper": "Copper ingots. Copper ore is common underground.",
+        "iron": "Iron ingots.",
+        "gold": "Gold ingots. Very fast, but it breaks quickly.",
+        "steel": "Smelt an iron ingot in a *blast furnace*. Steel from other mods works too.",
+        "diamond": "Diamonds, found deep underground.",
+        "netherite": "Netherite ingots, from ancient debris in the Nether.",
+        "mithril": "*Overworld* ore, Y -64 to -16. Needs a netherite pickaxe.",
+        "adamant": "Ore in the *Nether*, Y 8 to 110. Needs a mithril pickaxe.",
+        "dragonsteel": "Ore in the *End*, Y 0 to 80. Needs an adamant pickaxe."
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "order": 30,
+  "title": "Tools",
+  "icon": "tool:drill:diamond",
+  "content": [
+    "The shape for each tool head. Any rod fits. The stats are with a wood rod.",
+    {
+      "type": "tool",
+      "tool": "pickaxe",
+      "rows": [
+        "XXX",
+        "...",
+        "..."
+      ],
+      "text": "Stone, ores and metal."
+    },
+    {
+      "type": "tool",
+      "tool": "axe",
+      "rows": [
+        "XX.",
+        "X..",
+        "..."
+      ],
+      "text": "Wood. Also strips logs, and hits hard."
+    },
+    {
+      "type": "tool",
+      "tool": "shovel",
+      "rows": [
+        "...",
+        ".X.",
+        "..."
+      ],
+      "text": "Dirt, sand and gravel. Also makes paths."
+    },
+    {
+      "type": "tool",
+      "tool": "hoe",
+      "rows": [
+        "XX.",
+        "...",
+        "..."
+      ],
+      "text": "Tills soil, and clears leaves and crops."
+    },
+    {
+      "type": "tool",
+      "tool": "drill",
+      "rows": [
+        ".X.",
+        "XXX",
+        "X.X"
+      ],
+      "text": "Mines *3x3*, stone and dirt alike. Sneak to mine a single block. It is {drill_slower} slower than a pickaxe, and every block costs durability."
+    },
+    {
+      "type": "tool",
+      "tool": "combi",
+      "rows": [
+        "PA.",
+        "SH.",
+        "..."
+      ],
+      "key": {
+        "P": "part:pickaxe_head",
+        "A": "part:axe_head",
+        "S": "part:shovel_head",
+        "H": "part:hoe_head"
+      },
+      "text": "Pickaxe, axe, shovel and hoe in one. Its head takes all four heads of the same material. Sneak and right-click to till instead of making a path."
+    },
+    {
+      "type": "heading",
+      "text": "Rods",
+      "icon": "part:rod:iron"
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "...",
+        ".X.",
+        ".X."
+      ],
+      "key": {
+        "X": "rod"
+      },
+      "text": "Two sticks make one wood rod. Two planks make two."
+    },
+    "To *swap a rod*, put the finished tool and a new rod in the Assemble slots. The tool keeps its level, gems and enchantments. The old rod is used up."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "order": 60,
+  "title": "Ranged weapons",
+  "icon": "tool:slingshot:iron",
+  "content": [
+    "Ranged weapons have no rod. Put the handle or frame in the Assemble slots with a piece of *string*. The material decides damage, draw speed and durability.",
+    {
+      "type": "tool",
+      "tool": "bow",
+      "rows": [
+        ".X.",
+        "X..",
+        ".X."
+      ],
+      "text": "The vanilla bow's shape, without the string. A wooden one is as good as a vanilla bow."
+    },
+    {
+      "type": "tool",
+      "tool": "slingshot",
+      "rows": [
+        "X.X",
+        ".X.",
+        ".X."
+      ],
+      "text": "Fires {pebbles} pebbles in a wide spread. Up close they can all hit one mob. Further out they hit a group."
+    },
+    {
+      "type": "heading",
+      "text": "Ammunition"
+    },
+    {
+      "type": "item",
+      "item": "minecraft:arrow",
+      "text": "Bow: any arrow, tipped and spectral ones too."
+    },
+    {
+      "type": "item",
+      "item": "minecraft:cobblestone",
+      "text": "Slingshot: one cobblestone per shot."
+    },
+    {
+      "type": "item",
+      "item": "minecraft:flint",
+      "text": "Slingshot: flint works just as well."
+    }
+  ]
+}
