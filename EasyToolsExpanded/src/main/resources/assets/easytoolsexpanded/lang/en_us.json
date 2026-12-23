@@ -183,6 +183,7 @@
   "gui.easytoolsexpanded.gems_hint": "Put a tool or weapon here",
   "gui.easytoolsexpanded.gems_empty": "Add gems, or take them out for free",
   "gui.easytoolsexpanded.level": "Level %s",
+  "gui.easytoolsexpanded.unlock_level": "Lv. %s",
   "gui.easytoolsexpanded.level_max": "Max level",
   "gui.easytoolsexpanded.xp": "%s / %s XP",
   "message.easytoolsexpanded.level_up": "%s is now level %s",

@@ -257,7 +257,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             int slotX = x + GEMS_X + i * GEM_SPACING;
             if (i >= open) {
                 graphics.fill(slotX, y + GEMS_Y, slotX + 16, y + GEMS_Y + 16, LOCKED);
-                Component label = Component.translatable("gui.easytoolsexpanded.level", Leveling.unlockLevel(i));
+                Component label = Component.translatable("gui.easytoolsexpanded.unlock_level", Leveling.unlockLevel(i));
                 graphics.text(this.font, label, slotX + 8 - this.font.width(label) / 2, y + GEMS_Y + 21, HINT, false);
             }
         }
