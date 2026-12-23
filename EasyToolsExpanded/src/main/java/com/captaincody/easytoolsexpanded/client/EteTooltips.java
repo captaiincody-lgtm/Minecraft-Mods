@@ -9,6 +9,10 @@ import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
+import com.captaincody.easytoolsexpanded.tool.Gem;
+import com.captaincody.easytoolsexpanded.tool.GemType;
+import com.captaincody.easytoolsexpanded.tool.Gems;
+import com.captaincody.easytoolsexpanded.tool.Leveling;
 import com.captaincody.easytoolsexpanded.tool.MaterialData;
 import com.captaincody.easytoolsexpanded.tool.Plating;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
@@ -89,6 +93,14 @@ public final class EteTooltips {
             return;
         }
 
+        Gem gem = Gem.of(stack);
+        if (gem != null) {
+            lines.add(gem.type().effect(gem.tier()).copy().withColor(gem.type().color()));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_hint").withStyle(ChatFormatting.DARK_GRAY));
+            event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
+            return;
+        }
+
         ToolType tool = ToolType.of(stack.getItem());
         PartType part = PartType.of(stack);
         EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
@@ -104,7 +116,7 @@ public final class EteTooltips {
             }
             lines.add(tierLine(material));
             if (tool.isRanged()) {
-                addRangedLines(lines, tool, material);
+                addRangedLines(lines, stack, tool, material);
             } else {
                 lines.add(rodLine(rod));
             }
@@ -121,7 +133,8 @@ public final class EteTooltips {
                 lines.add(trait.copy().withStyle(ChatFormatting.AQUA));
             }
             if (!tool.isMelee() && !tool.isRanged()) {
-                float speed = ToolBuilder.miningSpeed(material, rod) * (tool == ToolType.DRILL ? 0.75F : 1.0F);
+                float speed = ToolBuilder.miningSpeed(material, rod) * Gems.speedMultiplier(stack)
+                        * (tool == ToolType.DRILL ? ToolBuilder.DRILL_SPEED : 1.0F);
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
                         format(speed)).withStyle(ChatFormatting.GRAY));
             }
@@ -130,6 +143,7 @@ public final class EteTooltips {
                     max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
                     material.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+            addLevelAndGems(lines, stack);
         } else if (part != null) {
             lines.add(tierLine(material));
             if (part == PartType.PLATE) {
@@ -155,8 +169,28 @@ public final class EteTooltips {
         tooltip.addAll(Math.min(1, tooltip.size()), lines);
     }
 
+    /** Level, progress to the next one, and what the slotted gems add. */
+    private static void addLevelAndGems(List<Component> lines, ItemStack stack) {
+        int level = Leveling.level(stack);
+        if (level >= Leveling.MAX_LEVEL) {
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.level_max", level).withStyle(ChatFormatting.GOLD));
+        } else {
+            int start = Leveling.xpAt(level);
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.level", level,
+                    Leveling.xp(stack) - start, Leveling.xpAt(level + 1) - start).withStyle(ChatFormatting.GOLD));
+        }
+        lines.add(Component.translatable("tooltip.easytoolsexpanded.gems", Gems.count(stack), Leveling.slots(level))
+                .withStyle(ChatFormatting.GRAY));
+        for (GemType type : GemType.values()) {
+            int tiers = Gems.tiers(stack, type);
+            if (tiers > 0) {
+                lines.add(Component.literal(" ").append(type.effect(tiers)).withColor(type.color()));
+            }
+        }
+    }
+
     /** Damage and draw speed; the tier 8-10 bonus is already in the damage. */
-    private static void addRangedLines(List<Component> lines, ToolType tool, EteMaterial material) {
+    private static void addRangedLines(List<Component> lines, ItemStack stack, ToolType tool, EteMaterial material) {
         if (tool == ToolType.BOW) {
             lines.add(Component.translatable("tooltip.easytoolsexpanded.arrow_damage",
                     Math.round((ToolBuilder.arrowDamageMultiplier(material) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
@@ -166,7 +200,7 @@ public final class EteTooltips {
                     .withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.translatable("tooltip.easytoolsexpanded.draw_speed",
-                Math.round((ToolBuilder.drawSpeed(material) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
+                Math.round((ToolBuilder.drawSpeed(stack) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
     }
 
     /** The one thing that sets a weapon apart, or null (the sword and the bow are as in vanilla). */

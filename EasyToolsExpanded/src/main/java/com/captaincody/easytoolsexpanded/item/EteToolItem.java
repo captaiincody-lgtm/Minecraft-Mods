@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
 /** Pickaxe, sword and the other melee weapons: a plain item whose durability loss goes through ETE's Broken rule. */
-public class EteToolItem extends Item {
+public class EteToolItem extends Item implements LeveledItem {
     public EteToolItem(Properties properties) {
         super(properties);
     }

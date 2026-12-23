@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 
 /** Hoe that keeps vanilla tilling, with ETE's Broken rule. */
-public class EteHoeItem extends HoeItem {
+public class EteHoeItem extends HoeItem implements LeveledItem {
     public EteHoeItem(ToolMaterial material, float attackDamage, float attackSpeed, Properties properties) {
         super(material, attackDamage, attackSpeed, properties);
     }

@@ -8,7 +8,33 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Weapon types (current)**
+**Gems and leveling (current)**
+
+Every ETE tool and weapon levels up with use, and levels open gem slots.
+
+| Level | 1 | 10 | 25 | 50 | 100 |
+| --- | --- | --- | --- | --- | --- |
+| Gem slots | 1 | 2 | 3 | 4 | 5 |
+| Total XP | 0 | 315 | 1,740 | 6,615 | 25,740 |
+
+- **XP:** tools get 1 per use that wears them (a block mined, a log stripped, ...; the Drill counts all nine blocks).
+  Anything ETE gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
+- **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. Same gems stack.
+- **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Four gems of one tier in
+  the same shape make the next, up to tier III. A tier II gem does what two tier I gems do, a tier III what three do.
+
+| Gem | Made from | I | II | III | Effect |
+| --- | --- | --- | --- | --- | --- |
+| Speed | redstone dust | +10% | +20% | +30% | mining, attack and draw speed |
+| Luck | lapis | +1 | +2 | +3 | extra levels of Fortune and Looting, on top of enchantments |
+| Durability | diamonds | +25% | +50% | +75% | maximum durability |
+| Self-Repair | emeralds | 6 | 12 | 18 | durability per minute, while carried anywhere in the inventory |
+
+- Changing gems keeps the same share of durability, so it never repairs anything.
+- Self-Repair does not fix a Broken tool: that still takes the bench.
+- Swapping a rod keeps the level and gems. The numbers are constants in `GemType` and `Leveling`.
+
+**Weapon types (done)**
 
 Five melee weapons (head + rod, like every other tool) and two ranged ones (handle or frame + **string**, no rod).
 Each has one trait, shown in its tooltip. `X` is any material.
@@ -190,11 +216,11 @@ P   P     C = cobblestone (any c:cobblestones)
 src/main/java/com/captaincody/easytoolsexpanded/
   EasyToolsExpanded.java     main mod class
   registry/                  blocks, items, menus, data components, creative tab
-  tool/                      materials (+ data format), part/tool/armor types, part recipes, builders, repairs
+  tool/                      materials (+ data format), part/tool/armor types, part recipes, builders, repairs, gems, leveling
   block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
   item/                      tool, weapon and armor item classes (Broken rule)
   entity/                    the slingshot's pebble
-  event/                     plated armor wear, weapon traits
+  event/                     plated armor wear, weapon traits, gem effects and combat XP
   menu/                      WorkbenchMenu (server + client container)
   client/                    screen registration, WorkbenchScreen, tooltips
 src/main/resources/

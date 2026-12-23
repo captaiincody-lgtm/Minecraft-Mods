@@ -4,6 +4,8 @@ import com.captaincody.easytoolsexpanded.block.WorkbenchBlockEntity;
 import com.captaincody.easytoolsexpanded.registry.ModBlocks;
 import com.captaincody.easytoolsexpanded.registry.ModMenus;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+import com.captaincody.easytoolsexpanded.tool.Gem;
+import com.captaincody.easytoolsexpanded.tool.Leveling;
 import com.captaincody.easytoolsexpanded.tool.PartRecipes;
 import com.captaincody.easytoolsexpanded.tool.PartType;
 import com.captaincody.easytoolsexpanded.tool.Plating;
@@ -26,6 +28,7 @@ import net.neoforged.neoforge.common.Tags;
  * Workbench container.
  * <p>Craft tab: a 3x3 grid that makes parts, and an assembly area (head + rod) that makes tools.
  * <p>Repair tab: a shred slot that feeds the bench's material bank, and a repair slot.
+ * <p>Gems tab: a tool or weapon, and the gem slots its level has unlocked.
  * Only the slots of the visible tab are active; the tab is synced to the server so shift-click goes to the right place.
  *
  * <pre>
@@ -39,6 +42,8 @@ import net.neoforged.neoforge.common.Tags;
  *   14     item to repair
  *   15-41  player inventory
  *   42-50  hotbar
+ *   51     tool or weapon to slot gems into
+ *   52-56  its gem slots
  * </pre>
  */
 public class WorkbenchMenu extends AbstractContainerMenu {
@@ -51,6 +56,9 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int REPAIR = 14;
     public static final int INV_START = 15;
     public static final int INV_END = 51;
+    public static final int GEM_TOOL = 51;
+    public static final int GEM_START = 52;
+    public static final int GEM_END = GEM_START + Leveling.MAX_SLOTS;
 
     /** Button ids sent from the screen with {@code handleInventoryButtonClick}. */
     public static final int BUTTON_SHRED = 0;
@@ -59,6 +67,9 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_REPAIR_TAB = 3;
     public static final int BUTTON_UPGRADE = 4;
     public static final int BUTTON_REPAIR_ARMOR = 5;
+    public static final int BUTTON_GEMS_TAB = 6;
+
+    public enum Tab { CRAFT, REPAIR, GEMS }
 
     // Layout (pixels from the panel's top-left corner). The screen is 272 x 230.
     public static final int WIDTH = 272;
@@ -77,6 +88,11 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     public static final int SHRED_Y = 32;
     public static final int REPAIR_X = 12;
     public static final int REPAIR_Y = 74;
+    public static final int GEM_TOOL_X = 18;
+    public static final int GEM_TOOL_Y = 26;
+    public static final int GEMS_X = 32;
+    public static final int GEMS_Y = 58;
+    public static final int GEM_SPACING = 48;
     public static final int INVENTORY_X = (WIDTH - 162) / 2;
     public static final int INVENTORY_Y = HEIGHT - 82;
     public static final int HOTBAR_Y = HEIGHT - 24;
@@ -88,14 +104,15 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     private final SimpleContainer assembly = new NotifyingContainer(2);
     private final SimpleContainer toolResult = new SimpleContainer(1);
     private final SimpleContainer repairInputs = new SimpleContainer(2);
+    private final SimpleContainer gemTool = new SimpleContainer(1);
 
     /** The bench's bank (server only; null on the client). */
     private final WorkbenchBlockEntity bench;
     /** Bank grams per material, then capacity. Synced to the client. */
     private final ContainerData bankData;
 
-    /** Whether the Craft tab is showing (synced from the client's tab buttons). Hidden slots can't be used. */
-    private boolean craftTabVisible = true;
+    /** The tab that is showing (synced from the client's tab buttons). Hidden slots can't be used. */
+    private Tab tab = Tab.CRAFT;
 
     /** Client-side constructor (the client has no level position or bank to check). */
     public WorkbenchMenu(int containerId, Inventory playerInventory) {
@@ -111,11 +128,11 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 3; ++col) {
-                this.addSlot(new CraftTabSlot(this.grid, col + row * 3, GRID_X + col * 18, GRID_Y + row * 18));
+                this.addSlot(new TabSlot(Tab.CRAFT, this.grid, col + row * 3, GRID_X + col * 18, GRID_Y + row * 18));
             }
         }
         this.addSlot(new OutputSlot(this.partResult, 0, PART_RESULT_X, PART_RESULT_Y, this::consumeGrid));
-        this.addSlot(new CraftTabSlot(this.assembly, 0, HEAD_X, HEAD_Y) {
+        this.addSlot(new TabSlot(Tab.CRAFT, this.assembly, 0, HEAD_X, HEAD_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 PartType part = PartType.of(stack);
@@ -127,7 +144,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 return 64;
             }
         });
-        this.addSlot(new CraftTabSlot(this.assembly, 1, ROD_X, ROD_Y) {
+        this.addSlot(new TabSlot(Tab.CRAFT, this.assembly, 1, ROD_X, ROD_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 PartType part = PartType.of(stack);
@@ -135,13 +152,13 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             }
         });
         this.addSlot(new OutputSlot(this.toolResult, 0, TOOL_RESULT_X, TOOL_RESULT_Y, this::consumeAssembly));
-        this.addSlot(new RepairTabSlot(this.repairInputs, 0, SHRED_X, SHRED_Y) {
+        this.addSlot(new TabSlot(Tab.REPAIR, this.repairInputs, 0, SHRED_X, SHRED_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return EteMaterial.shreddableAs(stack).isPresent();
             }
         });
-        this.addSlot(new RepairTabSlot(this.repairInputs, 1, REPAIR_X, REPAIR_Y) {
+        this.addSlot(new TabSlot(Tab.REPAIR, this.repairInputs, 1, REPAIR_X, REPAIR_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return ToolBuilder.isGear(stack);
@@ -160,6 +177,26 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         }
         for (int col = 0; col < 9; ++col) {
             this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
+        }
+        this.addSlot(new TabSlot(Tab.GEMS, this.gemTool, 0, GEM_TOOL_X, GEM_TOOL_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return ToolBuilder.isTool(stack);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
+        GemContainer gems = new GemContainer(this.gemTool, this.player);
+        for (int i = 0; i < Leveling.MAX_SLOTS; i++) {
+            this.addSlot(new TabSlot(Tab.GEMS, gems, i, GEMS_X + i * GEM_SPACING, GEMS_Y) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return Gem.of(stack) != null && this.getContainerSlot() < WorkbenchMenu.this.openGemSlots();
+                }
+            });
         }
         this.addDataSlots(this.bankData);
     }
@@ -252,6 +289,17 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         return cost != null && this.getGrams(cost.material()) >= cost.grams();
     }
 
+    /** The tool or weapon on the Gems tab. */
+    public ItemStack getGemTool() {
+        return this.gemTool.getItem(0);
+    }
+
+    /** Gem slots the tool on the Gems tab has unlocked (0 without a tool). */
+    public int openGemSlots() {
+        ItemStack tool = this.getGemTool();
+        return tool.isEmpty() ? 0 : Leveling.slots(Leveling.level(tool));
+    }
+
     public ItemStack getRepairItem() {
         return this.repairInputs.getItem(1);
     }
@@ -269,8 +317,9 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         switch (id) {
-            case BUTTON_CRAFT_TAB -> this.craftTabVisible = true;
-            case BUTTON_REPAIR_TAB -> this.craftTabVisible = false;
+            case BUTTON_CRAFT_TAB -> this.tab = Tab.CRAFT;
+            case BUTTON_REPAIR_TAB -> this.tab = Tab.REPAIR;
+            case BUTTON_GEMS_TAB -> this.tab = Tab.GEMS;
             case BUTTON_SHRED -> this.shred();
             case BUTTON_REPAIR -> this.repair();
             case BUTTON_REPAIR_ARMOR -> this.repairWornArmor();
@@ -365,12 +414,8 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- tabs
 
-    public boolean isCraftTabVisible() {
-        return this.craftTabVisible;
-    }
-
-    public void setCraftTabVisible(boolean visible) {
-        this.craftTabVisible = visible;
+    public void setTab(Tab tab) {
+        this.tab = tab;
     }
 
     // ---------------------------------------------------------------- vanilla hooks
@@ -389,11 +434,17 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
             slot.onQuickCraft(stack, original);
-        } else if (index < INV_START) {
+        } else if (index < INV_START || index >= INV_END) {
             if (!this.moveItemStackTo(stack, INV_START, INV_END, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!this.craftTabVisible) {
+        } else if (this.tab == Tab.GEMS) {
+            // Gems tab: tools and weapons to the tool slot, gems to the first open gem slot.
+            boolean isTool = ToolBuilder.isTool(stack);
+            if (!this.moveItemStackTo(stack, isTool ? GEM_TOOL : GEM_START, isTool ? GEM_TOOL + 1 : GEM_END, false)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (this.tab == Tab.REPAIR) {
             // Repair tab: tools to the repair slot, materials to the shred slot.
             if (ToolBuilder.isGear(stack)) {
                 if (!this.moveItemStackTo(stack, REPAIR, REPAIR + 1, false)) {
@@ -444,6 +495,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             this.clearContainer(player, this.grid);
             this.clearContainer(player, this.assembly);
             this.clearContainer(player, this.repairInputs);
+            this.clearContainer(player, this.gemTool);
         });
     }
 
@@ -462,36 +514,27 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         }
     }
 
-    /** A slot that only exists while the Craft tab is showing. */
-    private class CraftTabSlot extends Slot {
-        CraftTabSlot(Container container, int index, int x, int y) {
+    /** A slot that only exists while its tab is showing. */
+    private class TabSlot extends Slot {
+        private final Tab tab;
+
+        TabSlot(Tab tab, Container container, int index, int x, int y) {
             super(container, index, x, y);
+            this.tab = tab;
         }
 
         @Override
         public boolean isActive() {
-            return WorkbenchMenu.this.craftTabVisible;
-        }
-    }
-
-    /** A slot that only exists while the Repair tab is showing. */
-    private class RepairTabSlot extends Slot {
-        RepairTabSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
-        }
-
-        @Override
-        public boolean isActive() {
-            return !WorkbenchMenu.this.craftTabVisible;
+            return WorkbenchMenu.this.tab == this.tab;
         }
     }
 
     /** A take-only result slot; taking from it uses up the inputs. */
-    private class OutputSlot extends CraftTabSlot {
+    private class OutputSlot extends TabSlot {
         private final Runnable consumeInputs;
 
         OutputSlot(Container container, int index, int x, int y, Runnable consumeInputs) {
-            super(container, index, x, y);
+            super(Tab.CRAFT, container, index, x, y);
             this.consumeInputs = consumeInputs;
         }
 

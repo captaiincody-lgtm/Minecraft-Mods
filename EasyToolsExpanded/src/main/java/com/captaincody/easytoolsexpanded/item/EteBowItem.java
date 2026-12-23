@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  * A vanilla bow (any arrow, vanilla enchantments) whose handle material makes it draw faster. The extra arrow
  * damage is added in {@link com.captaincody.easytoolsexpanded.event.WeaponEvents}. A Broken bow can't be drawn.
  */
-public class EteBowItem extends BowItem {
+public class EteBowItem extends BowItem implements LeveledItem {
     public EteBowItem(Properties properties) {
         super(properties);
     }
@@ -40,7 +40,7 @@ public class EteBowItem extends BowItem {
     /** Ticks of draw so far, sped up by the handle's material. */
     protected int drawnTicks(ItemStack stack, LivingEntity entity, int remainingTime) {
         int held = this.getUseDuration(stack, entity) - remainingTime;
-        return Math.round(held * ToolBuilder.materialOf(stack).map(ToolBuilder::drawSpeed).orElse(1.0F));
+        return Math.round(held * ToolBuilder.drawSpeed(stack));
     }
 
     @Override
