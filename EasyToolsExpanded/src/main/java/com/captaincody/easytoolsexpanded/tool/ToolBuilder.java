@@ -105,6 +105,39 @@ public final class ToolBuilder {
         return stack;
     }
 
+    /**
+     * Replace the rod on an existing ETE tool, preserving enchantments, custom name, damage ratio,
+     * and Broken state (swapping a rod never free-repairs a broken tool).
+     */
+    public static ItemStack swapRod(ItemStack toolStack, EteMaterial newRod, HolderLookup.Provider registries) {
+        ToolType type = ToolType.of(toolStack.getItem());
+        EteMaterial head = materialOf(toolStack).orElse(null);
+        if (type == null || head == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = toolStack.copyWithCount(1);
+        int oldMax = Math.max(1, result.getMaxDamage());
+        int oldDamage = result.getDamageValue();
+        boolean wasBroken = isBroken(result);
+
+        int newMax = durability(head, newRod);
+        result.set(ModDataComponents.ROD_MATERIAL.get(), newRod.id());
+        result.set(DataComponents.MAX_DAMAGE, newMax);
+        result.remove(DataComponents.REPAIRABLE);
+
+        if (wasBroken) {
+            result.setDamageValue(Math.max(0, newMax - 1));
+            result.set(DataComponents.CUSTOM_MODEL_DATA,
+                    new CustomModelData(List.of(), List.of(true), List.of(head.id(), newRod.id()), List.of(head.color(), newRod.color())));
+            applyBrokenStats(result);
+        } else {
+            int newDamage = Math.min(Math.max(0, newMax - 1), (int) Math.round((double) oldDamage / oldMax * newMax));
+            result.setDamageValue(newDamage);
+            applyWorkingStats(result, type, head, newRod, registries);
+        }
+        return result;
+    }
+
     private static void setFireproof(ItemStack stack, EteMaterial material, HolderLookup.Provider registries) {
         setFireproofIf(stack, material, registries);
     }
@@ -267,6 +300,24 @@ public final class ToolBuilder {
                     Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
                     Tool.Rule.overrideSpeed(blocks.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)),
                     1.0F, 2, false);
+        }
+        if (type == ToolType.DRILL) {
+            float speed = miningSpeed(head, rod) * 0.75F;
+            return new Tool(List.of(
+                    Tool.Rule.deniesDrops(blocks.getOrThrow(head.incorrectForDrops())),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed)),
+                    1.0F, 1, true);
+        }
+        if (type == ToolType.COMBI) {
+            float speed = miningSpeed(head, rod);
+            return new Tool(List.of(
+                    Tool.Rule.deniesDrops(blocks.getOrThrow(head.incorrectForDrops())),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_AXE), speed),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_HOE), speed)),
+                    1.0F, 1, true);
         }
         return new Tool(List.of(
                 Tool.Rule.deniesDrops(blocks.getOrThrow(head.incorrectForDrops())),

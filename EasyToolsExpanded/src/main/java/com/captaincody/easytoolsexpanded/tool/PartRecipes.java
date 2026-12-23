@@ -35,12 +35,15 @@ public final class PartRecipes {
     private static final Set<Cell> AXE_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 1));
     private static final Set<Cell> HOE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1));
     private static final Set<Cell> PLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0), new Cell(1, 1));
+    private static final Set<Cell> DRILL_SHAPE = Set.of(new Cell(0, 1), new Cell(1, 0), new Cell(1, 1), new Cell(1, 2),
+            new Cell(2, 0), new Cell(2, 2));
     private static final Set<Cell> HELMET_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
     private static final Set<Cell> CHESTPLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 1),
             new Cell(1, 2), new Cell(2, 0), new Cell(2, 1), new Cell(2, 2));
     private static final Set<Cell> LEGGINGS_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0),
             new Cell(1, 2), new Cell(2, 0), new Cell(2, 2));
     private static final Set<Cell> BOOTS_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
+    private static final Set<PartType> COMBI_PARTS = Set.of(PartType.PICKAXE_HEAD, PartType.AXE_HEAD, PartType.SHOVEL_HEAD, PartType.HOE_HEAD);
 
     private record Cell(int row, int col) {}
 
@@ -59,6 +62,31 @@ public final class PartRecipes {
         }
         if (cells.isEmpty()) {
             return ItemStack.EMPTY;
+        }
+
+        // Combi-Tool head: all 4 basic heads (pickaxe, axe, shovel, hoe) of the same material, anywhere in the grid.
+        if (stacks.size() == 4) {
+            Set<PartType> foundParts = new HashSet<>();
+            EteMaterial shared = null;
+            boolean sameMaterial = true;
+            for (ItemStack s : stacks) {
+                PartType pt = PartType.of(s);
+                EteMaterial mat = ToolBuilder.materialOf(s).orElse(null);
+                if (pt == null || mat == null) {
+                    sameMaterial = false;
+                    break;
+                }
+                if (shared == null) {
+                    shared = mat;
+                } else if (!shared.equals(mat)) {
+                    sameMaterial = false;
+                    break;
+                }
+                foundParts.add(pt);
+            }
+            if (sameMaterial && shared != null && foundParts.equals(COMBI_PARTS)) {
+                return ToolBuilder.buildPart(PartType.COMBI_HEAD, shared, 1);
+            }
         }
 
         for (EteMaterial material : EteMaterial.all()) {
@@ -86,6 +114,9 @@ public final class PartRecipes {
                 if (piece != null) {
                     return ToolBuilder.buildArmor(piece, material, registries);
                 }
+            }
+            if (shape.equals(DRILL_SHAPE)) {
+                return ToolBuilder.buildPart(PartType.DRILL_HEAD, material, 1);
             }
             if (shape.equals(PICKAXE_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.PICKAXE_HEAD, material, 1);

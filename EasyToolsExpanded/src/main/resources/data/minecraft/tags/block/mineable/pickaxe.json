@@ -3,6 +3,10 @@
   "values": [
     "easytoolsexpanded:mithril_ore",
     "easytoolsexpanded:adamant_ore",
-    "easytoolsexpanded:dragonsteel_ore"
+    "easytoolsexpanded:dragonsteel_ore",
+    "easytoolsexpanded:steel_block",
+    "easytoolsexpanded:mithril_block",
+    "easytoolsexpanded:adamant_block",
+    "easytoolsexpanded:dragonsteel_block"
   ]
 }

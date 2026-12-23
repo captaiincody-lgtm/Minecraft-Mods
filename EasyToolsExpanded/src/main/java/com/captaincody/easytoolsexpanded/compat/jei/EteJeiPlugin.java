@@ -54,6 +54,7 @@ public class EteJeiPlugin implements IModPlugin {
             new Shape(new String[] {"...", ".X.", "..."}, PartType.SHOVEL_HEAD, null),
             new Shape(new String[] {".X.", ".X.", "..."}, PartType.SWORD_BLADE, null),
             new Shape(new String[] {"XX.", "...", "..."}, PartType.HOE_HEAD, null),
+            new Shape(new String[] {".X.", "XXX", "X.X"}, PartType.DRILL_HEAD, null),
             new Shape(new String[] {"...", ".X.", ".X."}, PartType.ROD, null),
             new Shape(new String[] {"XX.", "XX.", "..."}, PartType.PLATE, null),
             new Shape(new String[] {"XXX", "X.X", "..."}, null, ArmorPiece.HELMET),
@@ -122,6 +123,18 @@ public class EteJeiPlugin implements IModPlugin {
                 }
                 recipes.add(new PartDisplay(cells, output));
             }
+            // Combi-Tool head: all 4 basic heads of the same material.
+            List<List<ItemStack>> combiCells = List.of(
+                    List.of(ToolBuilder.buildPart(PartType.PICKAXE_HEAD, material, 1)),
+                    List.of(ToolBuilder.buildPart(PartType.AXE_HEAD, material, 1)),
+                    List.of(),
+                    List.of(ToolBuilder.buildPart(PartType.SHOVEL_HEAD, material, 1)),
+                    List.of(ToolBuilder.buildPart(PartType.HOE_HEAD, material, 1)),
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    List.of());
+            recipes.add(new PartDisplay(combiCells, ToolBuilder.buildPart(PartType.COMBI_HEAD, material, 1)));
         }
         return recipes;
     }
