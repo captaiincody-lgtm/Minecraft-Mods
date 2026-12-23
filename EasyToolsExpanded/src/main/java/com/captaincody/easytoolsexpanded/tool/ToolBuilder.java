@@ -109,7 +109,7 @@ public final class ToolBuilder {
 
     /** Draw speed of a finished bow or slingshot, with its speed gems. */
     public static float drawSpeed(ItemStack stack) {
-        return materialOf(stack).map(ToolBuilder::drawSpeed).orElse(1.0F) * Gems.speedMultiplier(stack);
+        return materialOf(stack).map(ToolBuilder::drawSpeed).orElse(1.0F) * Gems.attackSpeedMultiplier(stack);
     }
 
     /** Multiplies the damage of any arrow the bow fires; 1.0 = vanilla. */
@@ -347,18 +347,17 @@ public final class ToolBuilder {
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
             return;
         }
-        float gemSpeed = Gems.speedMultiplier(stack);
         float gemPower = Gems.powerMultiplier(stack);
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of(head.color(), rod.color())));
-        stack.set(DataComponents.TOOL, toolRules(type, miningSpeed(head, rod) * gemSpeed, head, blocks));
+        stack.set(DataComponents.TOOL, toolRules(type, miningSpeed(head, rod) * Gems.miningSpeedMultiplier(stack), head, blocks));
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
                         new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,
                                 (PLAYER_ATTACK_DAMAGE + attackDamage(type, head)) * gemPower - PLAYER_ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED,
-                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, (PLAYER_ATTACK_SPEED + attackSpeedModifier(type, head, rod)) * gemSpeed - PLAYER_ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE),
+                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, (PLAYER_ATTACK_SPEED + attackSpeedModifier(type, head, rod)) * Gems.attackSpeedMultiplier(stack) - PLAYER_ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND);
         if (type.extraReach() > 0) {
             modifiers.add(Attributes.ENTITY_INTERACTION_RANGE,

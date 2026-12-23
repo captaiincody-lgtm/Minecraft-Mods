@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:speed_gem_2"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:speed_gem_2",
+    "easytoolsexpanded:speed_gem_2"
   ],
   "result": {
     "id": "easytoolsexpanded:speed_gem_3"

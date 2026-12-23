@@ -136,7 +136,7 @@ public final class EteTooltips {
                 lines.add(trait.copy().withStyle(ChatFormatting.AQUA));
             }
             if (!tool.isMelee() && !tool.isRanged()) {
-                float speed = ToolBuilder.miningSpeed(material, rod) * Gems.speedMultiplier(stack)
+                float speed = ToolBuilder.miningSpeed(material, rod) * Gems.miningSpeedMultiplier(stack)
                         * (tool == ToolType.DRILL ? ToolBuilder.DRILL_SPEED : 1.0F);
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
                         format(speed)).withStyle(ChatFormatting.GRAY));
@@ -187,7 +187,7 @@ public final class EteTooltips {
         for (GemType type : GemType.values()) {
             int tier = Gems.tier(stack, type);
             if (tier > 0) {
-                lines.add(Component.literal(" ").append(type.effect(tier)).withColor(type.color()));
+                lines.add(Component.literal(" ").append(type.effectOn(stack, tier)).withColor(type.color()));
             }
         }
     }

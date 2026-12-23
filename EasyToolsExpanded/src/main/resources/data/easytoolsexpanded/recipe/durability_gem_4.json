@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:durability_gem_3",
+    "easytoolsexpanded:durability_gem_3"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:durability_gem_4"
+  }
+}

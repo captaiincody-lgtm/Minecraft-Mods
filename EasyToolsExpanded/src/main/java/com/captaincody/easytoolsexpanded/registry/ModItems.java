@@ -83,7 +83,7 @@ public final class ModItems {
     public static final DeferredItem<EteSlingshotItem> SLINGSHOT = ITEMS.registerItem("slingshot",
             p -> new EteSlingshotItem(p.durability(384).enchantable(1)));
 
-    // Gems, tiers I to III of each kind: speed_gem_1, speed_gem_2, ...
+    // Gems, tiers I to III or V of each kind: speed_gem_1, speed_gem_2, ...
     private static final Map<Gem, DeferredItem<GemItem>> GEMS = registerGems();
 
     // Armor: one item per slot; material, stats and look are written onto each stack when crafted.
@@ -117,7 +117,7 @@ public final class ModItems {
     private static Map<Gem, DeferredItem<GemItem>> registerGems() {
         Map<Gem, DeferredItem<GemItem>> gems = new LinkedHashMap<>();
         for (GemType type : GemType.values()) {
-            for (int tier = 1; tier <= GemType.MAX_TIER; tier++) {
+            for (int tier = 1; tier <= type.maxTier(); tier++) {
                 Gem gem = new Gem(type, tier);
                 gems.put(gem, ITEMS.registerItem(type.id() + "_gem_" + tier, p -> new GemItem(gem, p)));
             }
