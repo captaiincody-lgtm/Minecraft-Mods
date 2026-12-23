@@ -8,7 +8,7 @@ import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 
-/** The gems slotted into a tool or weapon. */
+/** The gems slotted into a tool or weapon: at most one of each type, whatever its tier. */
 public final class Gems {
     private Gems() {}
 
@@ -47,25 +47,36 @@ public final class Gems {
         return count;
     }
 
-    /** The tiers of every slotted gem of this kind, added up. */
-    public static int tiers(ItemStack tool, GemType type) {
-        int tiers = 0;
+    /** Whether this gem may go in a slot: no other slot has one of its type (the gem it would replace doesn't count). */
+    public static boolean fits(ItemStack tool, int slot, Gem gem) {
+        for (int i = 0; i < Leveling.MAX_SLOTS; i++) {
+            Gem other = get(tool, i);
+            if (i != slot && other != null && other.type() == gem.type()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The tier of the slotted gem of this type, 0 if there is none. Should a tool somehow hold two, only the best counts. */
+    public static int tier(ItemStack tool, GemType type) {
+        int tier = 0;
         for (String id : tool.getOrDefault(ModDataComponents.GEMS.get(), List.<String>of())) {
             Gem gem = Gem.byId(id);
             if (gem != null && gem.type() == type) {
-                tiers += gem.tier();
+                tier = Math.max(tier, gem.tier());
             }
         }
-        return tiers;
+        return tier;
     }
 
     /** 1.0 without speed gems. Multiplies mining, attack and draw speed. */
     public static float speedMultiplier(ItemStack tool) {
-        return 1.0F + tiers(tool, GemType.SPEED) * GemType.SPEED_PER_TIER;
+        return 1.0F + tier(tool, GemType.SPEED) * GemType.SPEED_PER_TIER;
     }
 
     /** 1.0 without durability gems. */
     public static float durabilityMultiplier(ItemStack tool) {
-        return 1.0F + tiers(tool, GemType.DURABILITY) * GemType.DURABILITY_PER_TIER;
+        return 1.0F + tier(tool, GemType.DURABILITY) * GemType.DURABILITY_PER_TIER;
     }
 }

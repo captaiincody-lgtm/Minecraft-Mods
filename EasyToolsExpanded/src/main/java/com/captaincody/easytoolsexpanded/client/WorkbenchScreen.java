@@ -257,17 +257,17 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             int slotX = x + GEMS_X + i * GEM_SPACING;
             if (i >= open) {
                 graphics.fill(slotX, y + GEMS_Y, slotX + 16, y + GEMS_Y + 16, LOCKED);
-                Component label = Component.translatable("gui.easytoolsexpanded.level", Leveling.unlockLevel(i));
+                Component label = Component.translatable("gui.easytoolsexpanded.unlock_level", Leveling.unlockLevel(i));
                 graphics.text(this.font, label, slotX + 8 - this.font.width(label) / 2, y + GEMS_Y + 21, HINT, false);
             }
         }
 
-        // What the slotted gems add up to, in two columns.
+        // What the slotted gems do, in two columns.
         int line = 0;
         for (GemType type : GemType.values()) {
-            int tiers = Gems.tiers(tool, type);
-            if (tiers > 0) {
-                graphics.text(this.font, type.effect(tiers), x + 18 + (line % 2) * 122, y + 98 + (line / 2) * 12, GOOD, false);
+            int tier = Gems.tier(tool, type);
+            if (tier > 0) {
+                graphics.text(this.font, type.effect(tier), x + 18 + (line % 2) * 122, y + 98 + (line / 2) * 12, GOOD, false);
                 line++;
             }
         }

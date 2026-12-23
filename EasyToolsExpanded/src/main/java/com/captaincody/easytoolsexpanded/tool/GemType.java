@@ -3,8 +3,8 @@ package com.captaincody.easytoolsexpanded.tool;
 import net.minecraft.network.chat.Component;
 
 /**
- * The four kinds of gem. Everything is linear: a tier II gem does exactly what two tier I gems do, and a tier III
- * what three do, so an upgrade saves slots. The numbers below are per tier.
+ * The four types of gem. A tool holds one of each at most, so upgrading a gem is the only way to more of its effect.
+ * The numbers below are per tier.
  */
 public enum GemType {
     /** Mines, attacks and draws faster. */
@@ -41,13 +41,13 @@ public enum GemType {
         return this.color;
     }
 
-    /** What this many tiers' worth of the gem does, e.g. "+20% speed". */
-    public Component effect(int tiers) {
+    /** What a gem of this tier does, e.g. "+20% speed". */
+    public Component effect(int tier) {
         int amount = switch (this) {
-            case SPEED -> Math.round(tiers * SPEED_PER_TIER * 100);
-            case LUCK -> tiers * LUCK_PER_TIER;
-            case DURABILITY -> Math.round(tiers * DURABILITY_PER_TIER * 100);
-            case SELF_REPAIR -> tiers * REPAIR_PER_TIER * 1200 / REPAIR_INTERVAL_TICKS;
+            case SPEED -> Math.round(tier * SPEED_PER_TIER * 100);
+            case LUCK -> tier * LUCK_PER_TIER;
+            case DURABILITY -> Math.round(tier * DURABILITY_PER_TIER * 100);
+            case SELF_REPAIR -> tier * REPAIR_PER_TIER * 1200 / REPAIR_INTERVAL_TICKS;
         };
         return Component.translatable("gem.easytoolsexpanded." + this.id + ".effect", amount);
     }

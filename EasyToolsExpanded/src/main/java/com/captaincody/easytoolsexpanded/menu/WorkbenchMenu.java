@@ -5,6 +5,7 @@ import com.captaincody.easytoolsexpanded.registry.ModBlocks;
 import com.captaincody.easytoolsexpanded.registry.ModMenus;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.Gem;
+import com.captaincody.easytoolsexpanded.tool.Gems;
 import com.captaincody.easytoolsexpanded.tool.Leveling;
 import com.captaincody.easytoolsexpanded.tool.PartRecipes;
 import com.captaincody.easytoolsexpanded.tool.PartType;
@@ -194,7 +195,10 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             this.addSlot(new TabSlot(Tab.GEMS, gems, i, GEMS_X + i * GEM_SPACING, GEMS_Y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return Gem.of(stack) != null && this.getContainerSlot() < WorkbenchMenu.this.openGemSlots();
+                    Gem gem = Gem.of(stack);
+                    int slot = this.getContainerSlot();
+                    return gem != null && slot < WorkbenchMenu.this.openGemSlots()
+                            && Gems.fits(WorkbenchMenu.this.getGemTool(), slot, gem);
                 }
             });
         }
@@ -439,7 +443,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else if (this.tab == Tab.GEMS) {
-            // Gems tab: tools and weapons to the tool slot, gems to the first open gem slot.
+            // Gems tab: tools and weapons to the tool slot, gems to the first open gem slot (one of each type).
             boolean isTool = ToolBuilder.isTool(stack);
             if (!this.moveItemStackTo(stack, isTool ? GEM_TOOL : GEM_START, isTool ? GEM_TOOL + 1 : GEM_END, false)) {
                 return ItemStack.EMPTY;

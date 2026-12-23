@@ -76,7 +76,7 @@ public final class GemEvents {
         if (!(event.getStack() instanceof ItemStack stack)) {
             return;
         }
-        int luck = Gems.tiers(stack, GemType.LUCK) * GemType.LUCK_PER_TIER;
+        int luck = Gems.tier(stack, GemType.LUCK) * GemType.LUCK_PER_TIER;
         if (luck > 0 && !ToolBuilder.isBroken(stack)) {
             addLevels(event, Enchantments.FORTUNE, luck);
             addLevels(event, Enchantments.LOOTING, luck);
@@ -103,7 +103,7 @@ public final class GemEvents {
             if (stack.getDamageValue() <= 0 || ToolBuilder.isBroken(stack)) {
                 continue;
             }
-            int points = Gems.tiers(stack, GemType.SELF_REPAIR) * GemType.REPAIR_PER_TIER;
+            int points = Gems.tier(stack, GemType.SELF_REPAIR) * GemType.REPAIR_PER_TIER;
             if (points > 0) {
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - points));
             }
