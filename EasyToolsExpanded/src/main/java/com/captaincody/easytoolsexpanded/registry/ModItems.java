@@ -1,6 +1,7 @@
 package com.captaincody.easytoolsexpanded.registry;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.item.EteArmorItem;
 import com.captaincody.easytoolsexpanded.item.EteAxeItem;
 import com.captaincody.easytoolsexpanded.item.EteHoeItem;
 import com.captaincody.easytoolsexpanded.item.EteShovelItem;
@@ -9,6 +10,8 @@ import com.captaincody.easytoolsexpanded.item.EteToolItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -38,6 +41,16 @@ public final class ModItems {
             p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 3.0F, -2.4F)));
     public static final DeferredItem<EteHoeItem> HOE = ITEMS.registerItem("hoe",
             p -> new EteHoeItem(ToolMaterial.WOOD, 0.0F, -3.0F, p));
+
+    // Armor: one item per slot; material, stats and look are written onto each stack when crafted.
+    public static final DeferredItem<EteArmorItem> HELMET = ITEMS.registerItem("helmet",
+            p -> new EteArmorItem(p.humanoidArmor(ArmorMaterials.IRON, ArmorType.HELMET)));
+    public static final DeferredItem<EteArmorItem> CHESTPLATE = ITEMS.registerItem("chestplate",
+            p -> new EteArmorItem(p.humanoidArmor(ArmorMaterials.IRON, ArmorType.CHESTPLATE)));
+    public static final DeferredItem<EteArmorItem> LEGGINGS = ITEMS.registerItem("leggings",
+            p -> new EteArmorItem(p.humanoidArmor(ArmorMaterials.IRON, ArmorType.LEGGINGS)));
+    public static final DeferredItem<EteArmorItem> BOOTS = ITEMS.registerItem("boots",
+            p -> new EteArmorItem(p.humanoidArmor(ArmorMaterials.IRON, ArmorType.BOOTS)));
 
     // Materials. Steel comes from a blast furnace (iron ingot -> steel ingot); any mod's c:ingots/steel also works.
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerItem("steel_ingot", Item::new);

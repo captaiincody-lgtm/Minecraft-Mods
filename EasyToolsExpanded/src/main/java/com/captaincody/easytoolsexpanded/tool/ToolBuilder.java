@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -37,8 +39,10 @@ public final class ToolBuilder {
     private static final float PLAYER_ATTACK_SPEED = 4.0F;
 
     /** Tier 8-10 built-in bonuses, per bonus level (1-3). */
-    public static final float BONUS_DAMAGE_PER_LEVEL = 1.0F;
-    public static final float BONUS_MINING_PER_LEVEL = 0.10F;
+    public static final float BONUS_DAMAGE_PER_LEVEL = 3.0F;
+    public static final float BONUS_MINING_PER_LEVEL = 0.25F;
+    /** Armor: extra max health per piece and bonus level (a full tier-8 set = +5 health = 2.5 hearts, 25% of base). */
+    public static final float BONUS_HEALTH_PER_PIECE_LEVEL = 1.25F;
     private static final Identifier BONUS_DAMAGE_ID = EasyToolsExpanded.id("tier_bonus_damage");
     private static final Identifier BONUS_MINING_ID = EasyToolsExpanded.id("tier_bonus_mining");
 
@@ -93,14 +97,98 @@ public final class ToolBuilder {
                 Component.translatable("item.easytoolsexpanded." + type.id() + ".named", head.displayName()));
         stack.set(DataComponents.MAX_DAMAGE, durability(head, rod));
         stack.set(DataComponents.DAMAGE, 0);
-        if (head.fireproof()) {
-            stack.set(DataComponents.DAMAGE_RESISTANT,
-                    new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
-        }
+        setFireproof(stack, head, registries);
         applyWorkingStats(stack, type, head, rod, registries);
         // Repairs happen only at the Workbench, never in an anvil.
         stack.remove(DataComponents.REPAIRABLE);
         return stack;
+    }
+
+    private static void setFireproof(ItemStack stack, EteMaterial material, HolderLookup.Provider registries) {
+        if (material.fireproof()) {
+            stack.set(DataComponents.DAMAGE_RESISTANT,
+                    new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
+        }
+    }
+
+    // ---------------------------------------------------------------- armor
+
+    public static ItemStack buildArmor(ArmorPiece piece, EteMaterial material, HolderLookup.Provider registries) {
+        ArmorStats stats = ArmorStats.of(material);
+        ItemStack stack = new ItemStack(piece.item());
+        stack.set(ModDataComponents.MATERIAL.get(), material.id());
+        stack.set(DataComponents.ITEM_NAME,
+                Component.translatable("item.easytoolsexpanded." + piece.id() + ".named", material.displayName()));
+        stack.set(DataComponents.MAX_DAMAGE, stats.durability(piece));
+        stack.set(DataComponents.DAMAGE, 0);
+        stack.set(DataComponents.EQUIPPABLE, Equippable.builder(piece.slot())
+                .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON)
+                .setAsset(stats.asset())
+                .build());
+        setFireproof(stack, material, registries);
+        applyWorkingArmorStats(stack, piece, material);
+        stack.remove(DataComponents.REPAIRABLE);
+        return stack;
+    }
+
+    public static boolean isArmor(ItemStack stack) {
+        return ArmorPiece.of(stack.getItem()) != null && materialOf(stack).isPresent();
+    }
+
+    /** Armor, toughness, knockback resistance, tier 8-10 health, and the normal model. */
+    public static void applyWorkingArmorStats(ItemStack stack, ArmorPiece piece, EteMaterial material) {
+        ArmorStats stats = ArmorStats.of(material);
+        EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(piece.slot());
+        Identifier id = EasyToolsExpanded.id("armor." + piece.id());
+        ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.builder()
+                .add(Attributes.ARMOR, new AttributeModifier(id, stats.defense(piece), AttributeModifier.Operation.ADD_VALUE), slot)
+                .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, stats.toughness(), AttributeModifier.Operation.ADD_VALUE), slot);
+        if (stats.knockbackResistance() > 0) {
+            modifiers.add(Attributes.KNOCKBACK_RESISTANCE,
+                    new AttributeModifier(id, stats.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), slot);
+        }
+        if (material.builtInBonus() > 0) {
+            modifiers.add(Attributes.MAX_HEALTH, new AttributeModifier(id,
+                    material.builtInBonus() * BONUS_HEALTH_PER_PIECE_LEVEL, AttributeModifier.Operation.ADD_VALUE), slot);
+        }
+        stack.remove(ModDataComponents.BROKEN.get());
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(false), List.of(material.id()), List.of()));
+    }
+
+    // ---------------------------------------------------------------- tools and armor together
+
+    /** Any ETE tool or armor piece: things that wear, break and get repaired. */
+    public static boolean isGear(ItemStack stack) {
+        return isTool(stack) || isArmor(stack);
+    }
+
+    /** Material items it took to make this gear's head or piece; a full repair costs the same. */
+    public static int repairItemCost(ItemStack stack) {
+        ToolType type = ToolType.of(stack.getItem());
+        if (type != null) {
+            return type.headCost();
+        }
+        ArmorPiece piece = ArmorPiece.of(stack.getItem());
+        return piece != null ? piece.cost() : 0;
+    }
+
+    /** Bring Broken gear back to working order (after a repair). */
+    public static void restoreWorkingStats(ItemStack stack, HolderLookup.Provider registries) {
+        EteMaterial material = materialOf(stack).orElse(null);
+        if (material == null) {
+            return;
+        }
+        ToolType type = ToolType.of(stack.getItem());
+        if (type != null) {
+            applyWorkingStats(stack, type, material, rodMaterialOf(stack).orElse(EteMaterial.WOOD), registries);
+            return;
+        }
+        ArmorPiece piece = ArmorPiece.of(stack.getItem());
+        if (piece != null) {
+            applyWorkingArmorStats(stack, piece, material);
+        }
     }
 
     /** Whether this stack is an assembled ETE tool. */
@@ -145,12 +233,15 @@ public final class ToolBuilder {
     }
 
     /**
-     * Turn a tool Broken: it mines like a bare hand (10% faster), deals hand damage, takes no more wear,
-     * and shows the cracked model. Its head, rod and durability stay, so a repair restores it.
+     * Turn gear Broken. A tool mines like a bare hand (10% faster) and deals hand damage; armor gives no
+     * protection or bonuses but stays on. Either takes no more wear and shows the cracked model. Its
+     * materials and durability stay, so a repair restores it.
      */
     public static void applyBrokenStats(ItemStack stack) {
         stack.set(ModDataComponents.BROKEN.get(), true);
-        stack.set(DataComponents.TOOL, new Tool(List.of(), 1.1F, 0, true));
+        if (ToolType.of(stack.getItem()) != null) {
+            stack.set(DataComponents.TOOL, new Tool(List.of(), 1.1F, 0, true));
+        }
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         CustomModelData model = stack.get(DataComponents.CUSTOM_MODEL_DATA);
         List<String> strings = model != null ? model.strings() : List.of();

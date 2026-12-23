@@ -1,6 +1,8 @@
 package com.captaincody.easytoolsexpanded.registry;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
+import com.captaincody.easytoolsexpanded.tool.ArmorStats;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.PartType;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
@@ -41,6 +43,13 @@ public final class ModCreativeTabs {
                 for (EteMaterial material : EteMaterial.ALL) {
                     for (ToolType tool : ToolType.values()) {
                         output.accept(ToolBuilder.buildTool(tool, material, material, parameters.holders()));
+                    }
+                }
+                for (EteMaterial material : EteMaterial.ALL) {
+                    if (ArmorStats.hasArmor(material)) {
+                        for (ArmorPiece piece : ArmorPiece.values()) {
+                            output.accept(ToolBuilder.buildArmor(piece, material, parameters.holders()));
+                        }
                     }
                 }
             })

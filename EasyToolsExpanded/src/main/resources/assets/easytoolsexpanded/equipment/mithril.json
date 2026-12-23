@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "easytoolsexpanded:mithril"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "easytoolsexpanded:mithril"
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_copper"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_gold"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/armor/helmet_dragonsteel"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_iron"
+          }
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/armor/crack"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "cases": [
+        {
+          "when": "copper",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_copper"
+          }
+        },
+        {
+          "when": "gold",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_gold"
+          }
+        },
+        {
+          "when": "iron",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_iron"
+          }
+        },
+        {
+          "when": "steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_steel"
+          }
+        },
+        {
+          "when": "diamond",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_diamond"
+          }
+        },
+        {
+          "when": "netherite",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_netherite"
+          }
+        },
+        {
+          "when": "mithril",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_mithril"
+          }
+        },
+        {
+          "when": "adamant",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_adamant"
+          }
+        },
+        {
+          "when": "dragonsteel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/armor/helmet_dragonsteel"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "easytoolsexpanded:item/armor/helmet_iron"
+      }
+    }
+  }
+}
