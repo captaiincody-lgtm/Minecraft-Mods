@@ -49,11 +49,13 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private static final int BANK_X = 108;
     private static final int BANK_ROWS_Y = 31;
     private static final int BANK_ROW_HEIGHT = 9;
+    private static final int MAX_BANK_ROWS = 11;
     private static final int BAR_X = 174;
     private static final int BAR_WIDTH = 44;
     private static final int BANK_RIGHT = 264;
 
     private Tab tab = Tab.CRAFT;
+    private int bankScroll = 0;
     private Button craftTabButton;
     private Button repairTabButton;
     private Button shredButton;
@@ -205,12 +207,17 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
         drawVerticalGroove(graphics, x + DIVIDER_X, y + 18, y + 130);
 
-        // Right: the bank, one bar per material.
+        // Right: the bank, one bar per material (scrollable if a pack adds more than 11 materials).
         Component title = Component.translatable("gui.easytoolsexpanded.bank_title", this.menu.getCapacity());
         graphics.text(this.font, title, x + BANK_X, y + 19, TEXT, false);
         int capacity = Math.max(1, this.menu.getCapacity());
+        java.util.List<EteMaterial> materials = EteMaterial.all();
+        int maxScroll = Math.max(0, materials.size() - MAX_BANK_ROWS);
+        this.bankScroll = Math.max(0, Math.min(this.bankScroll, maxScroll));
+        int visibleEnd = Math.min(materials.size(), this.bankScroll + MAX_BANK_ROWS);
         int rowY = y + BANK_ROWS_Y;
-        for (EteMaterial material : EteMaterial.all()) {
+        for (int i = this.bankScroll; i < visibleEnd; i++) {
+            EteMaterial material = materials.get(i);
             int grams = this.menu.getGrams(material);
             graphics.text(this.font, material.displayName(), x + BANK_X, rowY, TEXT, false);
             // XP-bar style in the material's own colour: dark track, coloured fill, a lighter top line.
@@ -228,6 +235,27 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             graphics.text(this.font, amount, x + BANK_RIGHT - this.font.width(amount), rowY, grams > 0 ? TEXT : HINT, false);
             rowY += BANK_ROW_HEIGHT;
         }
+        if (maxScroll > 0) {
+            int trackTop = y + BANK_ROWS_Y;
+            int trackHeight = MAX_BANK_ROWS * BANK_ROW_HEIGHT;
+            int trackX = x + BANK_RIGHT + 2;
+            graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, BAR_BACK);
+            int thumbHeight = Math.max(12, trackHeight * MAX_BANK_ROWS / materials.size());
+            int thumbY = trackTop + (trackHeight - thumbHeight) * this.bankScroll / maxScroll;
+            graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, LIGHT_EDGE);
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.tab == Tab.REPAIR && scrollY != 0) {
+            int maxScroll = Math.max(0, EteMaterial.all().size() - MAX_BANK_ROWS);
+            if (maxScroll > 0) {
+                this.bankScroll = Math.max(0, Math.min(maxScroll, this.bankScroll - (scrollY > 0 ? 1 : -1)));
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     private void drawRepairCost(GuiGraphicsExtractor graphics, int textX, int textY) {

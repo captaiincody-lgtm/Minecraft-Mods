@@ -103,5 +103,6 @@
   "tooltip.easytoolsexpanded.plated": "%s plate: %s",
   "tooltip.easytoolsexpanded.plate_bonus": "+%s%% durability, +%s armor, +%s toughness",
   "tooltip.easytoolsexpanded.plate_hint": "Add a plate at a Tool Bench for bonuses and bench repairs",
-  "tooltip.easytoolsexpanded.plate_part_hint": "Put on any armor at the Tool Bench"
+  "tooltip.easytoolsexpanded.plate_part_hint": "Put on any armor at the Tool Bench",
+  "tooltip.easytoolsexpanded.bench_tier": "Tier %s Tool Bench"
 }

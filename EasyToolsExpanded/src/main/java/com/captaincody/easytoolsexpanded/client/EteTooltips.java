@@ -36,14 +36,23 @@ public final class EteTooltips {
         ItemStack stack = event.getItemStack();
         List<Component> lines = new ArrayList<>();
 
-        // A Workbench item that carries a material bank.
+        // A Workbench item that carries a saved tier and/or material bank.
+        net.minecraft.world.item.component.BlockItemStateProperties blockState =
+                stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        Integer savedTier = blockState != null ? blockState.get(com.captaincody.easytoolsexpanded.block.WorkbenchBlock.TIER) : null;
         Map<String, Integer> bank = stack.get(ModDataComponents.BANK.get());
-        if (bank != null && !bank.isEmpty()) {
-            for (EteMaterial m : EteMaterial.all()) {
-                int grams = bank.getOrDefault(m.id(), 0);
-                if (grams > 0) {
-                    lines.add(Component.translatable("tooltip.easytoolsexpanded.bank", m.displayName(), grams)
-                            .withStyle(ChatFormatting.GRAY));
+        if ((savedTier != null && savedTier > 0) || (bank != null && !bank.isEmpty())) {
+            if (savedTier != null && savedTier > 0) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.bench_tier", savedTier)
+                        .withStyle(ChatFormatting.GOLD));
+            }
+            if (bank != null) {
+                for (EteMaterial m : EteMaterial.all()) {
+                    int grams = bank.getOrDefault(m.id(), 0);
+                    if (grams > 0) {
+                        lines.add(Component.translatable("tooltip.easytoolsexpanded.bank", m.displayName(), grams)
+                                .withStyle(ChatFormatting.GRAY));
+                    }
                 }
             }
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
