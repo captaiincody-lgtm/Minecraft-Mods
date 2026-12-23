@@ -105,11 +105,13 @@ public final class SelfTest {
             p.getInventory().setItem(0, lvl(tool(ToolType.PICKAXE, "iron"), 25)); p.getInventory().setItem(1, gem(GemType.SPEED, 1).copyWithCount(8)); p.getInventory().setItem(2, gem(GemType.LUCK, 2)); Item sp = gem(GemType.SPEED, 1).getItem();
             WorkbenchMenu w = open(); w.clickMenuButton(p, WorkbenchMenu.BUTTON_GEMS_TAB);
             w.clicked(42, 0, ContainerInput.QUICK_MOVE, p); log("menu tool in: {} open slots {}", w.getGemTool().getHoverName().getString(), w.openGemSlots());
-            for (int i = 0; i < 5; i++) w.clicked(43, 0, ContainerInput.QUICK_MOVE, p); log("5 shift-clicks on 8 speed gems: {} left {} total {}", gems(w), count(sp), count(sp) + Gems.count(w.getGemTool()));
-            w.clicked(WorkbenchMenu.GEM_START + 1, 0, ContainerInput.PICKUP, p); log("pick up slot 2: {} carried {}", gems(w), w.getCarried()); w.clicked(WorkbenchMenu.GEM_START + 4, 0, ContainerInput.PICKUP, p); log("put in locked slot 5: {} carried {}", gems(w), w.getCarried());
-            w.clicked(43, 0, ContainerInput.PICKUP, p); w.clicked(44, 0, ContainerInput.PICKUP, p); w.clicked(WorkbenchMenu.GEM_START, 0, ContainerInput.PICKUP, p); log("swap luck into slot 1 with carried: {} carried {}", gems(w), w.getCarried());
-            w.clicked(43, 0, ContainerInput.PICKUP, p); w.clicked(WorkbenchMenu.GEM_START, 0, ContainerInput.QUICK_MOVE, p); log("shift-click slot 1 out: {}", gems(w)); w.clicked(WorkbenchMenu.GEM_START + 1, 1, ContainerInput.SWAP, p); log("hotbar key 2 on slot 2: {}", gems(w));
-            log("speed gems in total: {}", count(sp) + Gems.tiers(w.getGemTool(), GemType.SPEED) + (w.getCarried().is(sp) ? w.getCarried().getCount() : 0));
+            for (int i = 0; i < 3; i++) w.clicked(43, 0, ContainerInput.QUICK_MOVE, p); log("3 shift-clicks on 8 speed I: {} left {}", gems(w), count(sp));
+            w.clicked(43, 0, ContainerInput.PICKUP, p); w.clicked(WorkbenchMenu.GEM_START + 1, 0, ContainerInput.PICKUP, p); log("click speed I into slot 2: {} carried {}", gems(w), w.getCarried()); w.clicked(43, 0, ContainerInput.PICKUP, p);
+            w.clicked(WorkbenchMenu.GEM_START + 1, 1, ContainerInput.SWAP, p); log("hotbar key speed I on slot 2: {}", gems(w));
+            p.getInventory().setItem(3, gem(GemType.SPEED, 2)); w.clicked(45, 0, ContainerInput.PICKUP, p); w.clicked(WorkbenchMenu.GEM_START + 1, 0, ContainerInput.PICKUP, p); log("speed II into slot 2: {} carried {}", gems(w), w.getCarried());
+            w.clicked(WorkbenchMenu.GEM_START, 0, ContainerInput.PICKUP, p); log("speed II over speed I in slot 1: {} carried {}", gems(w), w.getCarried()); w.clicked(45, 0, ContainerInput.PICKUP, p);
+            w.clicked(44, 0, ContainerInput.QUICK_MOVE, p); log("shift-click luck II: {}", gems(w)); w.clicked(WorkbenchMenu.GEM_START, 0, ContainerInput.QUICK_MOVE, p); w.clicked(43, 0, ContainerInput.QUICK_MOVE, p); log("speed II out, speed I in: {}", gems(w));
+            { ItemStack two = tool(ToolType.PICKAXE, "iron"); Gems.set(two, 0, new Gem(GemType.SPEED, 2), reg); Gems.set(two, 1, new Gem(GemType.SPEED, 3), reg); log("tool already holding two speed gems mines at {} (one III = 7.8)", two.getDestroySpeed(Blocks.STONE.defaultBlockState())); }
             p.closeContainer(); int tools = count(ModItems.PICKAXE.get()); log("closed: tools {} speed gems loose {}", tools, count(sp));
             for (int i = 0; i < 36; i++) { ItemStack s = p.getInventory().getItem(i); if (!s.isEmpty()) log("  inv {} {} x{} gems {} level {}", i, s.getHoverName().getString(), s.getCount(), Gems.count(s), Leveling.level(s)); }
         }
@@ -125,11 +127,11 @@ public final class SelfTest {
         if (t == 1150) { p.connection.teleport(0.5, -60, 0.5, 0, 0); p.getInventory().clearContent();
             ItemStack a = lvl(tool(ToolType.PICKAXE, "diamond"), 30); a.set(ModDataComponents.XP.get(), Leveling.xpAt(30) + 90); a.setDamageValue(300); p.getInventory().setItem(0, a);
             p.getInventory().setItem(1, gem(GemType.SPEED, 2).copyWithCount(4)); p.getInventory().setItem(2, gem(GemType.LUCK, 1).copyWithCount(4)); p.getInventory().setItem(3, gem(GemType.SELF_REPAIR, 3).copyWithCount(4));
-            ItemStack mx = lvl(tool(ToolType.CLAYMORE, "dragonsteel"), 100); GemType[] g = {GemType.SPEED, GemType.LUCK, GemType.DURABILITY, GemType.SELF_REPAIR, GemType.SPEED}; for (int i = 0; i < 5; i++) Gems.set(mx, i, new Gem(g[i], 3), reg); p.getInventory().setItem(4, mx);
+            ItemStack mx = lvl(tool(ToolType.CLAYMORE, "dragonsteel"), 100); GemType[] g = GemType.values(); for (int i = 0; i < 4; i++) Gems.set(mx, i, new Gem(g[i], 3), reg); p.getInventory().setItem(4, mx);
             int k = 9; for (GemType q : GemType.values()) for (int i = 1; i <= 3; i++) p.getInventory().setItem(k++, gem(q, i)); }
         if (t == 1180) open();
         if (t == 1200) log("STAGE gui");
-        if (t > 1200 && t % 20 == 0 && t < 1900 && p.containerMenu instanceof WorkbenchMenu w && !w.getGemTool().isEmpty()) log("gui state: {} [{}] carried {}", w.getGemTool().getHoverName().getString(), gems(w), w.getCarried());
+        if (t > 1200 && t % 20 == 0 && t < 1900 && t < 1500 && p.containerMenu instanceof WorkbenchMenu w && !w.getGemTool().isEmpty()) log("gui state: {} [{}] carried {}", w.getGemTool().getHoverName().getString(), gems(w), w.getCarried());
         if (t == 1900) { p.closeContainer(); log("STAGE end"); }
     }
 }
