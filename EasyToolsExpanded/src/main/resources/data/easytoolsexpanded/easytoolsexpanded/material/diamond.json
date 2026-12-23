@@ -32,16 +32,9 @@
       "grams": 810
     }
   ],
-  "armor": {
-    "durability_multiplier": 33,
-    "defense": [
-      3,
-      8,
-      6,
-      3
-    ],
-    "toughness": 2.0,
-    "knockback_resistance": 0.0,
-    "asset": "minecraft:diamond"
+  "plate": {
+    "durability_bonus": 0.65,
+    "armor": 2.0,
+    "toughness": 1.5
   }
 }

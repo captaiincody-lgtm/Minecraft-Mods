@@ -232,7 +232,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
     private void drawRepairCost(GuiGraphicsExtractor graphics, int textX, int textY) {
         ItemStack stack = this.menu.getRepairItem();
-        EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
+        EteMaterial material = ToolBuilder.repairMaterialOf(stack).orElse(null);
         if (material == null) {
             graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.repair_hint"), textX, textY, HINT, false);
             return;

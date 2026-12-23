@@ -32,16 +32,9 @@
       "grams": 810
     }
   ],
-  "armor": {
-    "durability_multiplier": 11,
-    "defense": [
-      2,
-      4,
-      3,
-      1
-    ],
-    "toughness": 0.0,
-    "knockback_resistance": 0.0,
-    "asset": "minecraft:copper"
+  "plate": {
+    "durability_bonus": 0.25,
+    "armor": 1.0,
+    "toughness": 0.0
   }
 }

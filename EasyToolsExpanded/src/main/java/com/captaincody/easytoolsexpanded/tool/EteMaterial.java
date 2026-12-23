@@ -160,6 +160,12 @@ public record EteMaterial(String id, MaterialData data) {
         return 0;
     }
 
+    /** What a plate of this material adds to armor. Without a "plate" entry: derived from the rod bonus and tier. */
+    public MaterialData.PlateStats plateStats() {
+        return this.data.plate().orElseGet(() -> new MaterialData.PlateStats(
+                this.rodDurabilityBonus() * 1.5F, Math.max(1, this.tier()) * 0.4F, Math.max(0, this.tier() - 3) * 0.5F));
+    }
+
     public boolean hasRodBonus() {
         return this.rodDurabilityBonus() > 0 || this.rodSpeedBonus() > 0;
     }

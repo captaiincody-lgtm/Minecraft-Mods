@@ -32,16 +32,9 @@
       "grams": 810
     }
   ],
-  "armor": {
-    "durability_multiplier": 15,
-    "defense": [
-      2,
-      6,
-      5,
-      2
-    ],
-    "toughness": 0.0,
-    "knockback_resistance": 0.0,
-    "asset": "minecraft:iron"
+  "plate": {
+    "durability_bonus": 0.35,
+    "armor": 1.5,
+    "toughness": 0.5
   }
 }

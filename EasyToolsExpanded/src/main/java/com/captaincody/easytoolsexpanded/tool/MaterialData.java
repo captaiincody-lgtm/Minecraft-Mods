@@ -30,7 +30,9 @@ import net.minecraft.world.level.block.Block;
  *   "built_in_bonus": 0,               // 1-3 for tiers 8-10
  *   "fireproof": false,
  *   "shred": [ { "tag": "c:ingots/iron", "grams": 90 } ],
- *   "armor": { ... }                   // optional; no armor without it
+ *   "plate": { "durability_bonus": 0.3, "armor": 1.5, "toughness": 0.5 },   // what a plate adds to armor
+ *   "armor": { ... }                   // optional: ETE makes armor of this material (only for materials
+ *                                      // vanilla and other mods don't already cover)
  * }
  * </pre>
  */
@@ -45,7 +47,23 @@ public record MaterialData(
         int builtInBonus,
         boolean fireproof,
         List<ShredValue> shred,
+        Optional<PlateStats> plate,
         Optional<ArmorStats> armor) {
+
+    /**
+     * What a plate of this material adds to a piece of armor (any armor, vanilla or modded).
+     *
+     * @param durabilityBonus extra durability (0.3 = +30%)
+     * @param armor           extra armor points per piece
+     * @param toughness       extra armor toughness per piece
+     */
+    public record PlateStats(float durabilityBonus, float armor, float toughness) {
+        public static final Codec<PlateStats> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("durability_bonus", 0.0F).forGetter(PlateStats::durabilityBonus),
+                Codec.FLOAT.optionalFieldOf("armor", 0.0F).forGetter(PlateStats::armor),
+                Codec.FLOAT.optionalFieldOf("toughness", 0.0F).forGetter(PlateStats::toughness)
+        ).apply(i, PlateStats::new));
+    }
 
     public record ToolStats(int durability, float miningSpeed, float attackDamageBonus, float axeDamage, float axeSpeed) {
         public static final Codec<ToolStats> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -103,6 +121,7 @@ public record MaterialData(
             Codec.INT.optionalFieldOf("built_in_bonus", 0).forGetter(MaterialData::builtInBonus),
             Codec.BOOL.optionalFieldOf("fireproof", false).forGetter(MaterialData::fireproof),
             ShredValue.CODEC.listOf().optionalFieldOf("shred", List.of()).forGetter(MaterialData::shred),
+            PlateStats.CODEC.optionalFieldOf("plate").forGetter(MaterialData::plate),
             ArmorStats.CODEC.optionalFieldOf("armor").forGetter(MaterialData::armor)
     ).apply(i, MaterialData::new));
 

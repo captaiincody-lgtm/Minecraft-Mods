@@ -12,7 +12,9 @@ public enum PartType {
     SHOVEL_HEAD("shovel_head", ToolType.SHOVEL),
     SWORD_BLADE("sword_blade", ToolType.SWORD),
     HOE_HEAD("hoe_head", ToolType.HOE),
-    ROD("rod", null);
+    ROD("rod", null),
+    /** Not a tool part: goes on armor in the assembly slots. */
+    PLATE("plate", null);
 
     private final String id;
     private final ToolType tool;
@@ -43,6 +45,7 @@ public enum PartType {
             case SWORD_BLADE -> ModItems.SWORD_BLADE.get();
             case HOE_HEAD -> ModItems.HOE_HEAD.get();
             case ROD -> ModItems.ROD.get();
+            case PLATE -> ModItems.PLATE.get();
         };
     }
 

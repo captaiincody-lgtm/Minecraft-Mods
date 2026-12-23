@@ -8,6 +8,8 @@ import java.util.Map;
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
+import com.captaincody.easytoolsexpanded.tool.MaterialData;
+import com.captaincody.easytoolsexpanded.tool.Plating;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.PartType;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
@@ -48,6 +50,35 @@ public final class EteTooltips {
             return;
         }
 
+        // Plated armor: vanilla, modded or ETE's own.
+        EteMaterial plate = Plating.plateOf(stack).orElse(null);
+        if (plate != null) {
+            if (ToolBuilder.isBroken(stack)) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.broken_armor", plate.displayName())
+                        .withStyle(ChatFormatting.RED));
+            }
+            ToolBuilder.materialOf(stack).ifPresent(own -> lines.add(tierLine(own)));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.plated", plate.displayName(), plateBonus(plate))
+                    .withStyle(ChatFormatting.GRAY));
+            if (plate.builtInBonus() > 0) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.bonus_health",
+                        format(plate.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL)).withStyle(ChatFormatting.AQUA));
+            }
+            int max = stack.getMaxDamage();
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.durability",
+                    max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
+                    plate.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+            event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
+            return;
+        }
+        // Unplated armor that could take a plate: say so.
+        if (Plating.isPlateable(stack) && ToolBuilder.materialOf(stack).isEmpty()) {
+            event.getToolTip().add(Math.min(1, event.getToolTip().size()),
+                    Component.translatable("tooltip.easytoolsexpanded.plate_hint").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+
         ToolType tool = ToolType.of(stack.getItem());
         PartType part = PartType.of(stack);
         EteMaterial material = ToolBuilder.materialOf(stack).orElse(null);
@@ -75,24 +106,16 @@ public final class EteTooltips {
                     max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
                     material.displayName()).withStyle(ChatFormatting.DARK_GRAY));
-        } else if (ArmorPiece.of(stack.getItem()) != null) {
-            if (ToolBuilder.isBroken(stack)) {
-                lines.add(Component.translatable("tooltip.easytoolsexpanded.broken_armor", material.displayName())
-                        .withStyle(ChatFormatting.RED));
-            }
-            lines.add(tierLine(material));
-            if (material.builtInBonus() > 0) {
-                lines.add(Component.translatable("tooltip.easytoolsexpanded.bonus_health",
-                        format(material.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL)).withStyle(ChatFormatting.AQUA));
-            }
-            int max = stack.getMaxDamage();
-            lines.add(Component.translatable("tooltip.easytoolsexpanded.durability",
-                    max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
-                    material.displayName()).withStyle(ChatFormatting.DARK_GRAY));
         } else if (part != null) {
             lines.add(tierLine(material));
-            if (part == PartType.ROD) {
+            if (part == PartType.PLATE) {
+                lines.add(plateBonus(material));
+                if (material.builtInBonus() > 0) {
+                    lines.add(Component.translatable("tooltip.easytoolsexpanded.bonus_health",
+                            format(material.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL)).withStyle(ChatFormatting.AQUA));
+                }
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.plate_part_hint").withStyle(ChatFormatting.DARK_GRAY));
+            } else if (part == PartType.ROD) {
                 lines.add(rodBonus(material));
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.rod_hint").withStyle(ChatFormatting.DARK_GRAY));
             } else {
@@ -142,6 +165,13 @@ public final class EteTooltips {
         }
         return Component.translatable("tooltip.easytoolsexpanded.rod_bonus",
                 Math.round(rod.rodDurabilityBonus() * 100), Math.round(rod.rodSpeedBonus() * 100)).withStyle(ChatFormatting.GREEN);
+    }
+
+    private static Component plateBonus(EteMaterial material) {
+        MaterialData.PlateStats plate = material.plateStats();
+        return Component.translatable("tooltip.easytoolsexpanded.plate_bonus",
+                Math.round(plate.durabilityBonus() * 100), format(plate.armor()), format(plate.toughness()))
+                .withStyle(ChatFormatting.GREEN);
     }
 
     private static String format(float value) {

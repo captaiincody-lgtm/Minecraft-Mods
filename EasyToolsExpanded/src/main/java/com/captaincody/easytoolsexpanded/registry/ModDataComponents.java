@@ -25,6 +25,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ROD_MATERIAL = COMPONENTS.registerComponentType(
             "rod_material", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** Material id of the plate on a piece of armor (any armor: vanilla, modded or ETE's). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> PLATE = COMPONENTS.registerComponentType(
+            "plate", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     /** Present on a tool that hit 0 durability: it works like a bare hand until repaired. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> BROKEN = COMPONENTS.registerComponentType(
             "broken", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));

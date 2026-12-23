@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
  *                  X.
  *   Shovel head    X        (one item, anywhere)
  *   Hoe head       XX       (two side by side, anywhere)
+ *   Armor plate    XX       (a 2x2 square, anywhere)
+ *                  XX
  *   Sword blade    X        (top and middle row of a column)
  *                  X
  *   Rod            .        (middle and bottom row of a column)
@@ -32,6 +34,7 @@ public final class PartRecipes {
     private static final Set<Cell> AXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0));
     private static final Set<Cell> AXE_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 1));
     private static final Set<Cell> HOE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1));
+    private static final Set<Cell> PLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0), new Cell(1, 1));
     private static final Set<Cell> HELMET_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
     private static final Set<Cell> CHESTPLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 1),
             new Cell(1, 2), new Cell(2, 0), new Cell(2, 1), new Cell(2, 2));
@@ -86,6 +89,9 @@ public final class PartRecipes {
             }
             if (shape.equals(PICKAXE_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.PICKAXE_HEAD, material, 1);
+            }
+            if (shape.equals(PLATE_SHAPE)) {
+                return ToolBuilder.buildPart(PartType.PLATE, material, 1);
             }
             if (shape.equals(HOE_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.HOE_HEAD, material, 1);

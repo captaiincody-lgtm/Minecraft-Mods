@@ -84,8 +84,8 @@
   "gui.easytoolsexpanded.make_parts": "Make parts",
   "gui.easytoolsexpanded.make_parts_hint": "Same shapes as vanilla",
   "gui.easytoolsexpanded.assemble": "Assemble",
-  "gui.easytoolsexpanded.head": "Head",
-  "gui.easytoolsexpanded.rod": "Rod",
+  "gui.easytoolsexpanded.head": "Head / armor",
+  "gui.easytoolsexpanded.rod": "Rod / plate",
   "gui.easytoolsexpanded.shred_title": "Shred materials",
   "gui.easytoolsexpanded.repair_title": "Repair gear",
   "gui.easytoolsexpanded.repair_armor": "Repair armor",
@@ -96,6 +96,12 @@
   "tooltip.easytoolsexpanded.broken_armor": "Broken — no protection. Repair with %s at a Tool Bench",
   "jei.easytoolsexpanded.parts": "Tool Bench: parts & armor",
   "jei.easytoolsexpanded.assembly": "Tool Bench: assembly",
-  "jei.easytoolsexpanded.bench_info": "Craft tab: make tool parts and armor in the 3x3 grid using the vanilla shapes, then put a head and a rod together to make a tool. Better rods add durability and speed; wood and stone rods have no downside.\n\nRepair tab: shred materials into the bench's bank (nugget 10 g, ingot or gem 90 g, block 810 g), then repair gear for exactly the grams the damage is worth. Gear that runs out of durability turns Broken instead of disappearing.\n\nUpgrades (iron, then gold, then diamond, 900 g each) double how much the bank holds.",
-  "jade.easytoolsexpanded.bench_tier": "Tier %s · holds %s g per material"
+  "jei.easytoolsexpanded.bench_info": "Craft tab: make tool parts and armor in the 3x3 grid using the vanilla shapes, then put a head and a rod together to make a tool. Better rods add durability and speed; wood and stone rods have no downside.\n\nArmor plates (2x2 of a material) go on any armor, vanilla or modded: put the armor and a plate in the assembly slots. Plated armor gets more durability, armor and toughness, is repaired at the bench with the plate's material, and turns Broken instead of breaking.\n\nRepair tab: shred materials into the bench's bank (nugget 10 g, ingot or gem 90 g, block 810 g), then repair gear for exactly the grams the damage is worth. Gear that runs out of durability turns Broken instead of disappearing.\n\nUpgrades (iron, then gold, then diamond, 900 g each) double how much the bank holds.",
+  "jade.easytoolsexpanded.bench_tier": "Tier %s · holds %s g per material",
+  "item.easytoolsexpanded.plate": "Armor Plate",
+  "item.easytoolsexpanded.plate.named": "%s Plate",
+  "tooltip.easytoolsexpanded.plated": "%s plate: %s",
+  "tooltip.easytoolsexpanded.plate_bonus": "+%s%% durability, +%s armor, +%s toughness",
+  "tooltip.easytoolsexpanded.plate_hint": "Add a plate at a Tool Bench for bonuses and bench repairs",
+  "tooltip.easytoolsexpanded.plate_part_hint": "Put on any armor at the Tool Bench"
 }
