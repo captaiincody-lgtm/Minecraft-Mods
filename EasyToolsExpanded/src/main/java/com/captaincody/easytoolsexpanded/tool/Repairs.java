@@ -31,11 +31,6 @@ public final class Repairs {
         if (ToolBuilder.isBroken(stack)) {
             return 0;
         }
-        // Every use that wears a tool (a block mined, a log stripped, ...) is worth 1 experience. Weapons earn theirs
-        // by the damage they deal (GemEvents).
-        if (amount > 0 && entity instanceof Player user && ToolBuilder.isMiningTool(stack)) {
-            Leveling.addXp(stack, 1, user);
-        }
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         if (amount < remaining) {
             return amount;

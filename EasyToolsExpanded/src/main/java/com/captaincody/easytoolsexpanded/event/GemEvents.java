@@ -26,15 +26,14 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Experience from fighting, and the gems that act over time or on drops. (Experience from mining and other tool work
- * comes from {@link com.captaincody.easytoolsexpanded.tool.Repairs#onDamage}; speed and durability gems are part of
- * the tool's stats.)
+ * Experience from fighting, and the gems that act over time or on drops. (Experience from tool work comes from
+ * {@link Leveling#onBlockMined} and {@link Leveling#onUsedOn}; speed and durability gems are part of the tool's stats.)
  */
 @EventBusSubscriber(modid = EasyToolsExpanded.MODID)
 public final class GemEvents {
     private GemEvents() {}
 
-    /** 1 experience per point of damage dealt, never more than the target's full health. */
+    /** Weapons get 1 experience per point of damage dealt, never more than the target's full health. Tools get none. */
     @SubscribeEvent
     static void onDamageDealt(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
@@ -57,7 +56,9 @@ public final class GemEvents {
         if (direct instanceof PebbleEntity) {
             return held(player, ToolType.SLINGSHOT);
         }
-        return source.is(DamageTypes.PLAYER_ATTACK) ? player.getMainHandItem() : ItemStack.EMPTY;
+        ItemStack held = player.getMainHandItem();
+        ToolType type = ToolType.of(held.getItem());
+        return source.is(DamageTypes.PLAYER_ATTACK) && type != null && type.isMelee() ? held : ItemStack.EMPTY;
     }
 
     private static ItemStack held(Player player, ToolType type) {

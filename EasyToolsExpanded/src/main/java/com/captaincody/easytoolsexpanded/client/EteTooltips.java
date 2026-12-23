@@ -156,6 +156,10 @@ public final class EteTooltips {
                             format(material.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL)).withStyle(ChatFormatting.AQUA));
                 }
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.plate_part_hint").withStyle(ChatFormatting.DARK_GRAY));
+            } else if (part.isAmmo()) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.ammo_damage",
+                        Math.round((ToolBuilder.ammoMultiplier(stack) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("tooltip.easytoolsexpanded." + part.id() + "_hint").withStyle(ChatFormatting.DARK_GRAY));
             } else if (part == PartType.ROD) {
                 lines.add(rodBonus(material));
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.rod_hint").withStyle(ChatFormatting.DARK_GRAY));
@@ -206,7 +210,7 @@ public final class EteTooltips {
                 Math.round((ToolBuilder.drawSpeed(stack) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
     }
 
-    /** The one thing that sets a weapon apart, or null (the sword and the bow are as in vanilla). */
+    /** The one thing that sets a weapon apart, or null (the sword is as in vanilla). Bows and slingshots say what they fire. */
     private static Component weaponTrait(ToolType tool) {
         String key = "tooltip.easytoolsexpanded.trait." + tool.id();
         return switch (tool) {
@@ -215,7 +219,7 @@ public final class EteTooltips {
             case RAPIER -> Component.translatable(key, Math.round(ToolType.RAPIER_ARMOR_PIERCE * 100));
             case DAGGER -> Component.translatable(key, Math.round(ToolType.DAGGER_BACKSTAB * 100));
             case CLAYMORE -> Component.translatable(key, Math.round(ToolType.CLAYMORE_SWEEP * 100));
-            case SLINGSHOT -> Component.translatable(key);
+            case BOW, SLINGSHOT -> Component.translatable(key);
             default -> null;
         };
     }
