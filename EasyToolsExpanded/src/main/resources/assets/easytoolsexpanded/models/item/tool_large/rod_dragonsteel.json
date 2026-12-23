@@ -1,0 +1,6 @@
+{
+  "parent": "easytoolsexpanded:item/handheld_large",
+  "textures": {
+    "layer0": "easytoolsexpanded:item/rod_dragonsteel"
+  }
+}

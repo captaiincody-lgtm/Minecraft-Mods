@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
 import com.captaincody.easytoolsexpanded.tool.MaterialData;
@@ -102,8 +103,12 @@ public final class EteTooltips {
                         .withStyle(ChatFormatting.RED));
             }
             lines.add(tierLine(material));
-            lines.add(rodLine(rod));
-            if (material.builtInBonus() > 0) {
+            if (tool.isRanged()) {
+                addRangedLines(lines, tool, material);
+            } else {
+                lines.add(rodLine(rod));
+            }
+            if (material.builtInBonus() > 0 && !tool.isRanged()) {
                 lines.add(bonusLine(tool, material));
             }
             if (tool == ToolType.DRILL) {
@@ -111,7 +116,11 @@ public final class EteTooltips {
             } else if (tool == ToolType.COMBI) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.combi_hint").withStyle(ChatFormatting.AQUA));
             }
-            if (tool != ToolType.SWORD) {
+            Component trait = weaponTrait(tool);
+            if (trait != null) {
+                lines.add(trait.copy().withStyle(ChatFormatting.AQUA));
+            }
+            if (!tool.isMelee() && !tool.isRanged()) {
                 float speed = ToolBuilder.miningSpeed(material, rod) * (tool == ToolType.DRILL ? 0.75F : 1.0F);
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
                         format(speed)).withStyle(ChatFormatting.GRAY));
@@ -134,7 +143,8 @@ public final class EteTooltips {
                 lines.add(rodBonus(material));
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.rod_hint").withStyle(ChatFormatting.DARK_GRAY));
             } else {
-                lines.add(Component.translatable("tooltip.easytoolsexpanded.head_hint").withStyle(ChatFormatting.DARK_GRAY));
+                lines.add(Component.translatable(part.takesString() ? "tooltip.easytoolsexpanded.string_hint"
+                        : "tooltip.easytoolsexpanded.head_hint").withStyle(ChatFormatting.DARK_GRAY));
             }
         } else {
             return;
@@ -143,6 +153,34 @@ public final class EteTooltips {
         // Right under the item name.
         List<Component> tooltip = event.getToolTip();
         tooltip.addAll(Math.min(1, tooltip.size()), lines);
+    }
+
+    /** Damage and draw speed; the tier 8-10 bonus is already in the damage. */
+    private static void addRangedLines(List<Component> lines, ToolType tool, EteMaterial material) {
+        if (tool == ToolType.BOW) {
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.arrow_damage",
+                    Math.round((ToolBuilder.arrowDamageMultiplier(material) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
+        } else {
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.pebble_damage",
+                    EteSlingshotItem.PEBBLES, String.format(Locale.ROOT, "%.2f", ToolBuilder.pebbleDamage(material)))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        lines.add(Component.translatable("tooltip.easytoolsexpanded.draw_speed",
+                Math.round((ToolBuilder.drawSpeed(material) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The one thing that sets a weapon apart, or null (the sword and the bow are as in vanilla). */
+    private static Component weaponTrait(ToolType tool) {
+        String key = "tooltip.easytoolsexpanded.trait." + tool.id();
+        return switch (tool) {
+            case LONGSWORD -> Component.translatable(key, format(ToolType.LONGSWORD_REACH));
+            case POLEARM -> Component.translatable(key, format(ToolType.POLEARM_REACH));
+            case RAPIER -> Component.translatable(key, Math.round(ToolType.RAPIER_ARMOR_PIERCE * 100));
+            case DAGGER -> Component.translatable(key, Math.round(ToolType.DAGGER_BACKSTAB * 100));
+            case CLAYMORE -> Component.translatable(key, Math.round(ToolType.CLAYMORE_SWEEP * 100));
+            case SLINGSHOT -> Component.translatable(key);
+            default -> null;
+        };
     }
 
     private static Component tierLine(EteMaterial material) {
@@ -162,7 +200,7 @@ public final class EteTooltips {
                     .withStyle(ChatFormatting.AQUA);
         }
         if (tool.bonusIsDamage()) {
-            return Component.translatable("tooltip.easytoolsexpanded.bonus_damage", format(level * ToolBuilder.BONUS_DAMAGE_PER_LEVEL))
+            return Component.translatable("tooltip.easytoolsexpanded.bonus_damage", format(ToolBuilder.bonusDamage(tool, material)))
                     .withStyle(ChatFormatting.AQUA);
         }
         return Component.translatable("tooltip.easytoolsexpanded.bonus_mining", Math.round(level * ToolBuilder.BONUS_MINING_PER_LEVEL * 100))

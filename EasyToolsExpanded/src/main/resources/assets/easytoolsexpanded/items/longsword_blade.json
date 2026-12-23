@@ -1,0 +1,97 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "wood",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_wood"
+        }
+      },
+      {
+        "when": "stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_stone"
+        }
+      },
+      {
+        "when": "copper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_copper"
+        }
+      },
+      {
+        "when": "iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_iron"
+        }
+      },
+      {
+        "when": "steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_steel"
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_diamond"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_netherite"
+        }
+      },
+      {
+        "when": "mithril",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_mithril"
+        }
+      },
+      {
+        "when": "adamant",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_adamant"
+        }
+      },
+      {
+        "when": "dragonsteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_dragonsteel"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/part/longsword_blade_gold"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "easytoolsexpanded:item/template/longsword_blade",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 11184810
+        }
+      ]
+    }
+  }
+}

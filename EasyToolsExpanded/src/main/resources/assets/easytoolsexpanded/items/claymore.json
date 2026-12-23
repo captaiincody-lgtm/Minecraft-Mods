@@ -1,0 +1,401 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/rod_handheld_large",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/claymore_blade_handheld_large",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:model",
+          "model": "easytoolsexpanded:item/tool_large/crack"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/rod_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/rod_handheld_large",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 11184810
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_stone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_iron"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_steel"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_diamond"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_netherite"
+              }
+            },
+            {
+              "when": "mithril",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_mithril"
+              }
+            },
+            {
+              "when": "adamant",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_adamant"
+              }
+            },
+            {
+              "when": "dragonsteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_dragonsteel"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "easytoolsexpanded:item/tool_large/claymore_blade_gold"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "easytoolsexpanded:item/template/claymore_blade_handheld_large",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

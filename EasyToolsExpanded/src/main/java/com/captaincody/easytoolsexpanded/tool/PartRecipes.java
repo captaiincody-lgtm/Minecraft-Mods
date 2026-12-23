@@ -3,6 +3,7 @@ package com.captaincody.easytoolsexpanded.tool;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.core.HolderLookup;
@@ -21,6 +22,25 @@ import net.minecraft.world.item.ItemStack;
  *                  XX
  *   Sword blade    X        (top and middle row of a column)
  *                  X
+ *   Longsword      X        (a full column)
+ *                  X
+ *                  X
+ *   Rapier         ..X      (a diagonal of three, either way)
+ *                  .X.
+ *                  X..
+ *   Dagger         .X       (a diagonal of two, either way)
+ *                  X.
+ *   Claymore       XX       (two full columns)
+ *                  XX
+ *                  XX
+ *   Polearm head   .X.      (anywhere)
+ *                  XXX
+ *   Bow handle     .X       (the vanilla bow without its string, either way round)
+ *                  X.
+ *                  .X
+ *   Slingshot      X.X
+ *                  .X.
+ *                  .X.
  *   Rod            .        (middle and bottom row of a column)
  *                  X
  *                  X
@@ -37,6 +57,29 @@ public final class PartRecipes {
     private static final Set<Cell> PLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0), new Cell(1, 1));
     private static final Set<Cell> DRILL_SHAPE = Set.of(new Cell(0, 1), new Cell(1, 0), new Cell(1, 1), new Cell(1, 2),
             new Cell(2, 0), new Cell(2, 2));
+    private static final Set<Cell> LONGSWORD_SHAPE = Set.of(new Cell(0, 0), new Cell(1, 0), new Cell(2, 0));
+    private static final Set<Cell> RAPIER_SHAPE = Set.of(new Cell(0, 2), new Cell(1, 1), new Cell(2, 0));
+    private static final Set<Cell> RAPIER_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(1, 1), new Cell(2, 2));
+    private static final Set<Cell> DAGGER_SHAPE = Set.of(new Cell(0, 1), new Cell(1, 0));
+    private static final Set<Cell> DAGGER_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(1, 1));
+    private static final Set<Cell> CLAYMORE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(1, 0), new Cell(1, 1),
+            new Cell(2, 0), new Cell(2, 1));
+    private static final Set<Cell> POLEARM_SHAPE = Set.of(new Cell(0, 1), new Cell(1, 0), new Cell(1, 1), new Cell(1, 2));
+    private static final Set<Cell> BOW_SHAPE = Set.of(new Cell(0, 1), new Cell(1, 0), new Cell(2, 1));
+    private static final Set<Cell> BOW_SHAPE_MIRRORED = Set.of(new Cell(0, 0), new Cell(1, 1), new Cell(2, 0));
+    private static final Set<Cell> SLINGSHOT_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 1), new Cell(2, 1));
+    /** Weapon heads by shape (none of them overlaps a tool, plate or armor shape). */
+    private static final Map<Set<Cell>, PartType> WEAPON_SHAPES = Map.of(
+            LONGSWORD_SHAPE, PartType.LONGSWORD_BLADE,
+            RAPIER_SHAPE, PartType.RAPIER_BLADE,
+            RAPIER_SHAPE_MIRRORED, PartType.RAPIER_BLADE,
+            DAGGER_SHAPE, PartType.DAGGER_BLADE,
+            DAGGER_SHAPE_MIRRORED, PartType.DAGGER_BLADE,
+            CLAYMORE_SHAPE, PartType.CLAYMORE_BLADE,
+            POLEARM_SHAPE, PartType.POLEARM_HEAD,
+            BOW_SHAPE, PartType.BOW_HANDLE,
+            BOW_SHAPE_MIRRORED, PartType.BOW_HANDLE,
+            SLINGSHOT_SHAPE, PartType.SLINGSHOT_FRAME);
     private static final Set<Cell> HELMET_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
     private static final Set<Cell> CHESTPLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 1),
             new Cell(1, 2), new Cell(2, 0), new Cell(2, 1), new Cell(2, 2));
@@ -114,6 +157,10 @@ public final class PartRecipes {
                 if (piece != null) {
                     return ToolBuilder.buildArmor(piece, material, registries);
                 }
+            }
+            PartType weapon = WEAPON_SHAPES.get(shape);
+            if (weapon != null) {
+                return ToolBuilder.buildPart(weapon, material, 1);
             }
             if (shape.equals(DRILL_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.DRILL_HEAD, material, 1);

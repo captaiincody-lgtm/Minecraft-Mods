@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Workbench container.
@@ -130,7 +131,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 PartType part = PartType.of(stack);
-                return part == PartType.ROD || part == PartType.PLATE;
+                return part == PartType.ROD || part == PartType.PLATE || stack.is(Tags.Items.STRINGS);
             }
         });
         this.addSlot(new OutputSlot(this.toolResult, 0, TOOL_RESULT_X, TOOL_RESULT_Y, this::consumeAssembly));
@@ -191,6 +192,15 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                     .orElse(ItemStack.EMPTY);
         }
         PartType headType = PartType.of(head);
+        // Bow handle or slingshot frame + string.
+        if (headType != null && headType.takesString()) {
+            if (!rod.is(Tags.Items.STRINGS)) {
+                return ItemStack.EMPTY;
+            }
+            return ToolBuilder.materialOf(head)
+                    .map(handle -> ToolBuilder.buildTool(headType.tool(), handle, handle, this.player.level().registryAccess()))
+                    .orElse(ItemStack.EMPTY);
+        }
         if (headType == null || !headType.isHead() || PartType.of(rod) != PartType.ROD) {
             return ItemStack.EMPTY;
         }
@@ -216,6 +226,12 @@ public class WorkbenchMenu extends AbstractContainerMenu {
     }
 
     // ---------------------------------------------------------------- bank and repair
+
+    /** Whether the first assembly slot holds a bow handle or slingshot frame, which needs string (not a rod). */
+    public boolean needsString() {
+        PartType part = PartType.of(this.assembly.getItem(0));
+        return part != null && part.takesString();
+    }
 
     /** Grams of a material in the bench's bank (works on both sides). */
     public int getGrams(EteMaterial material) {
@@ -387,14 +403,14 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            // Craft tab: heads and armor go to the first assembly slot, rods and plates to the second,
+            // Craft tab: heads and armor go to the first assembly slot, rods, plates and string to the second,
             // anything else to the grid.
             PartType part = PartType.of(stack);
             if ((part != null && part.isHead()) || Plating.isPlateable(stack) || ToolBuilder.isTool(stack)) {
                 if (!this.moveItemStackTo(stack, HEAD, HEAD + 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (part == PartType.ROD || part == PartType.PLATE) {
+            } else if (part == PartType.ROD || part == PartType.PLATE || stack.is(Tags.Items.STRINGS)) {
                 if (!this.moveItemStackTo(stack, ROD, ROD + 1, false)) {
                     return ItemStack.EMPTY;
                 }

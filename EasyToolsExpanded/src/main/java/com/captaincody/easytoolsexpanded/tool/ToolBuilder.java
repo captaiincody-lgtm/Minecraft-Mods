@@ -43,6 +43,9 @@ public final class ToolBuilder {
     public static final float BONUS_MINING_PER_LEVEL = 0.25F;
     /** Armor: extra max health per piece and bonus level (a full tier-8 set = +5 health = 2.5 hearts, 25% of base). */
     public static final float BONUS_HEALTH_PER_PIECE_LEVEL = 1.25F;
+    private static final int RANGED_BASE_DURABILITY = 325;
+    private static final Identifier REACH_ID = EasyToolsExpanded.id("weapon_reach");
+    private static final Identifier SWEEP_ID = EasyToolsExpanded.id("weapon_sweep");
     private static final Identifier BONUS_DAMAGE_ID = EasyToolsExpanded.id("tier_bonus_damage");
     private static final Identifier BONUS_MINING_ID = EasyToolsExpanded.id("tier_bonus_mining");
 
@@ -79,7 +82,34 @@ public final class ToolBuilder {
     }
 
     public static float attackDamage(ToolType type, EteMaterial head) {
-        return type.baseDamage(head) + head.attackDamageBonus();
+        return type.baseDamage(head) + head.attackDamageBonus() * type.damageScale();
+    }
+
+    /** Tier 8-10 extra attack damage for this weapon (0 below tier 8). */
+    public static float bonusDamage(ToolType type, EteMaterial head) {
+        return head.builtInBonus() * BONUS_DAMAGE_PER_LEVEL * type.damageScale();
+    }
+
+    // Ranged weapons have no rod: everything comes from the handle's (or frame's) material.
+
+    /** A wooden bow lasts as long as a vanilla one (384); better materials add their own durability on top. */
+    public static int rangedDurability(EteMaterial handle) {
+        return RANGED_BASE_DURABILITY + handle.durability();
+    }
+
+    /** 1.0 = vanilla. The same speed bonus the material gives as a rod. */
+    public static float drawSpeed(EteMaterial handle) {
+        return 1.0F + handle.rodSpeedBonus();
+    }
+
+    /** Multiplies the damage of any arrow the bow fires; 1.0 = vanilla. */
+    public static float arrowDamageMultiplier(EteMaterial handle) {
+        return 1.0F + 0.1F * handle.attackDamageBonus() + 0.25F * handle.builtInBonus();
+    }
+
+    /** Damage of each pebble at full pull. */
+    public static float pebbleDamage(EteMaterial frame) {
+        return 1.25F + 0.25F * frame.attackDamageBonus() + 0.6F * frame.builtInBonus();
     }
 
     /** Attack-speed modifier: the rod's speed bonus scales the final attack speed. */
@@ -90,13 +120,16 @@ public final class ToolBuilder {
 
     // ---------------------------------------------------------------- tools
 
+    /** Assemble a tool. Ranged weapons have no rod: {@code rod} is ignored for them. */
     public static ItemStack buildTool(ToolType type, EteMaterial head, EteMaterial rod, HolderLookup.Provider registries) {
         ItemStack stack = new ItemStack(type.item());
         stack.set(ModDataComponents.MATERIAL.get(), head.id());
-        stack.set(ModDataComponents.ROD_MATERIAL.get(), rod.id());
+        if (!type.isRanged()) {
+            stack.set(ModDataComponents.ROD_MATERIAL.get(), rod.id());
+        }
         stack.set(DataComponents.ITEM_NAME,
                 Component.translatable("item.easytoolsexpanded." + type.id() + ".named", head.displayName()));
-        stack.set(DataComponents.MAX_DAMAGE, durability(head, rod));
+        stack.set(DataComponents.MAX_DAMAGE, type.isRanged() ? rangedDurability(head) : durability(head, rod));
         stack.set(DataComponents.DAMAGE, 0);
         setFireproof(stack, head, registries);
         applyWorkingStats(stack, type, head, rod, registries);
@@ -112,7 +145,7 @@ public final class ToolBuilder {
     public static ItemStack swapRod(ItemStack toolStack, EteMaterial newRod, HolderLookup.Provider registries) {
         ToolType type = ToolType.of(toolStack.getItem());
         EteMaterial head = materialOf(toolStack).orElse(null);
-        if (type == null || head == null) {
+        if (type == null || type.isRanged() || head == null) {
             return ItemStack.EMPTY;
         }
         ItemStack result = toolStack.copyWithCount(1);
@@ -252,6 +285,13 @@ public final class ToolBuilder {
             HolderLookup.Provider registries) {
         HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
         stack.remove(ModDataComponents.BROKEN.get());
+        if (type.isRanged()) {
+            stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                    new CustomModelData(List.of(), List.of(false), List.of(head.id()), List.of(head.color())));
+            stack.remove(DataComponents.TOOL);
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+            return;
+        }
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of(head.color(), rod.color())));
         stack.set(DataComponents.TOOL, toolRules(type, head, rod, blocks));
@@ -262,10 +302,20 @@ public final class ToolBuilder {
                 .add(Attributes.ATTACK_SPEED,
                         new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeedModifier(type, head, rod), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND);
+        if (type.extraReach() > 0) {
+            modifiers.add(Attributes.ENTITY_INTERACTION_RANGE,
+                    new AttributeModifier(REACH_ID, type.extraReach(), AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND);
+        }
+        if (type == ToolType.CLAYMORE) {
+            modifiers.add(Attributes.SWEEPING_DAMAGE_RATIO,
+                    new AttributeModifier(SWEEP_ID, ToolType.CLAYMORE_SWEEP, AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND);
+        }
         int bonus = head.builtInBonus();
         if (bonus > 0 && type.bonusIsDamage()) {
             modifiers.add(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(BONUS_DAMAGE_ID, bonus * BONUS_DAMAGE_PER_LEVEL, AttributeModifier.Operation.ADD_VALUE),
+                    new AttributeModifier(BONUS_DAMAGE_ID, bonusDamage(type, head), AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
         if (bonus > 0 && type.bonusIsMining()) {
@@ -294,7 +344,7 @@ public final class ToolBuilder {
     }
 
     private static Tool toolRules(ToolType type, EteMaterial head, EteMaterial rod, HolderGetter<Block> blocks) {
-        if (type == ToolType.SWORD) {
+        if (type.isMelee()) {
             // Vanilla sword rules: fast on cobwebs and sword-efficient blocks, never breaks blocks in creative.
             return new Tool(List.of(
                     Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
