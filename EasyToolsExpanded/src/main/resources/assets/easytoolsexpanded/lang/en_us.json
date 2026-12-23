@@ -177,7 +177,7 @@
   "gem.easytoolsexpanded.durability.effect": "+%s%% durability",
   "gem.easytoolsexpanded.self_repair.effect": "Repairs %s per minute",
   "tooltip.easytoolsexpanded.gem_hint.tools": "Slot into any tool or weapon at the Tool Bench (one of each type)",
-  "tooltip.easytoolsexpanded.gem_hint.armor": "Slot into any plated armor at the Tool Bench (one of each type per piece)",
+  "tooltip.easytoolsexpanded.gem_hint.armor": "For plated armor, at the Tool Bench. The pieces you wear add up.",
   "tooltip.easytoolsexpanded.gem_hint.any": "Slot into any tool, weapon or plated armor at the Tool Bench (one of each type)",
   "tooltip.easytoolsexpanded.level": "Level %s · %s / %s XP",
   "tooltip.easytoolsexpanded.level_max": "Level %s · max",
