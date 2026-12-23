@@ -262,12 +262,12 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             }
         }
 
-        // What the slotted gems add up to, in two columns.
+        // What the slotted gems do, in two columns.
         int line = 0;
         for (GemType type : GemType.values()) {
-            int tiers = Gems.tiers(tool, type);
-            if (tiers > 0) {
-                graphics.text(this.font, type.effect(tiers), x + 18 + (line % 2) * 122, y + 98 + (line / 2) * 12, GOOD, false);
+            int tier = Gems.tier(tool, type);
+            if (tier > 0) {
+                graphics.text(this.font, type.effect(tier), x + 18 + (line % 2) * 122, y + 98 + (line / 2) * 12, GOOD, false);
                 line++;
             }
         }

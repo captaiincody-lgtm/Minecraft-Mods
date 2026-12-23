@@ -182,9 +182,9 @@ public final class EteTooltips {
         lines.add(Component.translatable("tooltip.easytoolsexpanded.gems", Gems.count(stack), Leveling.slots(level))
                 .withStyle(ChatFormatting.GRAY));
         for (GemType type : GemType.values()) {
-            int tiers = Gems.tiers(stack, type);
-            if (tiers > 0) {
-                lines.add(Component.literal(" ").append(type.effect(tiers)).withColor(type.color()));
+            int tier = Gems.tier(stack, type);
+            if (tier > 0) {
+                lines.add(Component.literal(" ").append(type.effect(tier)).withColor(type.color()));
             }
         }
     }

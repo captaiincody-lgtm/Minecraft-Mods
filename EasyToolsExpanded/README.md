@@ -19,9 +19,10 @@ Every ETE tool and weapon levels up with use, and levels open gem slots.
 
 - **XP:** tools get 1 per use that wears them (a block mined, a log stripped, ...; the Drill counts all nine blocks).
   Anything ETE gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
-- **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. Same gems stack.
+- **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. One gem of each type per tool,
+  whatever its tier.
 - **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Four gems of one tier in
-  the same shape make the next, up to tier III. A tier II gem does what two tier I gems do, a tier III what three do.
+  the same shape make the next, up to tier III. Upgrading is the only way to get more of one effect.
 
 | Gem | Made from | I | II | III | Effect |
 | --- | --- | --- | --- | --- | --- |
