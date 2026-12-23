@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "easytoolsexpanded:power_gem_2"
+  },
+  "pattern": [
+    " G ",
+    "G G",
+    " G "
+  ],
+  "result": {
+    "id": "easytoolsexpanded:power_gem_3"
+  }
+}

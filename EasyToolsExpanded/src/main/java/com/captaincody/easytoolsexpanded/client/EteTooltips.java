@@ -96,6 +96,9 @@ public final class EteTooltips {
         Gem gem = Gem.of(stack);
         if (gem != null) {
             lines.add(gem.type().effect(gem.tier()).copy().withColor(gem.type().color()));
+            if (gem.type() == GemType.REACH) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_not_ranged").withStyle(ChatFormatting.GRAY));
+            }
             lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_hint").withStyle(ChatFormatting.DARK_GRAY));
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
             return;
@@ -116,7 +119,7 @@ public final class EteTooltips {
             }
             lines.add(tierLine(material));
             if (tool.isRanged()) {
-                addRangedLines(lines, stack, tool, material);
+                addRangedLines(lines, stack, tool);
             } else {
                 lines.add(rodLine(rod));
             }
@@ -190,13 +193,13 @@ public final class EteTooltips {
     }
 
     /** Damage and draw speed; the tier 8-10 bonus is already in the damage. */
-    private static void addRangedLines(List<Component> lines, ItemStack stack, ToolType tool, EteMaterial material) {
+    private static void addRangedLines(List<Component> lines, ItemStack stack, ToolType tool) {
         if (tool == ToolType.BOW) {
             lines.add(Component.translatable("tooltip.easytoolsexpanded.arrow_damage",
-                    Math.round((ToolBuilder.arrowDamageMultiplier(material) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
+                    Math.round((ToolBuilder.arrowDamageMultiplier(stack) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
         } else {
             lines.add(Component.translatable("tooltip.easytoolsexpanded.pebble_damage",
-                    EteSlingshotItem.PEBBLES, String.format(Locale.ROOT, "%.2f", ToolBuilder.pebbleDamage(material)))
+                    EteSlingshotItem.PEBBLES, String.format(Locale.ROOT, "%.2f", ToolBuilder.pebbleDamage(stack)))
                     .withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.translatable("tooltip.easytoolsexpanded.draw_speed",

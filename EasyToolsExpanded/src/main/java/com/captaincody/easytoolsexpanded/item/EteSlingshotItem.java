@@ -67,7 +67,7 @@ public class EteSlingshotItem extends EteBowItem {
             return false;
         }
         if (level instanceof ServerLevel serverLevel) {
-            float damage = ToolBuilder.materialOf(stack).map(ToolBuilder::pebbleDamage).orElse(1.0F) * power;
+            float damage = ToolBuilder.pebbleDamage(stack) * power;
             for (float angle : FAN_DEGREES) {
                 PebbleEntity pebble = new PebbleEntity(serverLevel, player, ammo.copyWithCount(1), damage);
                 pebble.shootFromRotation(player, player.getXRot(), player.getYRot() + angle, 0.0F, VELOCITY * power, INACCURACY);
