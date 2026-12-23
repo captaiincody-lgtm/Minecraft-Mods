@@ -30,6 +30,8 @@ Every ETE tool and weapon levels up with use, and levels open gem slots.
 | Luck | lapis | +1 | +2 | +3 | extra levels of Fortune and Looting, on top of enchantments |
 | Durability | diamonds | +25% | +50% | +75% | maximum durability |
 | Self-Repair | emeralds | 6 | 12 | 18 | durability per minute, while carried anywhere in the inventory |
+| Power | nether quartz | +10% | +20% | +30% | damage of hits, arrows and pebbles |
+| Reach | ender pearls | +0.5 | +1 | +1.5 | blocks of reach for mining and hitting; not for bows or slingshots |
 
 - Changing gems keeps the same share of durability, so it never repairs anything.
 - Self-Repair does not fix a Broken tool: that still takes the bench.

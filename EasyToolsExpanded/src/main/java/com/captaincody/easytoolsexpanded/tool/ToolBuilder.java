@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.Blocks;
 public final class ToolBuilder {
     /** The player's base attack speed; vanilla tool modifiers are relative to it. */
     private static final float PLAYER_ATTACK_SPEED = 4.0F;
+    /** The damage of a bare hand, which weapon damage is added to. */
+    private static final float PLAYER_ATTACK_DAMAGE = 1.0F;
 
     /** Tier 8-10 built-in bonuses, per bonus level (1-3). */
     public static final float BONUS_DAMAGE_PER_LEVEL = 3.0F;
@@ -47,6 +49,7 @@ public final class ToolBuilder {
     /** The Drill mines nine blocks at once, a bit slower. */
     public static final float DRILL_SPEED = 0.75F;
     private static final Identifier REACH_ID = EasyToolsExpanded.id("weapon_reach");
+    private static final Identifier GEM_REACH_ID = EasyToolsExpanded.id("gem_reach");
     private static final Identifier SWEEP_ID = EasyToolsExpanded.id("weapon_sweep");
     private static final Identifier BONUS_DAMAGE_ID = EasyToolsExpanded.id("tier_bonus_damage");
     private static final Identifier BONUS_MINING_ID = EasyToolsExpanded.id("tier_bonus_mining");
@@ -117,6 +120,16 @@ public final class ToolBuilder {
     /** Damage of each pebble at full pull. */
     public static float pebbleDamage(EteMaterial frame) {
         return 1.25F + 0.25F * frame.attackDamageBonus() + 0.6F * frame.builtInBonus();
+    }
+
+    /** Arrow damage multiplier of a finished bow, with its power gem. */
+    public static float arrowDamageMultiplier(ItemStack stack) {
+        return materialOf(stack).map(ToolBuilder::arrowDamageMultiplier).orElse(1.0F) * Gems.powerMultiplier(stack);
+    }
+
+    /** Pebble damage of a finished slingshot, with its power gem. */
+    public static float pebbleDamage(ItemStack stack) {
+        return materialOf(stack).map(ToolBuilder::pebbleDamage).orElse(1.0F) * Gems.powerMultiplier(stack);
     }
 
     /** Attack-speed modifier: the rod's speed bonus scales the final attack speed. */
@@ -335,12 +348,14 @@ public final class ToolBuilder {
             return;
         }
         float gemSpeed = Gems.speedMultiplier(stack);
+        float gemPower = Gems.powerMultiplier(stack);
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of(head.color(), rod.color())));
         stack.set(DataComponents.TOOL, toolRules(type, miningSpeed(head, rod) * gemSpeed, head, blocks));
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
-                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage(type, head), AttributeModifier.Operation.ADD_VALUE),
+                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,
+                                (PLAYER_ATTACK_DAMAGE + attackDamage(type, head)) * gemPower - PLAYER_ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED,
                         new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, (PLAYER_ATTACK_SPEED + attackSpeedModifier(type, head, rod)) * gemSpeed - PLAYER_ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE),
@@ -350,6 +365,12 @@ public final class ToolBuilder {
                     new AttributeModifier(REACH_ID, type.extraReach(), AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
+        float gemReach = Gems.extraReach(stack);
+        if (gemReach > 0) {
+            AttributeModifier reach = new AttributeModifier(GEM_REACH_ID, gemReach, AttributeModifier.Operation.ADD_VALUE);
+            modifiers.add(Attributes.ENTITY_INTERACTION_RANGE, reach, EquipmentSlotGroup.MAINHAND);
+            modifiers.add(Attributes.BLOCK_INTERACTION_RANGE, reach, EquipmentSlotGroup.MAINHAND);
+        }
         if (type == ToolType.CLAYMORE) {
             modifiers.add(Attributes.SWEEPING_DAMAGE_RATIO,
                     new AttributeModifier(SWEEP_ID, ToolType.CLAYMORE_SWEEP, AttributeModifier.Operation.ADD_VALUE),
@@ -358,7 +379,7 @@ public final class ToolBuilder {
         int bonus = head.builtInBonus();
         if (bonus > 0 && type.bonusIsDamage()) {
             modifiers.add(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(BONUS_DAMAGE_ID, bonusDamage(type, head), AttributeModifier.Operation.ADD_VALUE),
+                    new AttributeModifier(BONUS_DAMAGE_ID, bonusDamage(type, head) * gemPower, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
         if (bonus > 0 && type.bonusIsMining()) {

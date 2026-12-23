@@ -267,12 +267,12 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         for (GemType type : GemType.values()) {
             int tier = Gems.tier(tool, type);
             if (tier > 0) {
-                graphics.text(this.font, type.effect(tier), x + 18 + (line % 2) * 122, y + 98 + (line / 2) * 12, GOOD, false);
+                graphics.text(this.font, type.effect(tier), x + 18 + (line % 2) * 122, y + 94 + (line / 2) * 12, GOOD, false);
                 line++;
             }
         }
         if (line == 0 && !tool.isEmpty()) {
-            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.gems_empty"), x + 18, y + 98, HINT, false);
+            graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.gems_empty"), x + 18, y + 94, HINT, false);
         }
     }
 

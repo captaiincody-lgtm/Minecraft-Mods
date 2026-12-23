@@ -47,8 +47,15 @@ public final class Gems {
         return count;
     }
 
-    /** Whether this gem may go in a slot: no other slot has one of its type (the gem it would replace doesn't count). */
+    /**
+     * Whether this gem may go in a slot: it does something for the tool, and no other slot has one of its type (the gem
+     * it would replace doesn't count).
+     */
     public static boolean fits(ItemStack tool, int slot, Gem gem) {
+        ToolType type = ToolType.of(tool.getItem());
+        if (type == null || !gem.type().worksOn(type)) {
+            return false;
+        }
         for (int i = 0; i < Leveling.MAX_SLOTS; i++) {
             Gem other = get(tool, i);
             if (i != slot && other != null && other.type() == gem.type()) {
@@ -73,6 +80,16 @@ public final class Gems {
     /** 1.0 without speed gems. Multiplies mining, attack and draw speed. */
     public static float speedMultiplier(ItemStack tool) {
         return 1.0F + tier(tool, GemType.SPEED) * GemType.SPEED_PER_TIER;
+    }
+
+    /** 1.0 without a power gem. Multiplies the damage of hits, arrows and pebbles. */
+    public static float powerMultiplier(ItemStack tool) {
+        return 1.0F + tier(tool, GemType.POWER) * GemType.POWER_PER_TIER;
+    }
+
+    /** Extra reach in blocks. */
+    public static float extraReach(ItemStack tool) {
+        return tier(tool, GemType.REACH) * GemType.REACH_PER_TIER;
     }
 
     /** 1.0 without durability gems. */
