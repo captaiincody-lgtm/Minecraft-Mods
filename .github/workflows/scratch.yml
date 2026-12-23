@@ -30,8 +30,8 @@ jobs:
           for i in $(seq 60); do grep -q 'player joined' server.log && break; xdotool mousemove 280 690; sleep 0.2; xdotool mousemove 286 691 mousedown 1; sleep 0.3; xdotool mouseup 1; sleep 3; done; shot joined; ls run
           clk() { xdotool mousemove $(($1-3)) $2; sleep 0.1; xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.35; }
           pull() { wait_for "STAGE $1" 400; sleep 0.5; xdotool mousemove 640 360 mousedown 3; sleep 1.8; import -window root shots/$1.png; sleep 0.2; xdotool mouseup 3; }
-          wait_for 'STAGE pebbles' 600; sleep 1; xdotool mousemove 60 600; shot pebbles; xdotool mousemove 590 260; xdotool mousemove 592 262; sleep 0.4; import -window root shots/tip-pebble.png; xdotool key r; sleep 1; xdotool mousemove 60 600; shot jei-pebble; xdotool key Escape
-          wait_for 'STAGE arrows'; sleep 1; xdotool mousemove 590 260; xdotool mousemove 592 262; sleep 0.4; import -window root shots/tip-arrow.png; xdotool key r; sleep 1; xdotool mousemove 60 600; shot jei-arrow; xdotool key Escape; xdotool mousemove 60 600
+          wait_for 'STAGE pebbles' 600; sleep 1; xdotool mousemove 60 600; shot pebbles; xdotool mousemove 590 260; xdotool mousemove 592 262; sleep 0.4; import -window root shots/tip-pebble.png; xdotool key r; sleep 1; clk 517 70; sleep 0.5; xdotool mousemove 60 600; shot jei-pebble; xdotool key Escape
+          wait_for 'STAGE arrows'; sleep 1; xdotool mousemove 590 260; xdotool mousemove 592 262; sleep 0.4; import -window root shots/tip-arrow.png; xdotool key r; sleep 1; clk 517 70; sleep 0.5; xdotool mousemove 60 600; shot jei-arrow; xdotool key Escape; xdotool mousemove 60 600
           pull bowempty; pull bowloaded; pull slingempty
           wait_for 'STAGE scatter'; sleep 0.6; import -window root shots/scatter.png; wait_for 'STAGE bench'; shot bench
           wait_for 'STAGE end' 60; shot end
