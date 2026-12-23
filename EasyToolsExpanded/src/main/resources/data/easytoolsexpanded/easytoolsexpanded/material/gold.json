@@ -1,6 +1,6 @@
 {
   "tier": 0,
-  "order": 200,
+  "order": 45,
   "color": "#F4D04A",
   "head_ingredient": "c:ingots/gold",
   "incorrect_for_drops": "minecraft:incorrect_for_gold_tool",

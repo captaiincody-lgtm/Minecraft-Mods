@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "easytoolsexpanded:block/workbench_main_t0"
+    "model": "easytoolsexpanded:item/workbench"
   }
 }
