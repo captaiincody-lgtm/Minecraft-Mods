@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
  */
 public enum GemType {
     /** Mines, attacks and draws faster. */
-    SPEED("speed", 0x55FFFF),
+    SPEED("speed", 0xFF7A5C),
     /** Extra levels of Fortune and Looting, on top of any enchantment. */
     LUCK("luck", 0x5C7CFF),
     /** More maximum durability. */
