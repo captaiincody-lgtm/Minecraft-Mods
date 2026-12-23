@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "easytoolsexpanded:block/dragonsteel_block"
+  }
+}

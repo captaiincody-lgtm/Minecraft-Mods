@@ -106,9 +106,15 @@ public final class EteTooltips {
             if (material.builtInBonus() > 0) {
                 lines.add(bonusLine(tool, material));
             }
+            if (tool == ToolType.DRILL) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.drill_hint").withStyle(ChatFormatting.AQUA));
+            } else if (tool == ToolType.COMBI) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.combi_hint").withStyle(ChatFormatting.AQUA));
+            }
             if (tool != ToolType.SWORD) {
+                float speed = ToolBuilder.miningSpeed(material, rod) * (tool == ToolType.DRILL ? 0.75F : 1.0F);
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
-                        format(ToolBuilder.miningSpeed(material, rod))).withStyle(ChatFormatting.GRAY));
+                        format(speed)).withStyle(ChatFormatting.GRAY));
             }
             int max = stack.getMaxDamage();
             lines.add(Component.translatable("tooltip.easytoolsexpanded.durability",

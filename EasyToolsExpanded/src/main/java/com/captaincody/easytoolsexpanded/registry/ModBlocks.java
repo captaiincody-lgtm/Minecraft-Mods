@@ -23,5 +23,15 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.Block> DRAGONSTEEL_ORE = BLOCKS.registerSimpleBlock("dragonsteel_ore",
             p -> p.mapColor(MapColor.SAND).strength(8.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
 
+    // Compressed storage blocks (9 ingots <-> 1 block, shreds for 810 g).
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> STEEL_BLOCK = BLOCKS.registerSimpleBlock("steel_block",
+            p -> p.mapColor(MapColor.METAL).strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MITHRIL_BLOCK = BLOCKS.registerSimpleBlock("mithril_block",
+            p -> p.mapColor(MapColor.ICE).strength(6.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> ADAMANT_BLOCK = BLOCKS.registerSimpleBlock("adamant_block",
+            p -> p.mapColor(MapColor.EMERALD).strength(8.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> DRAGONSTEEL_BLOCK = BLOCKS.registerSimpleBlock("dragonsteel_block",
+            p -> p.mapColor(MapColor.CRIMSON_NYLIUM).strength(10.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+
     private ModBlocks() {}
 }

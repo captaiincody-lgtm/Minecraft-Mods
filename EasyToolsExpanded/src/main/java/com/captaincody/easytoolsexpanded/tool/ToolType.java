@@ -17,7 +17,11 @@ public enum ToolType {
     AXE("axe", "mineable/axe", 0.0F, 0.0F, 3),
     SHOVEL("shovel", "mineable/shovel", 1.5F, -3.0F, 1),
     SWORD("sword", null, 3.0F, -2.4F, 2),
-    HOE("hoe", "mineable/hoe", 0.0F, 0.0F, 2);
+    HOE("hoe", "mineable/hoe", 0.0F, 0.0F, 2),
+    /** 3x3 mining tool for both stone/minerals and dirt/sand/gravel (head costs 6 items). */
+    DRILL("drill", "mineable/pickaxe", 2.0F, -3.1F, 6),
+    /** Pickaxe + axe + shovel + hoe in one (crafted from all four heads: 3+3+1+2 = 9 items). */
+    COMBI("combi", "mineable/pickaxe", 3.0F, -2.8F, 9);
 
     private final String id;
     private final TagKey<Block> mineable;
@@ -81,6 +85,8 @@ public enum ToolType {
             case SHOVEL -> ModItems.SHOVEL.get();
             case SWORD -> ModItems.SWORD.get();
             case HOE -> ModItems.HOE.get();
+            case DRILL -> ModItems.DRILL.get();
+            case COMBI -> ModItems.COMBI.get();
         };
     }
 

@@ -104,5 +104,19 @@
   "tooltip.easytoolsexpanded.plate_bonus": "+%s%% durability, +%s armor, +%s toughness",
   "tooltip.easytoolsexpanded.plate_hint": "Add a plate at a Tool Bench for bonuses and bench repairs",
   "tooltip.easytoolsexpanded.plate_part_hint": "Put on any armor at the Tool Bench",
-  "tooltip.easytoolsexpanded.bench_tier": "Tier %s Tool Bench"
+  "tooltip.easytoolsexpanded.bench_tier": "Tier %s Tool Bench",
+  "block.easytoolsexpanded.steel_block": "Block of Steel",
+  "block.easytoolsexpanded.mithril_block": "Block of Mithril",
+  "block.easytoolsexpanded.adamant_block": "Block of Adamant",
+  "block.easytoolsexpanded.dragonsteel_block": "Block of Dragonsteel",
+  "item.easytoolsexpanded.drill_head": "Drill Head",
+  "item.easytoolsexpanded.drill_head.named": "%s Drill Head",
+  "item.easytoolsexpanded.combi_head": "Combi-Tool Head",
+  "item.easytoolsexpanded.combi_head.named": "%s Combi-Tool Head",
+  "item.easytoolsexpanded.drill": "Drill",
+  "item.easytoolsexpanded.drill.named": "%s Drill",
+  "item.easytoolsexpanded.combi": "Combi-Tool",
+  "item.easytoolsexpanded.combi.named": "%s Combi-Tool",
+  "tooltip.easytoolsexpanded.drill_hint": "Mines 3x3 stone & dirt (sneak for 1x1)",
+  "tooltip.easytoolsexpanded.combi_hint": "Pickaxe, axe, shovel & hoe in one"
 }

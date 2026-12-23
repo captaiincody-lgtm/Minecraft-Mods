@@ -151,19 +151,27 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Panel with a simple bevelled border.
-        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, PANEL);
-        graphics.fill(x, y, x + this.imageWidth, y + 1, LIGHT_EDGE);
-        graphics.fill(x, y, x + 1, y + this.imageHeight, LIGHT_EDGE);
-        graphics.fill(x, y + this.imageHeight - 1, x + this.imageWidth, y + this.imageHeight, DARK_EDGE);
-        graphics.fill(x + this.imageWidth - 1, y, x + this.imageWidth, y + this.imageHeight, DARK_EDGE);
-        // Selected tab: a coloured bar along the panel's top edge, under its button.
-        int tabX = x + (this.tab == Tab.CRAFT ? 0 : TAB_WIDTH + 2);
-        graphics.fill(tabX, y, tabX + TAB_WIDTH, y + 2, TAB_MARK);
-        // Separator above the inventory.
-        drawHorizontalGroove(graphics, x + 6, x + this.imageWidth - 6, y + INVENTORY_Y - 15);
+        // Vanilla-style rounded container frame (black outer border, white top-left bevel, dark bottom-right bevel).
+        drawVanillaPanel(graphics, x, y, this.imageWidth, this.imageHeight);
 
-        // Slot backgrounds for every slot that is showing (result slots get a bigger frame).
+        // Selected tab indicator bar along the panel's top edge, under its button.
+        int tabX = x + (this.tab == Tab.CRAFT ? 3 : TAB_WIDTH + 2);
+        int tabW = this.tab == Tab.CRAFT ? TAB_WIDTH - 3 : TAB_WIDTH;
+        graphics.fill(tabX, y + 1, tabX + tabW, y + 3, TAB_MARK);
+
+        // Subtle recessed section wells above the inventory groove.
+        if (this.tab == Tab.CRAFT) {
+            drawInsetPanel(graphics, x + 8, y + 18, 128, 112);
+            drawInsetPanel(graphics, x + 142, y + 18, 122, 112);
+        } else {
+            drawInsetPanel(graphics, x + 7, y + 17, 90, 114);
+            drawInsetPanel(graphics, x + 101, y + 17, 166, 114);
+        }
+
+        // Separator above the player inventory.
+        drawHorizontalGroove(graphics, x + 8, x + this.imageWidth - 8, y + INVENTORY_Y - 15);
+
+        // Slot backgrounds for every active slot (result slots get a bigger frame, empty special slots get ghost icons).
         for (int index = 0; index < this.menu.slots.size(); index++) {
             Slot slot = this.menu.slots.get(index);
             if (!slot.isActive()) {
@@ -173,6 +181,9 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
                 drawBigSlot(graphics, x + slot.x - 5, y + slot.y - 5);
             } else {
                 drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
+                if (!slot.hasItem()) {
+                    drawGhostIcon(graphics, index, x + slot.x, y + slot.y);
+                }
             }
         }
 
@@ -185,14 +196,12 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
     private void drawCraftTab(GuiGraphicsExtractor graphics, int x, int y) {
         // Left: make parts (and armor).
-        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.make_parts"), x + GRID_X, y + 22, TEXT, false);
+        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.make_parts"), x + GRID_X, y + 23, TEXT, false);
         drawArrow(graphics, x + 76, y + PART_RESULT_Y + 4);
         graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.make_parts_hint"), x + GRID_X, y + GRID_Y + 60, HINT, false);
 
-        drawVerticalGroove(graphics, x + 140, y + 18, y + 128);
-
-        // Right: assemble.
-        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.assemble"), x + 150, y + 22, TEXT, false);
+        // Right: assemble / swap rod / plate armor.
+        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.assemble"), x + 150, y + 23, TEXT, false);
         graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.head"), x + HEAD_X + 20, y + HEAD_Y + 4, HINT, false);
         graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.rod"), x + ROD_X + 20, y + ROD_Y + 4, HINT, false);
         graphics.text(this.font, "+", x + HEAD_X + 5, y + 66, TEXT, false);
@@ -201,15 +210,13 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
     private void drawRepairTab(GuiGraphicsExtractor graphics, int x, int y) {
         // Left: shred, then repair.
-        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.shred_title"), x + 10, y + 20, TEXT, false);
-        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.repair_title"), x + 10, y + 62, TEXT, false);
-        this.drawRepairCost(graphics, x + 10, y + 96);
-
-        drawVerticalGroove(graphics, x + DIVIDER_X, y + 18, y + 130);
+        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.shred_title"), x + 11, y + 20, TEXT, false);
+        graphics.text(this.font, Component.translatable("gui.easytoolsexpanded.repair_title"), x + 11, y + 62, TEXT, false);
+        this.drawRepairCost(graphics, x + 11, y + 96);
 
         // Right: the bank, one bar per material (scrollable if a pack adds more than 11 materials).
         Component title = Component.translatable("gui.easytoolsexpanded.bank_title", this.menu.getCapacity());
-        graphics.text(this.font, title, x + BANK_X, y + 19, TEXT, false);
+        graphics.text(this.font, title, x + BANK_X, y + 20, TEXT, false);
         int capacity = Math.max(1, this.menu.getCapacity());
         java.util.List<EteMaterial> materials = EteMaterial.all();
         int maxScroll = Math.max(0, materials.size() - MAX_BANK_ROWS);
@@ -291,6 +298,66 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
+    /** Vanilla-style rounded Minecraft container panel with crisp outer outline and 2px bevels. */
+    private static void drawVanillaPanel(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+        int outline = 0xFF000000;
+        // Main fill
+        graphics.fill(x + 2, y + 2, x + w - 2, y + h - 2, PANEL);
+        // Outer black rounded outline
+        graphics.fill(x + 2, y, x + w - 2, y + 1, outline);
+        graphics.fill(x + 2, y + h - 1, x + w - 2, y + h, outline);
+        graphics.fill(x, y + 2, x + 1, y + h - 2, outline);
+        graphics.fill(x + w - 1, y + 2, x + w, y + h - 2, outline);
+        graphics.fill(x + 1, y + 1, x + 2, y + 2, outline);
+        graphics.fill(x + w - 2, y + 1, x + w - 1, y + 2, outline);
+        graphics.fill(x + 1, y + h - 2, x + 2, y + h - 1, outline);
+        graphics.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, outline);
+        // Bright top-left bevel
+        graphics.fill(x + 2, y + 1, x + w - 2, y + 3, LIGHT_EDGE);
+        graphics.fill(x + 1, y + 2, x + 3, y + h - 2, LIGHT_EDGE);
+        // Dark bottom-right bevel
+        graphics.fill(x + 2, y + h - 3, x + w - 2, y + h - 1, DARK_EDGE);
+        graphics.fill(x + w - 3, y + 2, x + w - 1, y + h - 2, DARK_EDGE);
+        // Inner neutral corners
+        graphics.fill(x + 2, y + h - 3, x + 3, y + h - 2, PANEL);
+        graphics.fill(x + w - 3, y + 2, x + w - 2, y + 3, PANEL);
+    }
+
+    /** Subtle recessed panel well for grouping UI sections. */
+    private static void drawInsetPanel(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+        graphics.fill(x, y, x + w, y + h, 0xFFBABABA);
+        graphics.fill(x, y, x + w, y + 1, 0xFF8A8A8A);
+        graphics.fill(x, y, x + 1, y + h, 0xFF8A8A8A);
+        graphics.fill(x, y + h - 1, x + w, y + h, 0xFFE2E2E2);
+        graphics.fill(x + w - 1, y, x + w, y + h, 0xFFE2E2E2);
+    }
+
+    /** Faint silhouette icons inside empty special slots so players immediately see what goes where. */
+    private static void drawGhostIcon(GuiGraphicsExtractor graphics, int slotIndex, int x, int y) {
+        int c = 0xFF6E6E6E;
+        if (slotIndex == HEAD) {
+            // Subtle pickaxe-head arc
+            graphics.fill(x + 4, y + 3, x + 11, y + 5, c);
+            graphics.fill(x + 10, y + 5, x + 12, y + 11, c);
+            graphics.fill(x + 3, y + 5, x + 5, y + 6, c);
+        } else if (slotIndex == ROD) {
+            // Subtle diagonal rod
+            for (int i = 0; i < 9; i++) {
+                graphics.fill(x + 3 + i, y + 11 - i, x + 5 + i, y + 13 - i, c);
+            }
+        } else if (slotIndex == SHRED) {
+            // Subtle ingot silhouette
+            graphics.fill(x + 4, y + 6, x + 12, y + 10, c);
+            graphics.fill(x + 5, y + 5, x + 11, y + 6, c);
+            graphics.fill(x + 5, y + 10, x + 11, y + 11, c);
+        } else if (slotIndex == REPAIR) {
+            // Subtle mini-anvil silhouette
+            graphics.fill(x + 3, y + 4, x + 13, y + 7, c);
+            graphics.fill(x + 6, y + 7, x + 10, y + 10, c);
+            graphics.fill(x + 4, y + 10, x + 12, y + 12, c);
+        }
+    }
+
     private static void drawSlot(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.fill(x, y, x + 18, y + 18, DARK_EDGE);
         graphics.fill(x + 1, y + 1, x + 18, y + 18, LIGHT_EDGE);
@@ -309,16 +376,16 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         graphics.fill(x1, y + 1, x2, y + 2, LIGHT_EDGE);
     }
 
-    private static void drawVerticalGroove(GuiGraphicsExtractor graphics, int x, int y1, int y2) {
-        graphics.fill(x, y1, x + 1, y2, DARK_EDGE);
-        graphics.fill(x + 1, y1, x + 2, y2, LIGHT_EDGE);
-    }
-
-    /** A right-pointing arrow, 13 x 9, top-left at (x, y). */
+    /** A right-pointing vanilla-style arrow with subtle top highlight and bottom shadow, 13 x 9. */
     private static void drawArrow(GuiGraphicsExtractor graphics, int x, int y) {
+        int hi = 0xFF9E9E9E;
+        int sh = 0xFF6B6B6B;
         graphics.fill(x, y + 3, x + 9, y + 6, ARROW);
+        graphics.fill(x, y + 3, x + 9, y + 4, hi);
+        graphics.fill(x, y + 6, x + 9, y + 7, sh);
         for (int i = 0; i < 5; i++) {
             graphics.fill(x + 8 + i, y + i, x + 9 + i, y + 9 - i, ARROW);
+            graphics.fill(x + 8 + i, y + 8 - i, x + 9 + i, y + 9 - i, sh);
         }
     }
 }

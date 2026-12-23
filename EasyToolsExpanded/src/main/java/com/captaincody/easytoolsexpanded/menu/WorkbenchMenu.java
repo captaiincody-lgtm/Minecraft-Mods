@@ -118,7 +118,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 PartType part = PartType.of(stack);
-                return (part != null && part.isHead()) || Plating.isPlateable(stack);
+                return (part != null && part.isHead()) || Plating.isPlateable(stack) || ToolBuilder.isTool(stack);
             }
 
             @Override
@@ -182,6 +182,12 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         if (Plating.isPlateable(head) && PartType.of(rod) == PartType.PLATE) {
             return ToolBuilder.materialOf(rod)
                     .map(plate -> Plating.plated(head, plate, this.player.level().registryAccess()))
+                    .orElse(ItemStack.EMPTY);
+        }
+        // Assembled ETE tool + new rod = swap rod without recrafting the head.
+        if (ToolBuilder.isTool(head) && PartType.of(rod) == PartType.ROD) {
+            return ToolBuilder.materialOf(rod)
+                    .map(newRod -> ToolBuilder.swapRod(head, newRod, this.player.level().registryAccess()))
                     .orElse(ItemStack.EMPTY);
         }
         PartType headType = PartType.of(head);
@@ -384,7 +390,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
             // Craft tab: heads and armor go to the first assembly slot, rods and plates to the second,
             // anything else to the grid.
             PartType part = PartType.of(stack);
-            if ((part != null && part.isHead()) || Plating.isPlateable(stack)) {
+            if ((part != null && part.isHead()) || Plating.isPlateable(stack) || ToolBuilder.isTool(stack)) {
                 if (!this.moveItemStackTo(stack, HEAD, HEAD + 1, false)) {
                     return ItemStack.EMPTY;
                 }
