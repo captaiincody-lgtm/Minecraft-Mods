@@ -72,7 +72,7 @@ public final class EteTooltips {
                         .withStyle(ChatFormatting.RED));
             }
             ToolBuilder.materialOf(stack).ifPresent(own -> lines.add(tierLine(own)));
-            lines.add(Component.translatable("tooltip.easytoolsexpanded.plated", plate.displayName(), plateBonus(plate))
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.plated", plate.displayName(), wornPlateBonus(plate))
                     .withStyle(ChatFormatting.GRAY));
             if (plate.builtInBonus() > 0) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.bonus_health",
@@ -83,6 +83,7 @@ public final class EteTooltips {
                     max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
                     plate.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+            addLevelAndGems(lines, stack);
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
             return;
         }
@@ -99,7 +100,8 @@ public final class EteTooltips {
             if (gem.type() == GemType.REACH) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_not_ranged").withStyle(ChatFormatting.GRAY));
             }
-            lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_hint").withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_hint."
+                    + gem.type().home().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.DARK_GRAY));
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
             return;
         }
@@ -257,10 +259,17 @@ public final class EteTooltips {
                 Math.round(rod.rodDurabilityBonus() * 100), Math.round(rod.rodSpeedBonus() * 100)).withStyle(ChatFormatting.GREEN);
     }
 
+    /** What the plate on a finished piece adds. The durability line already includes its durability. */
+    private static Component wornPlateBonus(EteMaterial material) {
+        MaterialData.PlateStats plate = material.plateStats();
+        return Component.translatable("tooltip.easytoolsexpanded.plate_bonus_worn", format(plate.armor()), format(plate.toughness()))
+                .withStyle(ChatFormatting.GREEN);
+    }
+
     private static Component plateBonus(EteMaterial material) {
         MaterialData.PlateStats plate = material.plateStats();
         return Component.translatable("tooltip.easytoolsexpanded.plate_bonus",
-                Math.round(plate.durabilityBonus() * 100), format(plate.armor()), format(plate.toughness()))
+                Math.round(plate.durabilityBonus() * 100), Plating.minDurability(material), format(plate.armor()), format(plate.toughness()))
                 .withStyle(ChatFormatting.GREEN);
     }
 

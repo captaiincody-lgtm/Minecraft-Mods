@@ -8,7 +8,32 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Gems and leveling (current)**
+**Armor levels and gems (current)**
+
+Every plated armor piece (vanilla, modded or ETE's) levels up like a tool, with the same levels, slots and Gems tab.
+
+- **XP:** each worn piece gets 2 per point of damage in a hit, counted before armor and gems reduce it, so better armor
+  doesn't level slower. Only hits from a mob, another player or their explosions count; falls, fire, cactus and hits
+  blocked by a shield give none. Broken pieces earn none.
+- **Armor gems** are crafted like tool gems and look like small shields. One of each type per piece. The numbers are
+  **per piece**, and the pieces you wear add up.
+
+| Gem | Made from | I | II | III | Full set of III | Effect |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vitality | glistering melon | +1 | +2 | +3 | +12 | health points (2 = 1 heart) |
+| Guard | obsidian | -2% | -4% | -6% | -24% | damage taken from everything but the void, /kill and starving |
+| Thorns | cactus | 5% | 10% | 15% | 60% | of each hit, before armor, goes back to the attacker |
+| Swiftness | sugar | +2% | +4% | +6% | +24% | movement speed |
+| Fire Ward | magma cream | -8% | -17% | -25% | -100% | fire and lava damage |
+| Feather | feathers | -8% | -17% | -25% | -100% | fall damage |
+
+- **Durability** and **Self-Repair** gems fit armor too, with the same numbers as on tools.
+- A Broken piece's gems do nothing until it is repaired. Re-plating keeps the level and gems.
+- **Durability:** a plated piece lasts at least as long as a tool with a head and rod of the plate's material (a steel
+  piece has 1,040, was 396 to 576; a Dragonsteel one 11,700, was 1,815 to 2,640). If the piece's own durability plus the
+  plate's bonus is higher, that counts instead. Older armor picks this up when it is repaired, re-plated or gets a gem.
+
+**Gems and leveling (done)**
 
 Every ETE tool and weapon levels up with use, and levels open gem slots.
 
@@ -18,7 +43,7 @@ Every ETE tool and weapon levels up with use, and levels open gem slots.
 | Total XP | 0 | 315 | 1,740 | 6,615 | 25,740 |
 
 - **XP:** tools get 1 per use that wears them (a block mined, a log stripped, ...; the Drill counts all nine blocks).
-  Anything ETE gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
+  Any tool or weapon gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
 - **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. One gem of each type per tool,
   whatever its tier.
 - **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Four gems of one tier in
@@ -81,7 +106,7 @@ Rods upgrade tools; **plates upgrade armor**. Craft a plate from a 2×2 of any m
 | Dragonsteel | +150% | +4 | +3.5 | +75% health per set, fireproof |
 
 Plated armor is repaired at the Tool Bench with the plate's material and turns **Broken** at 0 durability
-instead of being destroyed. Re-plating replaces the old plate (bonuses never stack). ETE only makes armor itself
+instead of being destroyed. Re-plating replaces the old plate (bonuses never stack) and keeps the share of durability left. ETE only makes armor itself
 for materials nothing else does (steel, Mithril, Adamant, Dragonsteel); that armor comes plated with its own
 material. Vanilla-material armor is crafted the vanilla way.
 
@@ -223,7 +248,7 @@ src/main/java/com/captaincody/easytoolsexpanded/
   block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
   item/                      tool, weapon and armor item classes (Broken rule)
   entity/                    the slingshot's pebble
-  event/                     plated armor wear, weapon traits, gem effects and combat XP
+  event/                     plated armor wear, armor gems and XP, weapon traits, gem effects and combat XP
   menu/                      WorkbenchMenu (server + client container)
   client/                    screen registration, WorkbenchScreen, tooltips
 src/main/resources/

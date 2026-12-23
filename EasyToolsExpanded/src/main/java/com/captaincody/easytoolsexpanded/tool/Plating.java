@@ -5,11 +5,13 @@ import java.util.Optional;
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -23,10 +25,12 @@ import net.minecraft.world.item.equipment.Equippable;
  * Bench's assembly slots. A plated piece:
  * <ul>
  *   <li>gets the plate's bonuses: more durability, armor and toughness, plus max health for tiers 8-10;</li>
+ *   <li>lasts at least as long as a tool made of the plate's material;</li>
+ *   <li>levels up as its wearer is hit, and takes gems (see {@link Leveling} and {@link Gems});</li>
  *   <li>is repaired at the Tool Bench with the plate's material;</li>
  *   <li>turns Broken at 0 durability instead of being destroyed.</li>
  * </ul>
- * Re-plating replaces the old plate. Stats are always rebuilt from the piece's own base values, so bonuses
+ * Re-plating replaces the old plate and keeps the level, gems and share of durability left. Stats are always rebuilt from the piece's own base values, so bonuses
  * never stack.
  */
 public final class Plating {
@@ -68,13 +72,7 @@ public final class Plating {
         stack.set(ModDataComponents.PLATE.get(), material.id());
         stack.remove(ModDataComponents.BROKEN.get());
 
-        // Durability: the piece's own base, plus the plate's bonus.
-        int baseDurability = baseDurability(stack, piece);
-        int maxDamage = Math.round(baseDurability * (1.0F + plate.durabilityBonus()));
-        stack.set(DataComponents.MAX_DAMAGE, maxDamage);
-        if (stack.getDamageValue() >= maxDamage) {
-            stack.setDamageValue(maxDamage - 1);
-        }
+        updateDurability(stack, piece, material);
 
         // Attributes: the piece's own base, plus the plate's armor, toughness and (tiers 8-10) health.
         ItemAttributeModifiers base = baseModifiers(stack, piece);
@@ -94,11 +92,56 @@ public final class Plating {
             modifiers.add(Attributes.MAX_HEALTH, new AttributeModifier(id,
                     material.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL, AttributeModifier.Operation.ADD_VALUE), slot);
         }
+        addGem(modifiers, stack, piece, GemType.VITALITY, Attributes.MAX_HEALTH,
+                GemType.VITALITY_PER_TIER, AttributeModifier.Operation.ADD_VALUE);
+        addGem(modifiers, stack, piece, GemType.SWIFTNESS, Attributes.MOVEMENT_SPEED,
+                GemType.SWIFTNESS_PER_TIER, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        addGem(modifiers, stack, piece, GemType.FEATHER, Attributes.FALL_DAMAGE_MULTIPLIER,
+                -GemType.FEATHER_PER_TIER, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
         ToolBuilder.setWorkingModel(stack);
         ToolBuilder.setFireproofIf(stack, material, registries);
         // Plated armor is repaired at the Tool Bench, not in an anvil.
         stack.remove(DataComponents.REPAIRABLE);
+    }
+
+    private static void addGem(ItemAttributeModifiers.Builder modifiers, ItemStack stack, ArmorPiece piece, GemType gem,
+            Holder<Attribute> attribute, float perTier, AttributeModifier.Operation operation) {
+        int tier = Gems.tier(stack, gem);
+        if (tier > 0) {
+            Identifier id = EasyToolsExpanded.id("gem_" + gem.id() + "." + piece.id());
+            modifiers.add(attribute, new AttributeModifier(id, tier * perTier, operation), EquipmentSlotGroup.bySlot(piece.slot()));
+        }
+    }
+
+    /** Rewrite a plated piece's stats after its gems changed. A Broken piece stays Broken. */
+    static void refresh(ItemStack stack, HolderLookup.Provider registries) {
+        EteMaterial material = plateOf(stack).orElse(null);
+        ArmorPiece piece = pieceOf(stack);
+        if (material == null || piece == null) {
+            return;
+        }
+        if (ToolBuilder.isBroken(stack)) {
+            updateDurability(stack, piece, material);
+            stack.setDamageValue(stack.getMaxDamage() - 1);
+        } else {
+            apply(stack, material, registries);
+        }
+    }
+
+    /** Durability of a tool with a head and rod of this material: the least a piece plated with it has. */
+    public static int minDurability(EteMaterial plate) {
+        return ToolBuilder.durability(plate, plate);
+    }
+
+    /** Set the maximum durability from the piece, its plate and its gems, keeping the share that is left. */
+    private static void updateDurability(ItemStack stack, ArmorPiece piece, EteMaterial plate) {
+        int oldMax = Math.max(1, stack.getMaxDamage());
+        int oldDamage = stack.getDamageValue();
+        float base = Math.max(baseDurability(stack, piece) * (1.0F + plate.plateStats().durabilityBonus()), minDurability(plate));
+        int newMax = Math.round(base * Gems.durabilityMultiplier(stack));
+        stack.set(DataComponents.MAX_DAMAGE, newMax);
+        stack.setDamageValue(Math.min(newMax - 1, (int) Math.round((double) oldDamage / oldMax * newMax)));
     }
 
     /** ETE armor uses its material's stats; anything else uses the item's own defaults. */

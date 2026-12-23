@@ -198,10 +198,14 @@ public final class ToolBuilder {
     }
 
     /**
-     * Rewrite a tool's stats after its gems changed. The share of durability left stays the same, so moving gems in
+     * Rewrite a tool's or armor piece's stats after its gems changed. The share of durability left stays the same, so moving gems in
      * and out never repairs anything, and a Broken tool stays Broken.
      */
     public static void refreshStats(ItemStack stack, HolderLookup.Provider registries) {
+        if (Plating.isPlated(stack)) {
+            Plating.refresh(stack, registries);
+            return;
+        }
         ToolType type = ToolType.of(stack.getItem());
         EteMaterial head = materialOf(stack).orElse(null);
         if (type == null || head == null) {

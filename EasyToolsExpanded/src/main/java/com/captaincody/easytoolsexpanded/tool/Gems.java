@@ -6,9 +6,10 @@ import java.util.List;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
-/** The gems slotted into a tool or weapon: at most one of each type, whatever its tier. */
+/** The gems slotted into a tool, weapon or plated armor piece: at most one of each type, whatever its tier. */
 public final class Gems {
     private Gems() {}
 
@@ -53,7 +54,8 @@ public final class Gems {
      */
     public static boolean fits(ItemStack tool, int slot, Gem gem) {
         ToolType type = ToolType.of(tool.getItem());
-        if (type == null || !gem.type().worksOn(type)) {
+        boolean works = type != null ? gem.type().worksOn(type) : Plating.isPlated(tool) && gem.type().worksOnArmor();
+        if (!works) {
             return false;
         }
         for (int i = 0; i < Leveling.MAX_SLOTS; i++) {
@@ -75,6 +77,18 @@ public final class Gems {
             }
         }
         return tier;
+    }
+
+    /** The tiers of this gem on all the armor someone is wearing, added up (0-12). Broken pieces don't count. */
+    public static int wornTiers(LivingEntity wearer, GemType type) {
+        int tiers = 0;
+        for (ArmorPiece piece : ArmorPiece.values()) {
+            ItemStack stack = wearer.getItemBySlot(piece.slot());
+            if (Plating.isPlated(stack) && !ToolBuilder.isBroken(stack)) {
+                tiers += tier(stack, type);
+            }
+        }
+        return tiers;
     }
 
     /** 1.0 without speed gems. Multiplies mining, attack and draw speed. */

@@ -10,8 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Tools and weapons gain experience as they are used, and levels unlock gem slots. Only the total experience is
- * stored; the level follows from it.
+ * Tools and weapons gain experience as they are used, and plated armor as its wearer is hit. Levels unlock gem slots.
+ * Only the total experience is stored; the level follows from it.
  *
  * <pre>experience from level L to L + 1 = 10 + 5 * L</pre>
  */
@@ -24,7 +24,18 @@ public final class Leveling {
     private static final int XP_BASE = 10;
     private static final int XP_PER_LEVEL = 5;
 
+    /** Experience for each worn piece per point of damage in a hit, before armor reduces it. */
+    public static final int ARMOR_XP_PER_DAMAGE = 2;
+
+    /** What adding experience led to. */
+    private enum Gain { NONE, LEVEL, SLOT }
+
     private Leveling() {}
+
+    /** Gear that has a level and gem slots: ETE tools and weapons, and any plated armor. */
+    public static boolean canLevel(ItemStack stack) {
+        return ToolBuilder.isTool(stack) || Plating.isPlated(stack);
+    }
 
     /** Total experience at which a level starts. */
     public static int xpAt(int level) {
@@ -63,25 +74,64 @@ public final class Leveling {
 
     /** Add experience to a working ETE tool or weapon, and tell the player when it levels up. Server side only. */
     public static void addXp(ItemStack tool, int amount, Player player) {
-        if (amount <= 0 || player.level().isClientSide() || !ToolBuilder.isTool(tool) || ToolBuilder.isBroken(tool)) {
+        if (player.level().isClientSide() || !ToolBuilder.isTool(tool)) {
             return;
         }
-        int before = xp(tool);
+        Gain gain = gain(tool, amount);
+        if (gain != Gain.NONE) {
+            announce(player, gain == Gain.SLOT, tool, 1);
+        }
+    }
+
+    /** Add experience to every working plated piece a player is wearing. Server side only. */
+    public static void addArmorXp(Player player, int amount) {
+        if (player.level().isClientSide()) {
+            return;
+        }
+        // Pieces made together level up together, so say it once.
+        int leveled = 0;
+        boolean newSlot = false;
+        ItemStack shown = ItemStack.EMPTY;
+        for (ArmorPiece piece : ArmorPiece.values()) {
+            ItemStack stack = player.getItemBySlot(piece.slot());
+            Gain gain = Plating.isPlated(stack) ? gain(stack, amount) : Gain.NONE;
+            if (gain == Gain.NONE) {
+                continue;
+            }
+            leveled++;
+            if (shown.isEmpty() || (gain == Gain.SLOT && !newSlot)) {
+                shown = stack;
+            }
+            newSlot |= gain == Gain.SLOT;
+        }
+        if (leveled > 0) {
+            announce(player, newSlot, shown, leveled);
+        }
+    }
+
+    private static Gain gain(ItemStack gear, int amount) {
+        if (amount <= 0 || ToolBuilder.isBroken(gear)) {
+            return Gain.NONE;
+        }
+        int before = xp(gear);
         int after = Math.min(xpAt(MAX_LEVEL), before + amount);
         if (after == before) {
-            return;
+            return Gain.NONE;
         }
-        tool.set(ModDataComponents.XP.get(), after);
-
+        gear.set(ModDataComponents.XP.get(), after);
         int oldLevel = levelAt(before);
         int newLevel = levelAt(after);
         if (newLevel == oldLevel) {
-            return;
+            return Gain.NONE;
         }
-        boolean newSlot = slots(newLevel) > slots(oldLevel);
-        player.sendOverlayMessage(Component.translatable(
-                newSlot ? "message.easytoolsexpanded.new_slot" : "message.easytoolsexpanded.level_up",
-                tool.getHoverName(), newLevel).withStyle(newSlot ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+        return slots(newLevel) > slots(oldLevel) ? Gain.SLOT : Gain.LEVEL;
+    }
+
+    private static void announce(Player player, boolean newSlot, ItemStack gear, int count) {
+        String key = newSlot ? "message.easytoolsexpanded.new_slot" : "message.easytoolsexpanded.level_up";
+        Component message = count > 1 ? Component.translatable(key + ".armor", count)
+                : Component.translatable(key, gear.getHoverName(), level(gear));
+        player.sendOverlayMessage(message.copy().withStyle(newSlot ? ChatFormatting.GOLD : ChatFormatting.GREEN));
         if (newSlot) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
