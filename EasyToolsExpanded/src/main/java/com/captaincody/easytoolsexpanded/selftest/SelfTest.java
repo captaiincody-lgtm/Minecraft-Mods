@@ -127,6 +127,6 @@ public final class SelfTest {
         if (t == 670) open();
         if (t == 690) log("STAGE gui");
         if (t > 690 && t % 20 == 0 && t < 990 && p.containerMenu instanceof WorkbenchMenu w && !w.getGemTool().isEmpty()) log("gui state: {} [{}] carried {}", w.getGemTool().getHoverName().getString(), gems(w), w.getCarried());
-        if (t == 1290) { p.closeContainer(); log("STAGE end"); }
+        if (t == 1700) { p.closeContainer(); log("STAGE end"); }
     }
 }
