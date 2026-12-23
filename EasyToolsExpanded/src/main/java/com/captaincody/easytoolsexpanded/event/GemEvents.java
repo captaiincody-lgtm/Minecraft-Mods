@@ -38,12 +38,12 @@ public final class GemEvents {
     @SubscribeEvent
     static void onDamageDealt(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof Player player) || player == event.getEntity() || event.getNewDamage() <= 0.0F) {
+        if (!(source.getEntity() instanceof Player player) || player == event.getEntity() || event.getHealthDamage() <= 0.0F) {
             return;
         }
         ItemStack weapon = weaponUsed(source, player);
         if (!weapon.isEmpty()) {
-            float damage = Math.min(event.getNewDamage(), event.getEntity().getMaxHealth());
+            float damage = Math.min(event.getHealthDamage(), event.getEntity().getMaxHealth());
             Leveling.addXp(weapon, Math.max(1, Math.round(damage)), player);
         }
     }
