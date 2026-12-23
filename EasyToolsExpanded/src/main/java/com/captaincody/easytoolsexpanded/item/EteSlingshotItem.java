@@ -20,21 +20,22 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * Slingshot: pulled and released like a bow, but one piece of ammo bursts into a cone of pebbles. Up close they can
+ * Slingshot: pulled and released like a bow, but one piece of ammo bursts into a fan of pebbles. Up close they can
  * all hit one mob; further out they spread over a group.
  */
 public class EteSlingshotItem extends EteBowItem {
     /** What a slingshot can fire (cobblestone and flint by default; packs can add more). */
     public static final TagKey<Item> AMMO = TagKey.create(Registries.ITEM, EasyToolsExpanded.id("slingshot_ammo"));
 
-    public static final int PEBBLES = 6;
+    public static final int PEBBLES = 7;
     /** Ticks for a full pull before the material's draw speed. */
     private static final float FULL_PULL_TICKS = 12.0F;
     private static final float MIN_POWER = 0.25F;
     private static final float VELOCITY = 1.8F;
-    /** The first pebble flies straight; the others scatter. */
-    private static final float AIMED_INACCURACY = 1.0F;
-    private static final float SCATTER_INACCURACY = 11.0F;
+    /** Pebbles fan out evenly, this many degrees apart, with the middle one on the crosshair. */
+    private static final float FAN_STEP_DEGREES = 5.5F;
+    /** A little randomness on top, so it looks like a scatter and not a comb. */
+    private static final float INACCURACY = 2.0F;
 
     public EteSlingshotItem(Properties properties) {
         super(properties);
@@ -69,8 +70,8 @@ public class EteSlingshotItem extends EteBowItem {
             float damage = ToolBuilder.materialOf(stack).map(ToolBuilder::pebbleDamage).orElse(1.0F) * power;
             for (int i = 0; i < PEBBLES; i++) {
                 PebbleEntity pebble = new PebbleEntity(serverLevel, player, ammo.copyWithCount(1), damage);
-                pebble.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, VELOCITY * power,
-                        i == 0 ? AIMED_INACCURACY : SCATTER_INACCURACY);
+                pebble.shootFromRotation(player, player.getXRot(), player.getYRot() + (i - PEBBLES / 2) * FAN_STEP_DEGREES, 0.0F,
+                        VELOCITY * power, INACCURACY);
                 serverLevel.addFreshEntity(pebble);
             }
             ammo.consume(1, player);
