@@ -1,0 +1,27 @@
+{
+  "tier": 2,
+  "order": 20,
+  "color": "#8E8E8E",
+  "head_ingredient": "c:cobblestones",
+  "incorrect_for_drops": "minecraft:incorrect_for_stone_tool",
+  "tool": {
+    "durability": 131,
+    "mining_speed": 4.0,
+    "attack_damage_bonus": 1.0,
+    "axe_damage": 7.0,
+    "axe_speed": -3.2
+  },
+  "rod": {
+    "ingredients": [
+      "c:cobblestones"
+    ],
+    "durability_bonus": 0.0,
+    "speed_bonus": 0.0
+  },
+  "shred": [
+    {
+      "tag": "c:cobblestones",
+      "grams": 90
+    }
+  ]
+}

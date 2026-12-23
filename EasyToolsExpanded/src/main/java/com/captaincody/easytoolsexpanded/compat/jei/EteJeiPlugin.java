@@ -94,7 +94,7 @@ public class EteJeiPlugin implements IModPlugin {
 
     private static List<PartDisplay> partRecipes(HolderGetter<Item> items, HolderLookup.Provider registries) {
         List<PartDisplay> recipes = new ArrayList<>();
-        for (EteMaterial material : EteMaterial.ALL) {
+        for (EteMaterial material : EteMaterial.all()) {
             List<ItemStack> headInputs = stacksFor(items, List.of(material.headIngredient()));
             List<ItemStack> rodInputs = stacksFor(items, material.rodIngredients());
             for (Shape shape : SHAPES) {
@@ -127,10 +127,10 @@ public class EteJeiPlugin implements IModPlugin {
         List<AssemblyDisplay> recipes = new ArrayList<>();
         for (ToolType tool : ToolType.values()) {
             PartType headPart = headFor(tool);
-            for (EteMaterial head : EteMaterial.ALL) {
+            for (EteMaterial head : EteMaterial.all()) {
                 List<ItemStack> rods = new ArrayList<>();
                 List<ItemStack> results = new ArrayList<>();
-                for (EteMaterial rod : EteMaterial.ALL) {
+                for (EteMaterial rod : EteMaterial.all()) {
                     rods.add(ToolBuilder.buildPart(PartType.ROD, rod, 1));
                     results.add(ToolBuilder.buildTool(tool, head, rod, registries));
                 }

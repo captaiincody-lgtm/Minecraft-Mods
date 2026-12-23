@@ -2,11 +2,13 @@ package com.captaincody.easytoolsexpanded.client;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.registry.ModMenus;
+import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /** Client-only setup. This class never loads on a dedicated server. */
@@ -14,6 +16,12 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 @EventBusSubscriber(modid = EasyToolsExpanded.MODID, value = Dist.CLIENT)
 public class EasyToolsExpandedClient {
     public EasyToolsExpandedClient() {}
+
+    /** The server sends its materials when you join; refresh the client's list from them. */
+    @SubscribeEvent
+    static void onJoin(ClientPlayerNetworkEvent.LoggingIn event) {
+        EteMaterial.load(event.getPlayer().level().registryAccess());
+    }
 
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {

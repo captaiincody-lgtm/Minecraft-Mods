@@ -84,7 +84,14 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "easytoolsexpanded:item/part/axe_head_wood"
+      "model": "easytoolsexpanded:item/template/axe_head",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 11184810
+        }
+      ]
     }
   }
 }

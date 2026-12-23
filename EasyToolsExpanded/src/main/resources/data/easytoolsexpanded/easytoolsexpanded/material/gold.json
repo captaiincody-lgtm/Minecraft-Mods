@@ -1,0 +1,47 @@
+{
+  "tier": 0,
+  "order": 200,
+  "color": "#F4D04A",
+  "head_ingredient": "c:ingots/gold",
+  "incorrect_for_drops": "minecraft:incorrect_for_gold_tool",
+  "tool": {
+    "durability": 32,
+    "mining_speed": 12.0,
+    "attack_damage_bonus": 0.0,
+    "axe_damage": 6.0,
+    "axe_speed": -3.0
+  },
+  "rod": {
+    "ingredients": [
+      "c:ingots/gold"
+    ],
+    "durability_bonus": 0.0,
+    "speed_bonus": 0.2
+  },
+  "shred": [
+    {
+      "tag": "c:nuggets/gold",
+      "grams": 10
+    },
+    {
+      "tag": "c:ingots/gold",
+      "grams": 90
+    },
+    {
+      "tag": "c:storage_blocks/gold",
+      "grams": 810
+    }
+  ],
+  "armor": {
+    "durability_multiplier": 7,
+    "defense": [
+      2,
+      5,
+      3,
+      1
+    ],
+    "toughness": 0.0,
+    "knockback_resistance": 0.0,
+    "asset": "minecraft:gold"
+  }
+}

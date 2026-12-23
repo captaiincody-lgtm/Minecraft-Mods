@@ -8,7 +8,47 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Milestone 6 — JEI and Jade (current)**
+**Milestone 7 — Materials are data (current)**
+
+Every material is a JSON file in a data pack, loaded into a synced registry. A data pack can rebalance ETE's
+materials (put a file at the same path) or add new ones (any namespace). No code needed.
+
+`data/<namespace>/easytoolsexpanded/material/<name>.json` — for example, a pack adding "obsidian":
+
+```json
+{
+  "tier": 6,
+  "order": 65,
+  "color": "#3B2A54",
+  "head_ingredient": "c:obsidians",
+  "incorrect_for_drops": "minecraft:incorrect_for_diamond_tool",
+  "tool": { "durability": 2000, "mining_speed": 7.0, "attack_damage_bonus": 3.0, "axe_damage": 5.0, "axe_speed": -3.0 },
+  "rod": { "ingredients": ["c:obsidians"], "durability_bonus": 0.45, "speed_bonus": 0.0 },
+  "fireproof": true,
+  "shred": [ { "tag": "c:obsidians", "grams": 90 } ],
+  "armor": { "durability_multiplier": 35, "defense": [3, 8, 6, 3], "toughness": 2.5,
+             "knockback_resistance": 0.05, "asset": "minecraft:diamond" }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `tier` | Shown in tooltips; 0 means "beside the ladder" (gold) |
+| `order` | Position in lists and the bank (ETE uses 10, 20, … 100; gold 200) |
+| `color` | Tints the generic textures, so new materials look right without new art |
+| `head_ingredient` | Item tag used for heads, armor and repairs |
+| `incorrect_for_drops` | Block tag of blocks this tier can't mine (vanilla `incorrect_for_*_tool` or your own) |
+| `tool` | Durability, mining speed, attack bonus, axe damage/speed |
+| `rod` | Rod ingredients and the bonuses a rod of this material gives (`double_yield`: a tag that makes 2 rods per craft) |
+| `built_in_bonus` | 0–3; tiers 8–10 use 1–3 (+25/50/75% mining speed, +3/6/9 damage, +25/50/75% health per armor set) |
+| `fireproof` | Tools and armor survive lava |
+| `shred` | Grams per item of each tag when shredded |
+| `armor` | Optional. Defense is helmet, chestplate, leggings, boots. `asset` picks the worn look (`assets/<ns>/equipment/<name>.json`) |
+
+The display name comes from the lang key `material.<namespace>.<name>`, falling back to the capitalised name.
+The server log prints `Loaded N Easy Tools Expanded materials: [...]` at startup.
+
+**Milestone 6 — JEI and Jade (done)**
 
 - **JEI** (optional): two Tool Bench categories. *Parts & armor* shows every grid shape in every material;
   *Assembly* shows head + rod = tool, with the rod and result cycling together through every material.
@@ -101,14 +141,14 @@ P   P     C = cobblestone (any c:cobblestones)
 src/main/java/com/captaincody/easytoolsexpanded/
   EasyToolsExpanded.java     main mod class
   registry/                  blocks, items, menus, data components, creative tab
-  tool/                      materials, part/tool types, part recipes, tool builder, repairs
+  tool/                      materials (+ data format), part/tool/armor types, part recipes, builders, repairs
   block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
   item/                      tool and armor item classes (Broken rule)
   menu/                      WorkbenchMenu (server + client container)
   client/                    screen registration, WorkbenchScreen, tooltips
 src/main/resources/
   assets/easytoolsexpanded/  blockstates, models, item models, textures, lang
-  data/                      loot table, recipe, mineable tag
+  data/                      materials, loot tables, recipes, tags, worldgen
 ```
 
 ## Building

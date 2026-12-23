@@ -1,0 +1,29 @@
+{
+  "tier": 1,
+  "order": 10,
+  "color": "#A07A45",
+  "head_ingredient": "minecraft:planks",
+  "incorrect_for_drops": "minecraft:incorrect_for_wooden_tool",
+  "tool": {
+    "durability": 59,
+    "mining_speed": 2.0,
+    "attack_damage_bonus": 0.0,
+    "axe_damage": 6.0,
+    "axe_speed": -3.2
+  },
+  "rod": {
+    "ingredients": [
+      "c:rods/wooden",
+      "minecraft:planks"
+    ],
+    "durability_bonus": 0.0,
+    "speed_bonus": 0.0,
+    "double_yield": "minecraft:planks"
+  },
+  "shred": [
+    {
+      "tag": "minecraft:planks",
+      "grams": 90
+    }
+  ]
+}

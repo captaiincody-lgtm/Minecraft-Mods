@@ -43,6 +43,8 @@ jobs:
           grep -nE "ERROR|WARN.*(easytoolsexpanded|Couldn't|Failed|Unknown|parse)|Exception" smoke.log | head -150 || true
           echo "---- lines mentioning the mod (first 40) ----"
           grep -n "easytoolsexpanded" smoke.log | head -40 || true
+          echo "---- materials ----"
+          grep -n "Easy Tools Expanded materials" smoke.log || echo "NO MATERIALS LINE"
           echo "---- tail ----"
           tail -n 25 smoke.log
 

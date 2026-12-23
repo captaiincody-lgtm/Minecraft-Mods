@@ -55,7 +55,8 @@ public final class ToolBuilder {
         stack.set(ModDataComponents.MATERIAL.get(), material.id());
         stack.set(DataComponents.ITEM_NAME,
                 Component.translatable("item.easytoolsexpanded." + part.id() + ".named", material.displayName()));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(material.id()), List.of()));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(), List.of(material.id()), List.of(material.color())));
         return stack;
     }
 
@@ -154,7 +155,7 @@ public final class ToolBuilder {
         stack.remove(ModDataComponents.BROKEN.get());
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(false), List.of(material.id()), List.of()));
+                new CustomModelData(List.of(), List.of(false), List.of(material.id()), List.of(material.color())));
     }
 
     // ---------------------------------------------------------------- tools and armor together
@@ -182,7 +183,7 @@ public final class ToolBuilder {
         }
         ToolType type = ToolType.of(stack.getItem());
         if (type != null) {
-            applyWorkingStats(stack, type, material, rodMaterialOf(stack).orElse(EteMaterial.WOOD), registries);
+            applyWorkingStats(stack, type, material, rodMaterialOf(stack).orElse(material), registries);
             return;
         }
         ArmorPiece piece = ArmorPiece.of(stack.getItem());
@@ -209,7 +210,7 @@ public final class ToolBuilder {
         HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
         stack.remove(ModDataComponents.BROKEN.get());
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of()));
+                new CustomModelData(List.of(), List.of(false), List.of(head.id(), rod.id()), List.of(head.color(), rod.color())));
         stack.set(DataComponents.TOOL, toolRules(type, head, rod, blocks));
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
@@ -245,7 +246,8 @@ public final class ToolBuilder {
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         CustomModelData model = stack.get(DataComponents.CUSTOM_MODEL_DATA);
         List<String> strings = model != null ? model.strings() : List.of();
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), strings, List.of()));
+        List<Integer> colors = model != null ? model.colors() : List.of();
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), strings, colors));
     }
 
     private static Tool toolRules(ToolType type, EteMaterial head, EteMaterial rod, HolderGetter<Block> blocks) {

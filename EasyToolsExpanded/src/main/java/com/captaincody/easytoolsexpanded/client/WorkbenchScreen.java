@@ -209,7 +209,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         graphics.text(this.font, title, x + BANK_X, y + 19, TEXT);
         int capacity = Math.max(1, this.menu.getCapacity());
         int rowY = y + BANK_ROWS_Y;
-        for (EteMaterial material : EteMaterial.ALL) {
+        for (EteMaterial material : EteMaterial.all()) {
             int grams = this.menu.getGrams(material);
             graphics.text(this.font, material.displayName(), x + BANK_X, rowY, TEXT);
             // XP-bar style: dark track, green fill (gold when full).

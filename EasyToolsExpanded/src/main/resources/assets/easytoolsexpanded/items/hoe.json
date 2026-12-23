@@ -91,7 +91,14 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/tool/rod_wood"
+            "model": "easytoolsexpanded:item/template/rod_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 11184810
+              }
+            ]
           }
         },
         {
@@ -179,7 +186,14 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/tool/hoe_head_wood"
+            "model": "easytoolsexpanded:item/template/hoe_head_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
           }
         },
         {
@@ -282,7 +296,14 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/tool/rod_wood"
+            "model": "easytoolsexpanded:item/template/rod_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 11184810
+              }
+            ]
           }
         },
         {
@@ -370,7 +391,14 @@
           ],
           "fallback": {
             "type": "minecraft:model",
-            "model": "easytoolsexpanded:item/tool/hoe_head_wood"
+            "model": "easytoolsexpanded:item/template/hoe_head_handheld",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 11184810
+              }
+            ]
           }
         }
       ]

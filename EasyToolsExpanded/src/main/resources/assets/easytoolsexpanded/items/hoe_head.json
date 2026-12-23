@@ -84,7 +84,14 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "easytoolsexpanded:item/part/hoe_head_wood"
+      "model": "easytoolsexpanded:item/template/hoe_head",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 11184810
+        }
+      ]
     }
   }
 }

@@ -105,7 +105,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         this.access = access;
         this.player = playerInventory.player;
         this.bench = bench;
-        this.bankData = bench != null ? bench.dataAccess() : new SimpleContainerData(EteMaterial.ALL.size() + 2);
+        this.bankData = bench != null ? bench.dataAccess() : new SimpleContainerData(EteMaterial.all().size() + 2);
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 3; ++col) {
@@ -200,15 +200,15 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
     /** Grams of a material in the bench's bank (works on both sides). */
     public int getGrams(EteMaterial material) {
-        return this.bankData.get(EteMaterial.ALL.indexOf(material));
+        return this.bankData.get(EteMaterial.all().indexOf(material));
     }
 
     public int getCapacity() {
-        return this.bankData.get(EteMaterial.ALL.size());
+        return this.bankData.get(EteMaterial.all().size());
     }
 
     public int getBenchTier() {
-        return this.bankData.get(EteMaterial.ALL.size() + 1);
+        return this.bankData.get(EteMaterial.all().size() + 1);
     }
 
     /** Whether the bank can pay for the next upgrade (works on both sides). */

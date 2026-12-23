@@ -37,7 +37,7 @@ public final class EteTooltips {
         // A Workbench item that carries a material bank.
         Map<String, Integer> bank = stack.get(ModDataComponents.BANK.get());
         if (bank != null && !bank.isEmpty()) {
-            for (EteMaterial m : EteMaterial.ALL) {
+            for (EteMaterial m : EteMaterial.all()) {
                 int grams = bank.getOrDefault(m.id(), 0);
                 if (grams > 0) {
                     lines.add(Component.translatable("tooltip.easytoolsexpanded.bank", m.displayName(), grams)
@@ -56,7 +56,7 @@ public final class EteTooltips {
         }
 
         if (tool != null) {
-            EteMaterial rod = ToolBuilder.rodMaterialOf(stack).orElse(EteMaterial.WOOD);
+            EteMaterial rod = ToolBuilder.rodMaterialOf(stack).orElse(material);
             if (ToolBuilder.isBroken(stack)) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.broken", material.displayName())
                         .withStyle(ChatFormatting.RED));
