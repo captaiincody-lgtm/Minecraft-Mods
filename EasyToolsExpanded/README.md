@@ -8,7 +8,31 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Armor plates (current)**
+**Weapon types (current)**
+
+Five melee weapons (head + rod, like every other tool) and two ranged ones (handle or frame + **string**, no rod).
+Each has one trait, shown in its tooltip. `X` is any material.
+
+| Weapon | Grid shape | Items | Iron, wood rod | Trait |
+| --- | --- | --- | --- | --- |
+| Sword | 2 stacked (top + middle) | 2 | 6 damage, 1.6 speed | sweeps, as in vanilla |
+| Longsword | a full column of 3 | 3 | 7.5 damage, 1.3 speed | +0.5 blocks reach, sweeps |
+| Rapier | a diagonal of 3 | 3 | 4.6 damage, 1.9 speed | ignores 30% of armor |
+| Dagger | a diagonal of 2 | 2 | 3.8 damage, 2.2 speed | +50% damage from behind |
+| Claymore | 2 full columns side by side | 6 | 11 damage, 0.9 speed | its sweep deals 75% of the damage to nearby mobs |
+| Polearm | `.X.` over `XXX` | 4 | 7.6 damage, 1.1 speed | +1.5 blocks reach |
+| Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow |
+| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 7 pebbles, 1.75 damage each | scatter shot in a fan about 33° wide: close up most pebbles hit one mob, further out they hit a group |
+
+- Material damage and the tier 8-10 bonus are scaled to each weapon's swing speed, so fast and slow weapons keep
+  pace with the sword at every tier.
+- Bow: damage x (1 + 10% per point of the material's `attack_damage_bonus`, + 25% per `built_in_bonus`). Draw speed
+  is the material's rod `speed_bonus`. Durability is 325 + the material's, so a wooden bow matches vanilla's 384.
+- Slingshot: uses one item from the tag `easytoolsexpanded:slingshot_ammo` (cobblestones and flint) per shot.
+- All of them repair at the Tool Bench with the head's or handle's material, and turn Broken instead of vanishing.
+- ETE swords now sweep like vanilla swords (they didn't before).
+
+**Armor plates (done)**
 
 Rods upgrade tools; **plates upgrade armor**. Craft a plate from a 2×2 of any material, then put **any armor**
 (vanilla, another mod's, or ETE's) and a plate in the Tool Bench's assembly slots.
@@ -168,7 +192,9 @@ src/main/java/com/captaincody/easytoolsexpanded/
   registry/                  blocks, items, menus, data components, creative tab
   tool/                      materials (+ data format), part/tool/armor types, part recipes, builders, repairs
   block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
-  item/                      tool and armor item classes (Broken rule)
+  item/                      tool, weapon and armor item classes (Broken rule)
+  entity/                    the slingshot's pebble
+  event/                     plated armor wear, weapon traits
   menu/                      WorkbenchMenu (server + client container)
   client/                    screen registration, WorkbenchScreen, tooltips
 src/main/resources/
