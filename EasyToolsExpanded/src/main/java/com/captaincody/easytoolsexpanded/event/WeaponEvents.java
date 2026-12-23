@@ -1,6 +1,7 @@
 package com.captaincody.easytoolsexpanded.event;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.registry.ModItems;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 import com.captaincody.easytoolsexpanded.tool.ToolType;
@@ -17,7 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Weapon traits that act when a hit lands: rapier armor piercing, dagger backstabs and bow damage. */
+/** Weapon traits that act when a hit lands: rapier armor piercing, dagger backstabs, and bow and arrow damage. */
 @EventBusSubscriber(modid = EasyToolsExpanded.MODID)
 public final class WeaponEvents {
     private WeaponEvents() {}
@@ -25,6 +26,11 @@ public final class WeaponEvents {
     @SubscribeEvent
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
+        // ETE arrows, from any bow, crossbow or dispenser. (Not set on the arrow itself: vanilla rounds that up to a whole
+        // number, which would make neighbouring tiers equal.)
+        if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPickupItemStackOrigin().is(ModItems.ARROW.get())) {
+            event.setAmount(event.getAmount() * ToolBuilder.ammoMultiplier(arrow.getPickupItemStackOrigin()));
+        }
         ItemStack weapon = source.getWeaponItem();
         if (weapon == null || weapon.isEmpty()) {
             return;
