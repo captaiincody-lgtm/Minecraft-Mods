@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:feather_gem_2"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:feather_gem_2",
+    "easytoolsexpanded:feather_gem_2"
   ],
   "result": {
     "id": "easytoolsexpanded:feather_gem_3"

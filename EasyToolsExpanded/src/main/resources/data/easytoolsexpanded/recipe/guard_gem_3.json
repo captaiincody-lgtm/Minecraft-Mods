@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:guard_gem_2"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:guard_gem_2",
+    "easytoolsexpanded:guard_gem_2"
   ],
   "result": {
     "id": "easytoolsexpanded:guard_gem_3"

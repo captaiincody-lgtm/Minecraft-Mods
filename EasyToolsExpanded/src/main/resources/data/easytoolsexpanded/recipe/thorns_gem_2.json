@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:thorns_gem_1"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:thorns_gem_1",
+    "easytoolsexpanded:thorns_gem_1"
   ],
   "result": {
     "id": "easytoolsexpanded:thorns_gem_2"

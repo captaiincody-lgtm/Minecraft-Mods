@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:fire_ward_gem_1"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:fire_ward_gem_1",
+    "easytoolsexpanded:fire_ward_gem_1"
   ],
   "result": {
     "id": "easytoolsexpanded:fire_ward_gem_2"

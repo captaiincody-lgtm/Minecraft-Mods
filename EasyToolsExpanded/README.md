@@ -15,7 +15,8 @@ Every plated armor piece (vanilla, modded or ETE's) levels up like a tool, with 
 - **XP:** each worn piece gets 2 per point of damage in a hit, counted before armor and gems reduce it, so better armor
   doesn't level slower. Only hits from a mob, another player or their explosions count; falls, fire, cactus and hits
   blocked by a shield give none. Broken pieces earn none.
-- **Armor gems** are crafted like tool gems and look like small shields. One of each type per piece. The numbers are
+- **Armor gems** look like small shields. Four of the material in a diamond shape make tier I; two of the same tier,
+  anywhere in the grid, make the next, up to tier III. One of each type per piece. The numbers are
   **per piece**, and the pieces you wear add up.
 
 | Gem | Made from | I | II | III | Full set of III | Effect |

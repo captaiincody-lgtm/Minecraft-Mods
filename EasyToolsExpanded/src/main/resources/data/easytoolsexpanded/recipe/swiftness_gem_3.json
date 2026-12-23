@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:swiftness_gem_2"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:swiftness_gem_2",
+    "easytoolsexpanded:swiftness_gem_2"
   ],
   "result": {
     "id": "easytoolsexpanded:swiftness_gem_3"
