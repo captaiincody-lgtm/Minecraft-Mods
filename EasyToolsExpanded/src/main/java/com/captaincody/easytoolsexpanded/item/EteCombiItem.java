@@ -4,7 +4,11 @@ import com.captaincody.easytoolsexpanded.registry.ModItems;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 
 /**
  * Combi-Tool (pickaxe + axe + shovel + hoe in one). Right-click delegates to vanilla axe/shovel/hoe actions
@@ -13,6 +17,16 @@ import net.minecraft.world.item.context.UseOnContext;
 public class EteCombiItem extends EteToolItem {
     public EteCombiItem(Properties properties) {
         super(properties);
+    }
+
+    /** The vanilla right-click actions ask the held item whether it can do them. */
+    @Override
+    public boolean canPerformAction(ItemInstance instance, ItemAbility ability) {
+        if (ItemAbilities.DEFAULT_AXE_ACTIONS.contains(ability) || ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(ability)
+                || ItemAbilities.DEFAULT_HOE_ACTIONS.contains(ability)) {
+            return !(instance instanceof ItemStack stack && ToolBuilder.isBroken(stack));
+        }
+        return super.canPerformAction(instance, ability);
     }
 
     @Override
