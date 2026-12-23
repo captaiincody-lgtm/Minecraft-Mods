@@ -27,13 +27,13 @@ public class EteSlingshotItem extends EteBowItem {
     /** What a slingshot can fire (cobblestone and flint by default; packs can add more). */
     public static final TagKey<Item> AMMO = TagKey.create(Registries.ITEM, EasyToolsExpanded.id("slingshot_ammo"));
 
-    public static final int PEBBLES = 7;
     /** Ticks for a full pull before the material's draw speed. */
     private static final float FULL_PULL_TICKS = 12.0F;
     private static final float MIN_POWER = 0.25F;
     private static final float VELOCITY = 1.8F;
-    /** Pebbles fan out evenly, this many degrees apart, with the middle one on the crosshair. */
-    private static final float FAN_STEP_DEGREES = 5.5F;
+    /** Sideways angle of each pebble. Closer together in the middle, so a nearby mob takes most of them. */
+    private static final float[] FAN_DEGREES = {-17.0F, -9.0F, -4.0F, 0.0F, 4.0F, 9.0F, 17.0F};
+    public static final int PEBBLES = FAN_DEGREES.length;
     /** A little randomness on top, so it looks like a scatter and not a comb. */
     private static final float INACCURACY = 2.0F;
 
@@ -68,10 +68,9 @@ public class EteSlingshotItem extends EteBowItem {
         }
         if (level instanceof ServerLevel serverLevel) {
             float damage = ToolBuilder.materialOf(stack).map(ToolBuilder::pebbleDamage).orElse(1.0F) * power;
-            for (int i = 0; i < PEBBLES; i++) {
+            for (float angle : FAN_DEGREES) {
                 PebbleEntity pebble = new PebbleEntity(serverLevel, player, ammo.copyWithCount(1), damage);
-                pebble.shootFromRotation(player, player.getXRot(), player.getYRot() + (i - PEBBLES / 2) * FAN_STEP_DEGREES, 0.0F,
-                        VELOCITY * power, INACCURACY);
+                pebble.shootFromRotation(player, player.getXRot(), player.getYRot() + angle, 0.0F, VELOCITY * power, INACCURACY);
                 serverLevel.addFreshEntity(pebble);
             }
             ammo.consume(1, player);

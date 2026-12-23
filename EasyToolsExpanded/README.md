@@ -22,7 +22,7 @@ Each has one trait, shown in its tooltip. `X` is any material.
 | Claymore | 2 full columns side by side | 6 | 11 damage, 0.9 speed | its sweep deals 75% of the damage to nearby mobs |
 | Polearm | `.X.` over `XXX` | 4 | 7.6 damage, 1.1 speed | +1.5 blocks reach |
 | Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow |
-| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 7 pebbles, 1.75 damage each | scatter shot in a fan about 33° wide: close up most pebbles hit one mob, further out they hit a group |
+| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 7 pebbles, 1.75 damage each | scatter shot in a fan about 34° wide: close up most pebbles hit one mob, further out they hit a group |
 
 - Material damage and the tier 8-10 bonus are scaled to each weapon's swing speed, so fast and slow weapons keep
   pace with the sword at every tier.
