@@ -11,6 +11,7 @@ import com.captaincody.easytoolsexpanded.item.EteBowItem;
 import com.captaincody.easytoolsexpanded.item.EteCombiItem;
 import com.captaincody.easytoolsexpanded.item.EteDrillItem;
 import com.captaincody.easytoolsexpanded.item.EteHoeItem;
+import com.captaincody.easytoolsexpanded.item.EteMeleeItem;
 import com.captaincody.easytoolsexpanded.item.EteShovelItem;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
 import com.captaincody.easytoolsexpanded.item.EteToolItem;
@@ -20,6 +21,7 @@ import com.captaincody.easytoolsexpanded.tool.GemType;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -67,17 +69,17 @@ public final class ModItems {
     public static final DeferredItem<EteCombiItem> COMBI = ITEMS.registerItem("combi",
             p -> new EteCombiItem(p.pickaxe(ToolMaterial.WOOD, 3.0F, -2.8F)));
 
-    // Weapons.
+    // Weapons. The last number is how many ticks the swing is drawn for.
     public static final DeferredItem<EteToolItem> LONGSWORD = ITEMS.registerItem("longsword",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 4.0F, -2.7F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 2.7F, -2.9F), SwingAnimationType.WHACK, 6));
     public static final DeferredItem<EteToolItem> RAPIER = ITEMS.registerItem("rapier",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 2.0F, -2.1F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 2.0F, -2.1F), SwingAnimationType.STAB, 6));
     public static final DeferredItem<EteToolItem> DAGGER = ITEMS.registerItem("dagger",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 1.5F, -1.8F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 0.8F, -0.8F), SwingAnimationType.STAB, 4));
     public static final DeferredItem<EteToolItem> CLAYMORE = ITEMS.registerItem("claymore",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 6.5F, -3.1F)));
+            p -> new EteMeleeItem(EteMeleeItem.blocking(p.sword(ToolMaterial.WOOD, 6.5F, -3.1F)), SwingAnimationType.WHACK, 12));
     public static final DeferredItem<EteToolItem> POLEARM = ITEMS.registerItem("polearm",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 4.0F, -2.9F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 4.0F, -2.9F), SwingAnimationType.STAB, 9));
     public static final DeferredItem<EteBowItem> BOW = ITEMS.registerItem("bow",
             p -> new EteBowItem(p.durability(384).enchantable(1)));
     public static final DeferredItem<EteSlingshotItem> SLINGSHOT = ITEMS.registerItem("slingshot",

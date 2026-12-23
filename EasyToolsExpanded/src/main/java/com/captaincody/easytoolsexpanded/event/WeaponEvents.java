@@ -1,6 +1,7 @@
 package com.captaincody.easytoolsexpanded.event;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
+import com.captaincody.easytoolsexpanded.move.WeaponMoves;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
 import com.captaincody.easytoolsexpanded.tool.ToolBuilder;
 import com.captaincody.easytoolsexpanded.tool.ToolType;
@@ -9,6 +10,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -16,14 +18,22 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 
 /** Weapon traits that act when a hit lands: rapier armor piercing, dagger backstabs and bow damage. */
 @EventBusSubscriber(modid = EasyToolsExpanded.MODID)
 public final class WeaponEvents {
+    /** Vanilla ignores a second hit while more than this many of a target's ticks of invulnerability are left. */
+    private static final int PROTECTED_TICKS = 10;
+
+    /** Whoever a dagger is hitting right now: the hit's knockback follows within the same call. */
+    private static LivingEntity daggerTarget;
+
     private WeaponEvents() {}
 
     @SubscribeEvent
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        daggerTarget = null;
         DamageSource source = event.getSource();
         ItemStack weapon = source.getWeaponItem();
         if (weapon == null || weapon.isEmpty()) {
@@ -47,8 +57,23 @@ public final class WeaponEvents {
         if (type == ToolType.RAPIER) {
             event.addReductionModifier(DamageContainer.Reduction.ARMOR,
                     (container, reduction) -> reduction * (1.0F - ToolType.RAPIER_ARMOR_PIERCE));
-        } else if (type == ToolType.DAGGER && isBehind(source.getEntity(), event.getEntity())) {
-            event.setAmount(event.getAmount() * (1.0F + ToolType.DAGGER_BACKSTAB));
+        } else if (type == ToolType.DAGGER) {
+            daggerTarget = event.getEntity();
+            event.setInvulnerabilityTicks(PROTECTED_TICKS + WeaponMoves.DAGGER_HIT_GAP);
+            if (isBehind(source.getEntity(), event.getEntity())) {
+                event.setAmount(event.getAmount() * (1.0F + ToolType.DAGGER_BACKSTAB));
+            }
+        } else if (type == ToolType.LONGSWORD && source.getEntity() instanceof Player player && WeaponMoves.state(player).isOpeningCombo()) {
+            event.setInvulnerabilityTicks(PROTECTED_TICKS + WeaponMoves.COMBO_HIT_GAP);
+        }
+    }
+
+    /** Only a dagger hit's own knockback is softened; sprinting and enchantments still push in full. */
+    @SubscribeEvent
+    static void onKnockBack(LivingKnockBackEvent event) {
+        if (event.getEntity() == daggerTarget) {
+            daggerTarget = null;
+            event.setStrength(event.getStrength() * WeaponMoves.DAGGER_KNOCKBACK);
         }
     }
 

@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
+import com.captaincody.easytoolsexpanded.move.WeaponMoves;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
 import com.captaincody.easytoolsexpanded.tool.Gem;
@@ -135,6 +136,10 @@ public final class EteTooltips {
             if (trait != null) {
                 lines.add(trait.copy().withStyle(ChatFormatting.AQUA));
             }
+            Component move = weaponMove(tool);
+            if (move != null) {
+                lines.add(move.copy().withStyle(ChatFormatting.YELLOW));
+            }
             if (!tool.isMelee() && !tool.isRanged()) {
                 float speed = ToolBuilder.miningSpeed(material, rod) * Gems.speedMultiplier(stack)
                         * (tool == ToolType.DRILL ? ToolBuilder.DRILL_SPEED : 1.0F);
@@ -216,6 +221,16 @@ public final class EteTooltips {
             case DAGGER -> Component.translatable(key, Math.round(ToolType.DAGGER_BACKSTAB * 100));
             case CLAYMORE -> Component.translatable(key, Math.round(ToolType.CLAYMORE_SWEEP * 100));
             case SLINGSHOT -> Component.translatable(key);
+            default -> null;
+        };
+    }
+
+    /** What the weapon's own move is and how to do it, or null. */
+    private static Component weaponMove(ToolType tool) {
+        String key = "tooltip.easytoolsexpanded.move." + tool.id();
+        return switch (tool) {
+            case LONGSWORD, RAPIER, DAGGER, POLEARM -> Component.translatable(key);
+            case CLAYMORE -> Component.translatable(key, Math.round(WeaponMoves.CLAYMORE_BLOCK * 100));
             default -> null;
         };
     }
