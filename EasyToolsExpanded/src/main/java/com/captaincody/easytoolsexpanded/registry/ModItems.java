@@ -4,6 +4,7 @@ import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteArmorItem;
 import com.captaincody.easytoolsexpanded.item.EteAxeItem;
 import com.captaincody.easytoolsexpanded.item.EteCombiItem;
+import com.captaincody.easytoolsexpanded.item.EteDrillItem;
 import com.captaincody.easytoolsexpanded.item.EteHoeItem;
 import com.captaincody.easytoolsexpanded.item.EteShovelItem;
 import com.captaincody.easytoolsexpanded.item.EteToolItem;
@@ -45,8 +46,8 @@ public final class ModItems {
             p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 3.0F, -2.4F)));
     public static final DeferredItem<EteHoeItem> HOE = ITEMS.registerItem("hoe",
             p -> new EteHoeItem(ToolMaterial.WOOD, 0.0F, -3.0F, p));
-    public static final DeferredItem<EteToolItem> DRILL = ITEMS.registerItem("drill",
-            p -> new EteToolItem(p.pickaxe(ToolMaterial.WOOD, 2.0F, -3.1F)));
+    public static final DeferredItem<EteDrillItem> DRILL = ITEMS.registerItem("drill",
+            p -> new EteDrillItem(p.pickaxe(ToolMaterial.WOOD, 2.0F, -3.1F)));
     public static final DeferredItem<EteCombiItem> COMBI = ITEMS.registerItem("combi",
             p -> new EteCombiItem(p.pickaxe(ToolMaterial.WOOD, 3.0F, -2.8F)));
 
