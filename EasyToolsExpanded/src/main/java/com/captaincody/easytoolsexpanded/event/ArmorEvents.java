@@ -29,7 +29,11 @@ public final class ArmorEvents {
             if (stack.getItem() instanceof EteArmorItem || !Plating.isPlated(stack)) {
                 continue;
             }
-            int damage = (int) (float) event.getNewDamage(slot);
+            float rawDamage = event.getNewDamage(slot);
+            if (rawDamage <= 0.0F) {
+                continue;
+            }
+            int damage = Math.max(1, (int) rawDamage);
             event.setNewDamage(slot, Repairs.onDamage(stack, damage, event.getEntity()));
         }
     }

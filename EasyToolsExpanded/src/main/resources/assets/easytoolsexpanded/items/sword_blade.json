@@ -84,7 +84,14 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "easytoolsexpanded:item/part/sword_blade_wood"
+      "model": "easytoolsexpanded:item/template/sword_blade",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 11184810
+        }
+      ]
     }
   }
 }
