@@ -12,6 +12,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /** Client-only setup. This class never loads on a dedicated server. */
@@ -29,6 +30,11 @@ public class EasyToolsExpandedClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.PEBBLE.get(), context -> new ThrownItemRenderer<>(context, 0.6F, false));
+    }
+
+    @SubscribeEvent
+    static void registerItemProperties(RegisterConditionalItemModelPropertyEvent event) {
+        event.register(EasyToolsExpanded.id("has_ammo"), HasAmmo.MAP_CODEC);
     }
 
     @SubscribeEvent

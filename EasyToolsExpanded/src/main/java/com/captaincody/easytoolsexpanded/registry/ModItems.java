@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteArmorItem;
+import com.captaincody.easytoolsexpanded.item.EteArrowItem;
 import com.captaincody.easytoolsexpanded.item.EteAxeItem;
 import com.captaincody.easytoolsexpanded.item.EteBowItem;
 import com.captaincody.easytoolsexpanded.item.EteCombiItem;
@@ -48,6 +49,10 @@ public final class ModItems {
     public static final DeferredItem<Item> SLINGSHOT_FRAME = ITEMS.registerItem("slingshot_frame", Item::new);
     public static final DeferredItem<Item> ROD = ITEMS.registerItem("rod", Item::new);
     public static final DeferredItem<Item> PLATE = ITEMS.registerItem("plate", Item::new);
+
+    // Ammo. Its material is stored on the stack too.
+    public static final DeferredItem<Item> PEBBLE = ITEMS.registerItem("pebble", Item::new);
+    public static final DeferredItem<EteArrowItem> ARROW = ITEMS.registerItem("arrow", EteArrowItem::new);
 
     // Tools: one item per type. The wood values here are only defaults; the Workbench writes the
     // real stats onto each assembled stack. Axe and shovel keep their vanilla classes for stripping logs

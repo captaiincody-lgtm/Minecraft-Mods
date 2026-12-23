@@ -4,9 +4,11 @@ import com.captaincody.easytoolsexpanded.registry.ModItems;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The finished tools. Base damage/speed are vanilla's per-type values. Axes and hoes take theirs from the
@@ -136,6 +138,16 @@ public enum ToolType {
     /** Blocks this tool mines quickly; null for weapons. */
     public TagKey<Block> mineable() {
         return this.mineable;
+    }
+
+    /** Whether working this block is what the tool is made for. Weapons have no such blocks. */
+    public boolean isJob(BlockState state) {
+        return switch (this) {
+            case DRILL -> state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL);
+            case COMBI -> state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_AXE)
+                    || state.is(BlockTags.MINEABLE_WITH_SHOVEL) || state.is(BlockTags.MINEABLE_WITH_HOE);
+            default -> this.mineable != null && state.is(this.mineable);
+        };
     }
 
     public float baseDamage(EteMaterial head) {

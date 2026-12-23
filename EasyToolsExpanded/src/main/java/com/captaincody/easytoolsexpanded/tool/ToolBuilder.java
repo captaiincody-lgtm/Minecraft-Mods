@@ -132,6 +132,11 @@ public final class ToolBuilder {
         return materialOf(stack).map(ToolBuilder::pebbleDamage).orElse(1.0F) * Gems.powerMultiplier(stack);
     }
 
+    /** What an arrow's or pebble's material multiplies its damage by; 1.0 = wood, vanilla arrows and other mods' ammo. */
+    public static float ammoMultiplier(ItemStack ammo) {
+        return materialOf(ammo).map(material -> 1.0F + 0.1F * material.attackDamageBonus()).orElse(1.0F);
+    }
+
     /** Attack-speed modifier: the rod's speed bonus scales the final attack speed. */
     public static float attackSpeedModifier(ToolType type, EteMaterial head, EteMaterial rod) {
         float total = (PLAYER_ATTACK_SPEED + type.baseAttackSpeed(head)) * (1.0F + rod.rodSpeedBonus());

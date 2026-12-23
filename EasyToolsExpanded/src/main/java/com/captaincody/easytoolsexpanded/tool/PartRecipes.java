@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Part recipes for the Workbench's 3x3 grid. Shapes copy the vanilla tool recipes, minus the sticks:
@@ -41,13 +42,18 @@ import net.minecraft.world.item.ItemStack;
  *   Slingshot      X.X
  *                  .X.
  *                  .X.
+ *   Pebbles        .X.      (a small pile, anywhere; makes 24)
+ *                  X.X
+ *   Arrows         X        (the vanilla arrow, with any material as the head; makes 8)
+ *                  stick
+ *                  feather
  *   Rod            .        (middle and bottom row of a column)
  *                  X
  *                  X
  * </pre>
  * Armor uses the vanilla armor shapes (helmet XXX/X.X, chestplate X.X/XXX/XXX, leggings XXX/X.X/X.X,
  * boots X.X/X.X) and comes out finished, from copper up.
- * Every filled cell must be the same material. Each craft uses one item per filled cell.
+ * Every filled cell must be the same material (apart from an arrow's stick and feather). Each craft uses one item per filled cell.
  */
 public final class PartRecipes {
     private static final Set<Cell> PICKAXE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2));
@@ -80,6 +86,7 @@ public final class PartRecipes {
             BOW_SHAPE, PartType.BOW_HANDLE,
             BOW_SHAPE_MIRRORED, PartType.BOW_HANDLE,
             SLINGSHOT_SHAPE, PartType.SLINGSHOT_FRAME);
+    private static final Set<Cell> PEBBLE_SHAPE = Set.of(new Cell(0, 1), new Cell(1, 0), new Cell(1, 2));
     private static final Set<Cell> HELMET_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 1), new Cell(0, 2), new Cell(1, 0), new Cell(1, 2));
     private static final Set<Cell> CHESTPLATE_SHAPE = Set.of(new Cell(0, 0), new Cell(0, 2), new Cell(1, 0), new Cell(1, 1),
             new Cell(1, 2), new Cell(2, 0), new Cell(2, 1), new Cell(2, 2));
@@ -132,6 +139,16 @@ public final class PartRecipes {
             }
         }
 
+        // Arrows: material, stick and feather down one column. (The stacks are in reading order, so top to bottom.)
+        if (normalise(cells).equals(LONGSWORD_SHAPE) && stacks.get(1).is(Tags.Items.RODS_WOODEN) && stacks.get(2).is(Tags.Items.FEATHERS)) {
+            for (EteMaterial material : EteMaterial.all()) {
+                if (material.isHeadIngredient(stacks.get(0))) {
+                    return ToolBuilder.buildPart(PartType.ARROW, material, PartType.ARROW.craftCount());
+                }
+            }
+            return ItemStack.EMPTY;
+        }
+
         for (EteMaterial material : EteMaterial.all()) {
             // Rod: two items in the middle and bottom of one column.
             if (isColumn(cells, 1) && stacks.stream().allMatch(material::isRodIngredient)) {
@@ -161,6 +178,9 @@ public final class PartRecipes {
             PartType weapon = WEAPON_SHAPES.get(shape);
             if (weapon != null) {
                 return ToolBuilder.buildPart(weapon, material, 1);
+            }
+            if (shape.equals(PEBBLE_SHAPE)) {
+                return ToolBuilder.buildPart(PartType.PEBBLE, material, PartType.PEBBLE.craftCount());
             }
             if (shape.equals(DRILL_SHAPE)) {
                 return ToolBuilder.buildPart(PartType.DRILL_HEAD, material, 1);
