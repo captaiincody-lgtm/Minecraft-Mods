@@ -4,7 +4,7 @@ Cody's Minecraft mods. Each mod lives in its own folder with its own Gradle buil
 
 | Folder | Mod | Loader / version | Status |
 | --- | --- | --- | --- |
-| [`EasyToolsExpanded/`](EasyToolsExpanded/) | Easy Tools Expanded (ETE) — a simpler Tinkers' Construct / Silent Gear alternative | NeoForge 26.1.2 | Milestone 5: armor |
+| [`EasyToolsExpanded/`](EasyToolsExpanded/) | Easy Tools Expanded (ETE) — a simpler Tinkers' Construct / Silent Gear alternative | NeoForge 26.1.2 | Milestone 6: JEI and Jade |
 
 ## Building a mod
 
