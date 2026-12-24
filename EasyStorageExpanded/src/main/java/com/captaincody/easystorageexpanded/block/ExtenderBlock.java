@@ -170,7 +170,7 @@ public class ExtenderBlock extends Block implements EntityBlock {
     /** Now and then a filled socket sparkles. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (FILLED.stream().anyMatch(state::getValue)) {
+        if (random.nextInt(5) == 0 && FILLED.stream().anyMatch(state::getValue)) {
             level.addParticle(ParticleTypes.WAX_OFF, pos.getX() + 0.15 + random.nextDouble() * 0.7, pos.getY() + 0.85 + random.nextDouble() * 0.2,
                     pos.getZ() + 0.15 + random.nextDouble() * 0.7, 0, 0.5, 0);
         }

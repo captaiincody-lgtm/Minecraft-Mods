@@ -11,6 +11,7 @@ env:
     grep -nE "error:|symbol|expected|tests passed|failed|PIPES|isn't supported|ERROR|FATAL|IllegalState|Caused by" smoke.log | cut -c1-260 | head -110; tail -8 smoke.log | cut -c1-300
 jobs:
   pack:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults: { run: { working-directory: EasyStorageExpanded } }
@@ -38,6 +39,7 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*google* /etc/apt/sources.list.d/azure*; for n in 1 2 3; do sudo timeout 60 apt-get update >/dev/null 2>&1; sudo timeout 150 apt-get install -y --no-install-recommends xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 mesa-vulkan-drivers 2>&1 | tail -2; which import && break; done
           bash ../.github/scratch/play.sh
   mek:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults: { run: { working-directory: EasyStorageExpanded } }

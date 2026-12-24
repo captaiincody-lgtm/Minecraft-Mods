@@ -185,7 +185,7 @@ public class TerminalBlock extends Block implements EntityBlock {
     /** Now and then the crystal sparkles. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(PART) == TerminalPart.HOLDER && state.getValue(CRYSTAL) > 0) {
+        if (random.nextInt(5) == 0 && state.getValue(PART) == TerminalPart.HOLDER && state.getValue(CRYSTAL) > 0) {
             level.addParticle(ParticleTypes.WAX_OFF, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.65 + random.nextDouble() * 0.35,
                     pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, 0.5, 0);
         }
