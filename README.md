@@ -5,6 +5,7 @@ Cody's Minecraft mods. Each mod lives in its own folder with its own Gradle buil
 | Folder | Mod | Loader / version | Status |
 | --- | --- | --- | --- |
 | [`EasyToolsExpanded/`](EasyToolsExpanded/) | Easy Tools Expanded (ETE) — a simpler Tinkers' Construct / Silent Gear alternative | NeoForge 26.1.2 | Milestone 7: data-driven materials |
+| [`EasyStorageExpanded/`](EasyStorageExpanded/) | Easy Storage Expanded (ESE) — one terminal and one crystal for all of your storage, a simpler Applied Energistics 2 alternative | NeoForge 26.1.2 | First version |
 
 ## Building a mod
 

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "fluid_tank",
+  "input": "easystorageexpanded:fluid_tank_4",
+  "material": "#c:nether_stars",
+  "material_count": 1,
+  "result": {
+    "id": "easystorageexpanded:fluid_tank_5"
+  }
+}

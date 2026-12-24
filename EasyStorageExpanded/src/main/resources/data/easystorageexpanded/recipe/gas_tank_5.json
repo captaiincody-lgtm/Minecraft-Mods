@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "gas_tank",
+  "input": "easystorageexpanded:gas_tank_4",
+  "material": "#c:nether_stars",
+  "material_count": 1,
+  "result": {
+    "id": "easystorageexpanded:gas_tank_5"
+  }
+}

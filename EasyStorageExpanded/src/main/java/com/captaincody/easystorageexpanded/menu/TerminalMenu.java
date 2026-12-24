@@ -1,0 +1,660 @@
+package com.captaincody.easystorageexpanded.menu;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.captaincody.easystorageexpanded.block.CookStation;
+import com.captaincody.easystorageexpanded.block.Station;
+import com.captaincody.easystorageexpanded.block.TerminalBlockEntity;
+import com.captaincody.easystorageexpanded.net.ModNetwork;
+import com.captaincody.easystorageexpanded.registry.ModMenus;
+import com.captaincody.easystorageexpanded.storage.GasSupport;
+import com.captaincody.easystorageexpanded.storage.ResourceStore;
+import com.captaincody.easystorageexpanded.storage.StoreType;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.resource.Resource;
+
+/**
+ * The terminal's screen on the server, and its mirror on the client.
+ *
+ * <p>The stored items are not slots: the server sends the list, and the client sends clicks on it. Everything else is a
+ * normal slot. The slots of a station only work while that station is installed and showing.
+ *
+ * <pre>
+ * Slot indexes
+ *   0      crystal
+ *   1-8    upgrades
+ *   9-17   crafting grid
+ *   18     crafting result
+ *   19-27  input, fuel and output of the furnace, blast furnace and smoker
+ *   28-54  player inventory
+ *   55-63  hotbar
+ * </pre>
+ */
+public class TerminalMenu extends AbstractContainerMenu {
+    public static final int GRID_START = TerminalBlockEntity.PARTS;
+    public static final int RESULT = GRID_START + 9;
+    public static final int COOK_START = RESULT + 1;
+    public static final int INVENTORY_START = COOK_START + 9;
+    public static final int INVENTORY_END = INVENTORY_START + 36;
+
+    /** Button ids: 0-5 show a station, this one empties the crafting grid. */
+    public static final int BUTTON_CLEAR_GRID = 10;
+
+    // Layout, in pixels from the panel's top-left corner.
+    public static final int WIDTH = 302;
+    public static final int HEIGHT = 228;
+    public static final int COLUMNS = 9;
+    public static final int ROWS = 6;
+    public static final int STORAGE_X = 9;
+    public static final int STORAGE_Y = 23;
+    public static final int INVENTORY_Y = 146;
+    public static final int SIDE_X = 190;
+    public static final int STATION_Y = 40;
+    public static final int PARTS_Y = 162;
+
+    private static final int LINES_PER_MESSAGE = 200;
+
+    private final Player player;
+    /** Null on the client. */
+    private final TerminalBlockEntity terminal;
+    private final SimpleContainer parts;
+    private final TransientCraftingContainer grid = new TransientCraftingContainer(this, 3, 3);
+    private final ResultContainer result = new ResultContainer();
+    private final ContainerData cookData;
+
+    private Station station;
+    private RecipeHolder<CraftingRecipe> lastRecipe;
+    private boolean gridBusy;
+    /** How many more items this shift-click may craft. */
+    private int craftBudget;
+    private final List<Tracker> trackers = new ArrayList<>();
+
+    /** The client's copy of what is stored, by kind. */
+    private final List<Map<Resource, Long>> shown = List.of(new HashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+    private int shownVersion;
+
+    public TerminalMenu(int containerId, Inventory inventory, TerminalBlockEntity terminal) {
+        super(ModMenus.TERMINAL.get(), containerId);
+        this.player = inventory.player;
+        this.terminal = terminal;
+        this.parts = terminal != null ? terminal.parts() : new SimpleContainer(TerminalBlockEntity.PARTS);
+
+        this.addSlot(new PartSlot(0, SIDE_X + 6, PARTS_Y + 9));
+        for (int i = 0; i < TerminalBlockEntity.UPGRADES; i++) {
+            this.addSlot(new PartSlot(TerminalBlockEntity.UPGRADE_START + i, SIDE_X + 32 + i % 4 * 18, PARTS_Y + i / 4 * 18));
+        }
+        for (int i = 0; i < 9; i++) {
+            this.addSlot(new StationSlot(Station.CRAFTING, this.grid, i, SIDE_X + 5 + i % 3 * 18, STATION_Y + 14 + i / 3 * 18));
+        }
+        this.addSlot(new CraftResultSlot(SIDE_X + 81, STATION_Y + 32));
+        for (Station cook : Station.values()) {
+            if (cook.cooks()) {
+                Container items = terminal != null ? terminal.cooking(cook).items() : new SimpleContainer(3);
+                this.addSlot(new StationSlot(cook, items, CookStation.INPUT, SIDE_X + 14, STATION_Y + 14));
+                this.addSlot(new StationSlot(cook, items, CookStation.FUEL, SIDE_X + 14, STATION_Y + 50) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return CookStation.burnTime(cook, stack, TerminalMenu.this.player.level()) > 0;
+                    }
+                });
+                this.addSlot(new StationSlot(cook, items, CookStation.OUTPUT, SIDE_X + 74, STATION_Y + 32) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return false;
+                    }
+                });
+            }
+        }
+        this.addStandardInventorySlots(inventory, STORAGE_X, INVENTORY_Y);
+
+        this.cookData = terminal == null ? new SimpleContainerData(6) : new ContainerData() {
+            @Override
+            public int get(int index) {
+                CookStation cook = terminal.cooking(Station.values()[Station.FURNACE.ordinal() + index / 2]);
+                return index % 2 == 0 ? cook.progressPercent() : cook.litPercent();
+            }
+
+            @Override
+            public void set(int index, int value) {}
+
+            @Override
+            public int getCount() {
+                return 6;
+            }
+        };
+        this.addDataSlots(this.cookData);
+
+        if (terminal != null) {
+            this.trackers.add(new Tracker(StoreType.ITEM));
+            this.trackers.add(new Tracker(StoreType.FLUID));
+            if (GasSupport.type() != null) {
+                this.trackers.add(new Tracker(StoreType.GAS));
+            }
+            if (inventory.player instanceof ServerPlayer serverPlayer) {
+                terminal.giveExperience(serverPlayer);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- stations
+
+    public boolean isInstalled(Station which) {
+        return TerminalBlockEntity.count(this.parts, which) > 0;
+    }
+
+    /** The station showing on the right, or null when none is installed. */
+    public Station station() {
+        if (this.station == null || !this.isInstalled(this.station)) {
+            for (Station candidate : Station.values()) {
+                if (this.isInstalled(candidate)) {
+                    return candidate;
+                }
+            }
+            return null;
+        }
+        return this.station;
+    }
+
+    public void setStation(Station station) {
+        this.station = station;
+    }
+
+    public SimpleContainer parts() {
+        return this.parts;
+    }
+
+    public int cookProgress(Station cook) {
+        return this.cookData.get((cook.ordinal() - Station.FURNACE.ordinal()) * 2);
+    }
+
+    public int cookFlame(Station cook) {
+        return this.cookData.get((cook.ordinal() - Station.FURNACE.ordinal()) * 2 + 1);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id >= 0 && id < Station.values().length) {
+            this.setStation(Station.values()[id]);
+            return true;
+        }
+        if (id == BUTTON_CLEAR_GRID) {
+            if (this.terminal != null) {
+                this.emptyGrid();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    // ---------------------------------------------------------------- crafting
+
+    @Override
+    public void slotsChanged(Container container) {
+        if (container == this.grid && !this.gridBusy) {
+            this.updateResult();
+        }
+        super.slotsChanged(container);
+    }
+
+    private void updateResult() {
+        if (!(this.player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        ServerLevel level = serverPlayer.level();
+        CraftingInput input = this.grid.asCraftInput();
+        ItemStack made = ItemStack.EMPTY;
+        if (!input.isEmpty()) {
+            Optional<RecipeHolder<CraftingRecipe>> found =
+                    level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level, this.lastRecipe);
+            if (found.isPresent() && this.result.setRecipeUsed(serverPlayer, found.get())) {
+                this.lastRecipe = found.get();
+                made = found.get().value().assemble(input);
+            }
+        }
+        this.result.setItem(0, made);
+    }
+
+    /** Runs a change to several grid slots, then looks up the recipe once instead of after every slot. */
+    private void changeGrid(Runnable change) {
+        boolean outer = !this.gridBusy;
+        this.gridBusy = true;
+        try {
+            change.run();
+        } finally {
+            if (outer) {
+                this.gridBusy = false;
+                this.updateResult();
+            }
+        }
+    }
+
+    private void emptyGrid() {
+        this.changeGrid(() -> {
+            for (int i = 0; i < 9; i++) {
+                this.giveBack(this.grid.removeItemNoUpdate(i));
+            }
+        });
+    }
+
+    /** Into the crystal, or else to the player, or else on the ground. */
+    private void giveBack(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            this.terminal.store(stack);
+            if (!stack.isEmpty()) {
+                this.player.getInventory().placeItemBackInInventory(stack);
+            }
+        }
+    }
+
+    /** Lays out a recipe, taking the ingredients from the crystal first and then from the player. */
+    public void fillGrid(ServerPlayer player, Identifier recipeId) {
+        Optional<RecipeHolder<?>> found = player.level().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, recipeId));
+        if (!this.isInstalled(Station.CRAFTING) || found.isEmpty() || !(found.get().value() instanceof CraftingRecipe recipe)) {
+            return;
+        }
+        this.setStation(Station.CRAFTING);
+        this.changeGrid(() -> {
+            this.emptyGrid();
+            PlacementInfo placement = recipe.placementInfo();
+            int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
+            for (int i = 0; i < placement.slotsToIngredientIndex().size(); i++) {
+                int ingredient = placement.slotsToIngredientIndex().getInt(i);
+                int slot = i / width * 3 + i % width;
+                if (ingredient >= 0 && slot < 9) {
+                    this.grid.setItem(slot, this.takeIngredient(placement.ingredients().get(ingredient)));
+                }
+            }
+        });
+    }
+
+    private ItemStack takeIngredient(Ingredient ingredient) {
+        ResourceStore<ItemResource> items = this.terminal.items();
+        if (items != null) {
+            // Use what there is the most of.
+            ItemResource[] best = {ItemResource.EMPTY};
+            long[] most = {0};
+            items.forEach((resource, amount) -> {
+                if (amount > most[0] && ingredient.test(resource.toStack())) {
+                    best[0] = resource;
+                    most[0] = amount;
+                }
+            });
+            if (most[0] > 0 && items.extractNow(best[0], 1) == 1) {
+                return best[0].toStack();
+            }
+        }
+        for (ItemStack stack : this.player.getInventory().getNonEquipmentItems()) {
+            if (!stack.isEmpty() && ingredient.test(stack)) {
+                return stack.split(1);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Taking the result uses up the grid, then refills it from the crystal so you can keep crafting. */
+    private final class CraftResultSlot extends ResultSlot {
+        CraftResultSlot(int x, int y) {
+            super(TerminalMenu.this.player, TerminalMenu.this.grid, TerminalMenu.this.result, 0, x, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return TerminalMenu.this.station() == Station.CRAFTING;
+        }
+
+        @Override
+        public void onTake(Player player, ItemStack stack) {
+            if (TerminalMenu.this.terminal == null) {
+                super.onTake(player, stack);
+                return;
+            }
+            TerminalMenu.this.changeGrid(() -> {
+                List<ItemStack> before = TerminalMenu.this.grid.getItems().stream().map(ItemStack::copy).toList();
+                super.onTake(player, stack);
+                ResourceStore<ItemResource> items = TerminalMenu.this.terminal.items();
+                for (int i = 0; i < 9 && items != null; i++) {
+                    ItemStack used = before.get(i);
+                    if (!used.isEmpty() && TerminalMenu.this.grid.getItem(i).isEmpty() && items.extractNow(ItemResource.of(used), 1) == 1) {
+                        TerminalMenu.this.grid.setItem(i, used.copyWithCount(1));
+                    }
+                }
+            });
+        }
+    }
+
+    // ---------------------------------------------------------------- slots
+
+    private final class PartSlot extends Slot {
+        PartSlot(int index, int x, int y) {
+            super(TerminalMenu.this.parts, index, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return TerminalBlockEntity.fits(TerminalMenu.this.parts, this.getContainerSlot(), stack);
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+    }
+
+    private class StationSlot extends Slot {
+        private final Station owner;
+
+        StationSlot(Station owner, Container container, int index, int x, int y) {
+            super(container, index, x, y);
+            this.owner = owner;
+        }
+
+        @Override
+        public boolean isActive() {
+            return TerminalMenu.this.station() == this.owner;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return this.isActive();
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return this.isActive();
+        }
+    }
+
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.container != this.result && super.canTakeItemForPickAll(stack, slot);
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput input, Player player) {
+        // A shift-click on the result crafts up to one stack, not everything the crystal could make.
+        this.craftBudget = this.result.getItem(0).getMaxStackSize();
+        super.clicked(slotId, button, input, player);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = this.slots.get(index);
+        // The server decides; the client is told what moved.
+        if (this.terminal == null || !slot.hasItem() || !slot.isActive() || !slot.mayPickup(player)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = slot.getItem();
+        ItemStack before = stack.copy();
+        if (index == RESULT) {
+            if (this.craftBudget < before.getCount() || !this.hasRoom(before)) {
+                return ItemStack.EMPTY;
+            }
+            this.craftBudget -= before.getCount();
+            this.moveItemStackTo(stack, INVENTORY_START, INVENTORY_END, true);
+            slot.onQuickCraft(stack, before);
+            slot.onTake(player, before);
+            return before;
+        }
+        if (index < TerminalBlockEntity.PARTS) {
+            ItemStack part = slot.remove(1);
+            slot.setChanged();
+            player.getInventory().placeItemBackInInventory(part);
+            return ItemStack.EMPTY;
+        }
+        if (index < INVENTORY_START) {
+            // Grid and furnace slots: into the crystal, or else to the player.
+            if (this.terminal.store(stack) == 0) {
+                this.moveItemStackTo(stack, INVENTORY_START, INVENTORY_END, false);
+            }
+        } else {
+            // From the player: a crystal or tank goes to its own slot if that is free, everything else is stored.
+            boolean ownSlot = stack.getItem() instanceof com.captaincody.easystorageexpanded.storage.StoreItem && this.terminal.install(stack);
+            if (!ownSlot) {
+                this.terminal.store(stack);
+            }
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY, before);
+        } else {
+            slot.setChanged();
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private boolean hasRoom(ItemStack stack) {
+        int room = 0;
+        for (int i = INVENTORY_START; i < INVENTORY_END; i++) {
+            ItemStack there = this.slots.get(i).getItem();
+            if (there.isEmpty()) {
+                return true;
+            }
+            if (ItemStack.isSameItemSameComponents(there, stack)) {
+                room += there.getMaxStackSize() - there.getCount();
+            }
+        }
+        return room >= stack.getCount();
+    }
+
+    // ---------------------------------------------------------------- clicks on the stored items
+
+    public void click(ServerPlayer player, ModNetwork.Click click) {
+        if (click.kind() == StoreType.ITEM) {
+            ResourceStore<ItemResource> items = this.terminal.items();
+            if (items != null && click.resource() instanceof ItemResource resource) {
+                this.clickItem(player, items, click.action(), resource);
+            }
+        } else if (click.kind() == StoreType.FLUID) {
+            this.clickTank(player, this.terminal.fluids(), ItemAccess.forPlayerCursor(player, this).getCapability(Capabilities.Fluid.ITEM), click.resource());
+        } else {
+            this.clickTank(player, this.terminal.gases(), ItemAccess.forPlayerCursor(player, this).getCapability(GasSupport.ITEM), click.resource());
+        }
+    }
+
+    private void clickItem(ServerPlayer player, ResourceStore<ItemResource> items, ModNetwork.Action action, ItemResource resource) {
+        ItemStack carried = this.getCarried();
+        switch (action) {
+            case PUT_ALL -> {
+                this.terminal.store(carried);
+                this.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+            }
+            case PUT_ONE -> {
+                if (!carried.isEmpty() && items.insertNow(ItemResource.of(carried), 1) == 1) {
+                    carried.shrink(1);
+                    this.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+                }
+            }
+            case TAKE_STACK, TAKE_HALF -> {
+                if (carried.isEmpty() && !resource.isEmpty()) {
+                    int count = (int) Math.min(items.amountOf(resource), resource.getMaxStackSize());
+                    count = items.extractNow(resource, action == ModNetwork.Action.TAKE_HALF ? (count + 1) / 2 : count);
+                    this.setCarried(count > 0 ? resource.toStack(count) : ItemStack.EMPTY);
+                }
+            }
+            case QUICK_MOVE -> {
+                int count = resource.isEmpty() ? 0 : items.extractNow(resource, resource.getMaxStackSize());
+                if (count > 0) {
+                    ItemStack stack = resource.toStack(count);
+                    this.quickMoveStored(player, stack);
+                    if (!stack.isEmpty()) {
+                        this.giveBack(stack);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Shift-clicking a stored item: with a furnace showing it goes in to cook or burn, otherwise to the player. */
+    private void quickMoveStored(ServerPlayer player, ItemStack stack) {
+        Station showing = this.station();
+        if (showing != null && showing.cooks()) {
+            int first = COOK_START + (showing.ordinal() - Station.FURNACE.ordinal()) * 3;
+            if (this.terminal.cooking(showing).canCook(stack, player.level())) {
+                this.moveItemStackTo(stack, first, first + 1, false);
+                return;
+            }
+            if (CookStation.burnTime(showing, stack, player.level()) > 0) {
+                this.moveItemStackTo(stack, first + 1, first + 2, false);
+                return;
+            }
+        }
+        this.moveItemStackTo(stack, INVENTORY_START, INVENTORY_END, true);
+    }
+
+    /** Clicking the tank with a bucket or portable tank empties it in. If it was empty, it is filled with what was clicked. */
+    @SuppressWarnings("unchecked")
+    private <T extends Resource> void clickTank(ServerPlayer player, ResourceStore<T> store, ResourceHandler<T> held, Resource clicked) {
+        if (store == null || held == null) {
+            return;
+        }
+        int moved = ResourceHandlerUtil.move(held, store, resource -> true, Integer.MAX_VALUE, null);
+        if (moved == 0 && !clicked.isEmpty()) {
+            T wanted = (T) clicked;
+            ResourceHandlerUtil.move(store, held, resource -> resource.equals(wanted), Integer.MAX_VALUE, null);
+        }
+    }
+
+    // ---------------------------------------------------------------- telling the client what is stored
+
+    private final class Tracker {
+        private final int kind;
+        private final Map<Resource, Long> sent = new HashMap<>();
+        private ResourceStore<Resource> store;
+        private long version;
+        private boolean started;
+
+        Tracker(int kind) {
+            this.kind = kind;
+        }
+
+        @SuppressWarnings("unchecked")
+        void update(ServerPlayer player) {
+            ResourceStore<Resource> now = (ResourceStore<Resource>) (ResourceStore<?>) switch (this.kind) {
+                case StoreType.ITEM -> TerminalMenu.this.terminal.items();
+                case StoreType.FLUID -> TerminalMenu.this.terminal.fluids();
+                default -> TerminalMenu.this.terminal.gases();
+            };
+            boolean reset = !this.started || now != this.store;
+            if (!reset && (now == null || now.version() == this.version)) {
+                return;
+            }
+            this.started = true;
+            this.store = now;
+            this.version = now == null ? 0 : now.version();
+            if (reset) {
+                this.sent.clear();
+            }
+            List<ModNetwork.Line> lines = new ArrayList<>();
+            if (now != null) {
+                now.forEach((resource, amount) -> {
+                    Long old = this.sent.put(resource, amount);
+                    if (old == null || !old.equals(amount)) {
+                        lines.add(new ModNetwork.Line(resource, amount));
+                    }
+                });
+                this.sent.keySet().removeIf(resource -> {
+                    boolean gone = now.amountOf(resource) == 0;
+                    if (gone) {
+                        lines.add(new ModNetwork.Line(resource, 0));
+                    }
+                    return gone;
+                });
+            }
+            for (int from = 0; from < lines.size() || reset; from += LINES_PER_MESSAGE) {
+                List<ModNetwork.Line> part = List.copyOf(lines.subList(Math.min(from, lines.size()), Math.min(from + LINES_PER_MESSAGE, lines.size())));
+                PacketDistributor.sendToPlayer(player, new ModNetwork.Contents(TerminalMenu.this.containerId, this.kind, reset, part));
+                reset = false;
+            }
+        }
+    }
+
+    @Override
+    public void broadcastChanges() {
+        if (this.terminal != null && this.player instanceof ServerPlayer serverPlayer) {
+            // Someone took the crafting table out: hand back what was in the grid.
+            if (!this.grid.isEmpty() && !this.isInstalled(Station.CRAFTING)) {
+                this.emptyGrid();
+            }
+            if (serverPlayer.containerMenu == this && serverPlayer.connection.hasChannel(ModNetwork.Contents.TYPE)) {
+                this.trackers.forEach(tracker -> tracker.update(serverPlayer));
+            }
+        }
+        super.broadcastChanges();
+    }
+
+    /** Client: take in a message from the server. */
+    public void receive(ModNetwork.Contents message) {
+        Map<Resource, Long> contents = this.shown.get(message.kind());
+        if (message.reset()) {
+            contents.clear();
+        }
+        for (ModNetwork.Line line : message.lines()) {
+            if (line.amount() <= 0) {
+                contents.remove(line.resource());
+            } else {
+                contents.put(line.resource(), line.amount());
+            }
+        }
+        this.shownVersion++;
+    }
+
+    /** Client: what is stored, by kind. */
+    public Map<Resource, Long> shown(int kind) {
+        return this.shown.get(kind);
+    }
+
+    /** Client: goes up whenever {@link #shown} changes. */
+    public int shownVersion() {
+        return this.shownVersion;
+    }
+
+    // ---------------------------------------------------------------- closing
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (this.terminal != null) {
+            this.emptyGrid();
+        }
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return this.terminal == null || Container.stillValidBlockEntity(this.terminal, player);
+    }
+}

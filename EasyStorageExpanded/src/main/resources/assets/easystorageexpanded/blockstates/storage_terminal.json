@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "crystal=0,facing=north,part=screen": {
+      "model": "easystorageexpanded:block/screen_off"
+    },
+    "crystal=0,facing=north,part=holder": {
+      "model": "easystorageexpanded:block/holder_0"
+    },
+    "crystal=1,facing=north,part=screen": {
+      "model": "easystorageexpanded:block/screen_on"
+    },
+    "crystal=1,facing=north,part=holder": {
+      "model": "easystorageexpanded:block/holder_1"
+    },
+    "crystal=2,facing=north,part=screen": {
+      "model": "easystorageexpanded:block/screen_on"
+    },
+    "crystal=2,facing=north,part=holder": {
+      "model": "easystorageexpanded:block/holder_2"
+    },
+    "crystal=3,facing=north,part=screen": {
+      "model": "easystorageexpanded:block/screen_on"
+    },
+    "crystal=3,facing=north,part=holder": {
+      "model": "easystorageexpanded:block/holder_3"
+    },
+    "crystal=4,facing=north,part=screen": {
+      "model": "easystorageexpanded:block/screen_on"
+    },
+    "crystal=4,facing=north,part=holder": {
+      "model": "easystorageexpanded:block/holder_4"
+    },
+    "crystal=5,facing=north,part=screen": {
+      "model": "easystorageexpanded:block/screen_on"
+    },
+    "crystal=5,facing=north,part=holder": {
+      "model": "easystorageexpanded:block/holder_5"
+    },
+    "crystal=0,facing=east,part=screen": {
+      "model": "easystorageexpanded:block/screen_off",
+      "y": 90
+    },
+    "crystal=0,facing=east,part=holder": {
+      "model": "easystorageexpanded:block/holder_0",
+      "y": 90
+    },
+    "crystal=1,facing=east,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 90
+    },
+    "crystal=1,facing=east,part=holder": {
+      "model": "easystorageexpanded:block/holder_1",
+      "y": 90
+    },
+    "crystal=2,facing=east,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 90
+    },
+    "crystal=2,facing=east,part=holder": {
+      "model": "easystorageexpanded:block/holder_2",
+      "y": 90
+    },
+    "crystal=3,facing=east,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 90
+    },
+    "crystal=3,facing=east,part=holder": {
+      "model": "easystorageexpanded:block/holder_3",
+      "y": 90
+    },
+    "crystal=4,facing=east,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 90
+    },
+    "crystal=4,facing=east,part=holder": {
+      "model": "easystorageexpanded:block/holder_4",
+      "y": 90
+    },
+    "crystal=5,facing=east,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 90
+    },
+    "crystal=5,facing=east,part=holder": {
+      "model": "easystorageexpanded:block/holder_5",
+      "y": 90
+    },
+    "crystal=0,facing=south,part=screen": {
+      "model": "easystorageexpanded:block/screen_off",
+      "y": 180
+    },
+    "crystal=0,facing=south,part=holder": {
+      "model": "easystorageexpanded:block/holder_0",
+      "y": 180
+    },
+    "crystal=1,facing=south,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 180
+    },
+    "crystal=1,facing=south,part=holder": {
+      "model": "easystorageexpanded:block/holder_1",
+      "y": 180
+    },
+    "crystal=2,facing=south,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 180
+    },
+    "crystal=2,facing=south,part=holder": {
+      "model": "easystorageexpanded:block/holder_2",
+      "y": 180
+    },
+    "crystal=3,facing=south,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 180
+    },
+    "crystal=3,facing=south,part=holder": {
+      "model": "easystorageexpanded:block/holder_3",
+      "y": 180
+    },
+    "crystal=4,facing=south,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 180
+    },
+    "crystal=4,facing=south,part=holder": {
+      "model": "easystorageexpanded:block/holder_4",
+      "y": 180
+    },
+    "crystal=5,facing=south,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 180
+    },
+    "crystal=5,facing=south,part=holder": {
+      "model": "easystorageexpanded:block/holder_5",
+      "y": 180
+    },
+    "crystal=0,facing=west,part=screen": {
+      "model": "easystorageexpanded:block/screen_off",
+      "y": 270
+    },
+    "crystal=0,facing=west,part=holder": {
+      "model": "easystorageexpanded:block/holder_0",
+      "y": 270
+    },
+    "crystal=1,facing=west,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 270
+    },
+    "crystal=1,facing=west,part=holder": {
+      "model": "easystorageexpanded:block/holder_1",
+      "y": 270
+    },
+    "crystal=2,facing=west,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 270
+    },
+    "crystal=2,facing=west,part=holder": {
+      "model": "easystorageexpanded:block/holder_2",
+      "y": 270
+    },
+    "crystal=3,facing=west,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 270
+    },
+    "crystal=3,facing=west,part=holder": {
+      "model": "easystorageexpanded:block/holder_3",
+      "y": 270
+    },
+    "crystal=4,facing=west,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 270
+    },
+    "crystal=4,facing=west,part=holder": {
+      "model": "easystorageexpanded:block/holder_4",
+      "y": 270
+    },
+    "crystal=5,facing=west,part=screen": {
+      "model": "easystorageexpanded:block/screen_on",
+      "y": 270
+    },
+    "crystal=5,facing=west,part=holder": {
+      "model": "easystorageexpanded:block/holder_5",
+      "y": 270
+    }
+  }
+}
