@@ -246,6 +246,7 @@ public class CrystalHolderBlockEntity extends BlockEntity {
         if ((level.getGameTime() + this.worldPosition.asLong()) % SHOW_EVERY != 0) {
             return;
         }
+        this.wakePipes(level);
         if (this.bank().signal() != this.signal) {
             this.signal = this.bank().signal();
             level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
@@ -254,6 +255,20 @@ public class CrystalHolderBlockEntity extends BlockEntity {
             long step = Math.max(1, EnergyCrystalItem.capacity(this.crystalTier()) / SHOW_STEPS);
             if (this.shownCharge / step != this.charge / step || this.shownCharge == 0 != (this.charge == 0)) {
                 this.changedLook(level);
+            }
+        }
+    }
+
+    /** Some pipes, like those of Pipez, only start to pull once the block beside them has asked for their side. */
+    private void wakePipes(ServerLevel level) {
+        if (this.bank().stored() == 0) {
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            BlockPos next = this.worldPosition.relative(direction);
+            // The one below is asked every tick anyway.
+            if (direction != Direction.DOWN && level.isLoaded(next)) {
+                level.getCapability(Capabilities.Energy.BLOCK, next, direction.getOpposite());
             }
         }
     }
