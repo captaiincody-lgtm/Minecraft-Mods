@@ -26,7 +26,7 @@ public class ClientTest {
         if (t == 240) open(m, 0);
         if (t == 270) { log(m); page(1); }
         if (t == 300) { press(m, "Name"); page(2); }
-        if (t == 340) { click(m, 80, 45); }
+        if (t == 340) { click(m, 90, 40); }
         if (t == 350) page(3);
         if (t == 390) press(m, "Crystal Drive");
         if (t == 400) { click(m, 40, 51); name(m, "Everyday things"); click(m, 40, 73); }

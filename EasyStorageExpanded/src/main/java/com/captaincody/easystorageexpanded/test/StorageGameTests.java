@@ -476,9 +476,9 @@ public final class StorageGameTests {
         ExtenderBlockEntity extender = extend(test, SCREEN.east());
         test.assertTrue(extender.install(crystal(1), 4), "the middle socket takes a crystal");
         test.assertFalse(extender.install(crystal(1), 4), "but only one");
-        equal(test, extender.tier(4), 1, "tier in the middle socket");
-        equal(test, extender.tier(0), 0, "tier in an empty socket");
         test.runAfterDelay(3, () -> {
+            equal(test, extender.tier(4), 1, "tier in the middle socket");
+            equal(test, extender.tier(0), 0, "tier in an empty socket");
             ServerPlayer player = open(test, terminal);
             TerminalMenu menu = (TerminalMenu) player.containerMenu;
             menu.rename(terminal.crystals().get(0).store().id(), "  Main  ");
