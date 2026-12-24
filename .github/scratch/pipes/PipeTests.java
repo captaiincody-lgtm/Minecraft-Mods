@@ -45,7 +45,7 @@ public final class PipeTests {
         return be;
     }
     static Resource hydrogen() { return GasSupport.type().codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.nbt.StringTag.valueOf("mekanism:hydrogen")).getOrThrow(); }
-    static void put(TerminalBlockEntity b, String k, long n) { switch (k) { case "item" -> b.items().insertNow(ItemResource.of(Items.COBBLESTONE), n); case "fluid" -> b.fluids().insertNow(FluidResource.of(Fluids.WATER), n); default -> b.gases().insertNow(hydrogen(), n); } }
+    static void put(TerminalBlockEntity b, String k, long n) { switch (k) { case "item" -> b.items().insertNow(ItemResource.of(Items.COBBLESTONE), (int) n); case "fluid" -> b.fluids().insertNow(FluidResource.of(Fluids.WATER), (int) n); default -> b.gases().insertNow(hydrogen(), (int) n); } }
     static long amount(TerminalBlockEntity b, String k) { return switch (k) { case "item" -> b.items() == null ? 0 : b.items().amountOf(ItemResource.of(Items.COBBLESTONE)); case "fluid" -> b.fluids().amountOf(FluidResource.of(Fluids.WATER)); default -> b.gases().amountOf(hydrogen()); }; }
     static Container chest(GameTestHelper t, BlockPos at) { return (Container) t.getLevel().getBlockEntity(t.absolutePos(at)); }
     static void eq(GameTestHelper t, long a, long b, String what) { t.assertTrue(a == b, what + ": expected " + b + " but got " + a); }
