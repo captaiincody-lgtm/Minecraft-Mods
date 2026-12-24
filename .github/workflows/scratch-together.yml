@@ -2,13 +2,51 @@ name: Scratch together
 on: { push: { branches: ['claude/project-thread-8lpxas'] } }
 permissions: { contents: read }
 jobs:
-  find:
+  jar:
+    strategy: { matrix: { mod: [EasyToolsExpanded, EasyStorageExpanded, EasyEnergyExpanded] } }
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: '${{ matrix.mod }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '25', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build -x test
+      - uses: actions/upload-artifact@v4
+        with: { name: 'jar-${{ matrix.mod }}', path: '${{ matrix.mod }}/build/libs/*.jar' }
+  trio:
+    needs: jar
+    strategy: { fail-fast: false, matrix: { mod: [EasyToolsExpanded, EasyStorageExpanded, EasyEnergyExpanded] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: '${{ matrix.mod }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '25', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: jar-*, merge-multiple: true, path: /tmp/jars }
+      - run: |
+          set +e; ls /tmp/jars; mkdir -p run/mods; cp /tmp/jars/*.jar run/mods/; rm -f run/mods/$(echo ${{ matrix.mod }} | tr A-Z a-z)*; ls run/mods
+          timeout 900 ./gradlew runGameTestServer > smoke.log 2>&1
+          grep -nE "ERROR|Exception|Couldn't|WARN.*easy|tests passed|failed" smoke.log | cut -c1-300 | head -60; tail -12 smoke.log | cut -c1-300
+          grep -qE "All [0-9]+ required tests passed" smoke.log
+  api:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-java@v4
+        with: { java-version: '25', distribution: 'temurin' }
       - run: |
-          A=https://api.modrinth.com/v2; U="User-Agent: mod-compat-check"
-          F='[["versions:26.1.2"],["categories:neoforge"],["project_type:mod"]]'
-          for q in cable conduit pipe energy "flux networks" mekanism powah "energized power" "industrial foregoing" "applied energistics" "xnet" "immersive engineering" "laserio" "thermal" "refined storage"; do echo "## $q"
-            curl -sG -H "$U" "$A/search" --data-urlencode "query=$q" --data-urlencode "facets=$F" --data-urlencode limit=12 | jq -r '.hits[]|"\(.slug) \(.downloads) \(.title)"'; done
-          for s in pipez enderio modern-dynamics mekanism flux-networks powah energized-power laserio ae2 applied-energistics-2 xnet mcjtylib industrial-foregoing titanium guideme cyclic just-dire-things immersiveengineering refined-storage enderchests; do
-            echo "== $s"; curl -sG -H "$U" "$A/project/$s/version" --data-urlencode 'loaders=["neoforge"]' --data-urlencode 'game_versions=["26.1.2","26.1"]' | jq -r '.[:2][]?|"\(.version_number) \(.version_type) \(.date_published) \(.files[0].url) deps=\([.dependencies[]?|select(.dependency_type=="required")|.project_id])"' 2>/dev/null; done
+          set +e; mkdir j; cd j; D=https://cdn.modrinth.com/data
+          curl -sfLO $D/iRmWy6ga/versions/1hVEeHBs/pipez-neoforge-1.2.31%2B26.1.2.jar; curl -sfLO $D/49ZofO4f/versions/PobkdAts/enderio-9.0.8-alpha.jar; curl -sfLO $D/fMpvLrnF/versions/2Hfb8P7A/Modern-Dynamics-26.1.2.1.jar
+          curl -sfLO $D/KZO4S4DO/versions/bymXTkIP/Powah-7.0.4-alpha.jar; curl -sfLO $D/6pku8gW1/versions/UVvEGGdh/energizedpower-3.0.13%2B26.1.x-neoforge.jar; curl -sfLO $D/iu1jkWqa/versions/fx0U02UQ/xnet-26.1.2-8.0.4.jar
+          ls -la; for j in *.jar; do echo "##### $j"; unzip -l $j | grep -oE '[^ ]+\.class$|jarjar/.*jar$' | grep -iE 'cable|energy.*(pipe|conduit)|(pipe|conduit).*energy|EIOConduits|MdBlocks|/PipeBlock|ModBlocks|/Blcks|EPBlocks|jarjar' | grep -vE '\$[0-9]+\.class|client|screen|datagen|rei/|jei' | head -45; done
+          p() { echo "=== $2"; javap -p -cp $1 $2 | head -${3:-70}; }
+          P=$(ls Powah*); E=$(ls energized*); 
+          c() { unzip -l $1 | grep -oE "[^ ]*/$2\.class" | head -1 | sed 's/\.class//; s#/#.#g'; }
+          for x in EnergyCableBlock CableBlock CableTile EnergyCableTile CableNet Blcks; do n=$(c $P $x); [ -n "$n" ] && p $P $n; done
+          for x in CableBlock CableBlockEntity EPBlocks; do n=$(c $E $x); [ -n "$n" ] && p $E $n 60; done
+          M=$(ls Modern*); for x in MdBlocks EnergyPipeType EnergyCache NodeHost EnergyHost; do n=$(c $M $x); [ -n "$n" ] && p $M $n; done
+          O=$(ls enderio*); for x in EIOConduits EnergyConduit EnergyConduitConnectionConfig EnergyConduitTicker; do n=$(c $O $x); [ -n "$n" ] && p $O $n; done
+          Z=$(ls pipez*); for x in EnergyPipeType EnergyPipeEnergyStorage PipeEnergyStorage; do n=$(c $Z $x); [ -n "$n" ] && p $Z $n; done
