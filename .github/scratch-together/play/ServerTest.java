@@ -33,7 +33,7 @@ public class ServerTest {
     static void crystal(ServerLevel l, BlockPos c, int size) { for (int x = 0; x < size; x++) for (int z = 0; z < size; z++) l.setBlock(c.offset(x, 0, z), ModBlocks.CRYSTAL_HOLDER.get().defaultBlockState(), 3); ((CrystalHolderBlockEntity) l.getBlockEntity(c)).install(new ItemStack(ModItems.CRYSTALS.get(size - 1).get())); }
     static void report(MinecraftServer m, String when) { ServerLevel l = m.overworld(); for (BlockPos b : new BlockPos[]{TERM, STAR, BIG, SMALL, SC}) l.getChunk(b);
         if (!(l.getBlockEntity(TERM) instanceof TerminalBlockEntity te)) { LOG.info("SELFTEST {}: NOTHING THERE", when); return; }
-        long[] n = new long[3]; te.items().forEach((r, a) -> { n[0]++; n[1] += a; n[2] += r.toStack().getComponentsPatch().hashCode() * a; });
+        long[] n = new long[3]; te.items().forEach((r, a) -> { n[0]++; n[1] += a; n[2] += (long) ItemStack.CODEC.encodeStart(l.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), r.toStack()).getOrThrow().toString().hashCode() * a; });
         LOG.info("SELFTEST {}: terminal {} types {} items data {}, crystals {} and {} FE, casing formed {}", when, n[0], n[1], n[2], ((CrystalHolderBlockEntity) l.getBlockEntity(BIG)).charge(), ((CrystalHolderBlockEntity) l.getBlockEntity(SC)).charge(), ((StarReactorBlockEntity) l.getBlockEntity(STAR)).isFormed()); }
     @SubscribeEvent static void server(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
         MinecraftServer m = e.getServer(); s++;

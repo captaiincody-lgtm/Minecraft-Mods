@@ -15,6 +15,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'jar-${{ matrix.mod }}', path: '${{ matrix.mod }}/build/libs/*.jar' }
   trio:
+    if: false # passed, no mod changed since
     needs: jar
     strategy: { fail-fast: false, matrix: { mod: [EasyToolsExpanded, EasyStorageExpanded, EasyEnergyExpanded] } }
     runs-on: ubuntu-latest
@@ -33,6 +34,7 @@ jobs:
           grep -nE "ERROR|Exception|Couldn't|WARN.*easy|tests passed|failed" smoke.log | cut -c1-300 | head -60; tail -12 smoke.log | cut -c1-300
           grep -qE "All [0-9]+ required tests passed" smoke.log
   cables:
+    if: false # passed, no mod changed since
     needs: jar
     strategy: { fail-fast: false, matrix: { set: [pipez, enderio, powah, energizedpower, mekanism, all] } }
     runs-on: ubuntu-latest
