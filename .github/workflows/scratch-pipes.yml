@@ -20,7 +20,7 @@ jobs:
         with: { java-version: '25', distribution: 'temurin' }
       - uses: gradle/actions/setup-gradle@v4
       - run: |
-          eval "$PREP"; cp ../.github/scratch/pipes/PackLinks.java src/main/java/com/captaincody/easystorageexpanded/test/
+          set +e; eval "$PREP"; cp ../.github/scratch/pipes/PackLinks.java src/main/java/com/captaincody/easystorageexpanded/test/
           cd run/mods; curl -sfLO "$PIPEZ"; curl -sfLO https://cdn.modrinth.com/data/49ZofO4f/versions/PobkdAts/enderio-9.0.8-alpha.jar; curl -sfLO https://cdn.modrinth.com/data/fMpvLrnF/versions/2Hfb8P7A/Modern-Dynamics-26.1.2.1.jar; ls -la; cd ../..
           ./gradlew runGameTestServer > smoke.log 2>&1; eval "$SHOW"
   mek:
@@ -36,15 +36,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: cd ../mek && (./gradlew jar -x test > /tmp/m.log 2>&1; tail -5 /tmp/m.log)
       - run: |
-          eval "$PREP"; cp ../.github/scratch/pipes/MekLinks.java src/main/java/com/captaincody/easystorageexpanded/test/
+          set +e; eval "$PREP"; cp ../.github/scratch/pipes/MekLinks.java src/main/java/com/captaincody/easystorageexpanded/test/
           cp $(ls ../mek/build/libs/*.jar | grep -vE 'sources|javadoc|api|dditions|enerators|ools' | head -1) run/mods/; ls run/mods
           ./gradlew runGameTestServer > smoke.log 2>&1; eval "$SHOW"
       - name: With Pipez too
         run: |
-          cp -r run/mods /tmp/mekmods; (cd run/mods; curl -sfLO "$PIPEZ"); ./gradlew runGameTestServer > smoke.log 2>&1; eval "$SHOW" | tail -40; rm run/mods/pipez*
+          set +e; (cd run/mods; curl -sfLO "$PIPEZ"); ./gradlew runGameTestServer > smoke.log 2>&1; eval "$SHOW" | tail -40; rm run/mods/pipez*
       - name: Picture of the gas list
         run: |
-          D=src/main/java/com/captaincody/easystorageexpanded/selftest; mkdir -p $D; cp ../.github/scratch/*.java $D/
+          set +e; D=src/main/java/com/captaincody/easystorageexpanded/selftest; mkdir -p $D; cp ../.github/scratch/*.java $D/
           sed -i "s/^            client()/            client()\n            programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565', '--width', '1280', '--height', '720'/" build.gradle
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*google* /etc/apt/sources.list.d/azure*; for n in 1 2 3; do sudo timeout 60 apt-get update >/dev/null 2>&1; sudo timeout 150 apt-get install -y --no-install-recommends xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 mesa-vulkan-drivers 2>&1 | tail -2; which import && break; done
           bash ../.github/scratch/play.sh
