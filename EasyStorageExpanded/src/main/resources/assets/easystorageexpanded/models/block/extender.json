@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "easystorageexpanded:block/extender_front",
+    "side": "easystorageexpanded:block/extender_side",
+    "top": "easystorageexpanded:block/extender_top"
+  }
+}

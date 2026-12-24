@@ -1,16 +1,19 @@
 package com.captaincody.easystorageexpanded.storage;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
-import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.resource.Resource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
@@ -20,7 +23,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * its place when it runs empty, so a pipe that is walking through the indices never skips one. Changes inside a transaction
  * are kept in a log and undone from it, so nothing has to be copied however full the crystal is.
  */
-public final class ResourceStore<T extends Resource> extends SnapshotJournal<Integer> implements ResourceHandler<T> {
+public final class ResourceStore<T extends Resource> extends SnapshotJournal<Integer> implements Storage<T> {
     private static final class Entry<T> {
         T resource;
         long amount;
@@ -32,14 +35,25 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
 
     private record Change<T>(T resource, long delta) {}
 
+    private record Recent<T>(T resource, long version) {}
+
+    /** How many changes are remembered, so open screens only have to be told what is different. */
+    private static final int REMEMBERED = 2048;
+
     private final StoreType<T> type;
     private final Runnable onChanged;
     private final List<Entry<T>> entries = new ArrayList<>();
     private final Map<T, Integer> places = new HashMap<>();
     private final List<Change<T>> log = new ArrayList<>();
+    private final Deque<Recent<T>> recent = new ArrayDeque<>();
+    /** Changes up to this version are no longer remembered. */
+    private long forgotten;
     private int types;
+    private long total;
     private int tier = 1;
     private long version;
+    private double fullness;
+    private long fullnessVersion = -1;
 
     public ResourceStore(StoreType<T> type, Runnable onChanged) {
         this.type = type;
@@ -52,13 +66,32 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
 
     /** The tier of the crystal or tank these contents are in. It decides how much fits. */
     public void setTier(int tier) {
-        this.tier = tier;
+        if (this.tier != tier) {
+            this.tier = tier;
+            this.fullnessVersion = -1;
+        }
     }
 
+    public int tier() {
+        return this.tier;
+    }
+
+    @Override
+    public List<ResourceStore<T>> stores() {
+        return List.of(this);
+    }
+
+    @Override
+    public long capacityOf(T resource) {
+        return this.type.capacity(resource, this.tier);
+    }
+
+    @Override
     public int maxTypes() {
         return StoreType.maxTypes(this.type.kind(), this.tier);
     }
 
+    @Override
     public int types() {
         return this.types;
     }
@@ -68,19 +101,50 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
         return this.version;
     }
 
+    @Override
     public long amountOf(T resource) {
         Integer place = this.places.get(resource);
         return place == null ? 0 : this.entries.get(place).amount;
     }
 
+    @Override
     public long total() {
-        long total = 0;
-        for (Entry<T> entry : this.entries) {
-            total += entry.amount;
-        }
-        return total;
+        return this.total;
     }
 
+    /** From 0 to 1, where 1 means that every kind is in use and holds as much as it can. */
+    public double fullness() {
+        if (this.fullnessVersion != this.version) {
+            this.fullnessVersion = this.version;
+            double sum = 0;
+            for (Entry<T> entry : this.entries) {
+                if (entry.amount > 0) {
+                    sum += (double) entry.amount / this.capacityOf(entry.resource);
+                }
+            }
+            this.fullness = sum / this.maxTypes();
+        }
+        return this.fullness;
+    }
+
+    /** What changed after a version, or null if that is too long ago to tell. */
+    public Set<T> changedSince(long since) {
+        if (since < this.forgotten) {
+            return null;
+        }
+        Set<T> changed = new HashSet<>();
+        Iterator<Recent<T>> newestFirst = this.recent.descendingIterator();
+        while (newestFirst.hasNext()) {
+            Recent<T> change = newestFirst.next();
+            if (change.version() <= since) {
+                break;
+            }
+            changed.add(change.resource());
+        }
+        return changed;
+    }
+
+    @Override
     public void forEach(BiConsumer<T, Long> action) {
         for (Entry<T> entry : this.entries) {
             if (entry.amount > 0) {
@@ -94,30 +158,6 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
     /** Used when loading: puts contents back without any limit. */
     void load(T resource, long amount) {
         this.change(resource, amount, -1);
-    }
-
-    /** Insert outside of any transaction. Returns how much went in. */
-    public int insertNow(T resource, int amount) {
-        if (resource.isEmpty() || amount <= 0) {
-            return 0;
-        }
-        try (Transaction transaction = Transaction.openRoot()) {
-            int moved = this.insert(resource, amount, transaction);
-            transaction.commit();
-            return moved;
-        }
-    }
-
-    /** Extract outside of any transaction. Returns how much came out. */
-    public int extractNow(T resource, int amount) {
-        if (resource.isEmpty() || amount <= 0) {
-            return 0;
-        }
-        try (Transaction transaction = Transaction.openRoot()) {
-            int moved = this.extract(resource, amount, transaction);
-            transaction.commit();
-            return moved;
-        }
     }
 
     private void change(T resource, long delta, int wantedPlace) {
@@ -136,6 +176,7 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
         Entry<T> entry = this.entries.get(place);
         boolean before = entry.amount > 0;
         entry.amount += delta;
+        this.total += delta;
         boolean after = entry.amount > 0;
         if (before != after) {
             this.types += after ? 1 : -1;
@@ -182,8 +223,14 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
 
     @Override
     protected void onRootCommit(Integer originalState) {
-        this.log.clear();
         this.version++;
+        for (Change<T> change : this.log) {
+            this.recent.addLast(new Recent<>(change.resource(), this.version));
+        }
+        this.log.clear();
+        while (this.recent.size() > REMEMBERED) {
+            this.forgotten = this.recent.removeFirst().version();
+        }
         this.onChanged.run();
     }
 

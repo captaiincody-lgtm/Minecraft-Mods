@@ -14,6 +14,7 @@ public final class EasyStorageExpandedClient {
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.TERMINAL.get(), TerminalScreen::new);
+        event.register(ModMenus.EXTENDER.get(), ExtenderScreen::new);
     }
 
     private EasyStorageExpandedClient() {}

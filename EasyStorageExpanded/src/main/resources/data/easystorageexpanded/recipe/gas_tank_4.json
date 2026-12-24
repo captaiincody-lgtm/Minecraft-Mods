@@ -9,7 +9,7 @@
   "category": "misc",
   "group": "gas_tank",
   "input": "easystorageexpanded:gas_tank_3",
-  "material": "#c:ingots/netherite",
+  "material": "#c:storage_blocks/iron",
   "material_count": 4,
   "result": {
     "id": "easystorageexpanded:gas_tank_4"

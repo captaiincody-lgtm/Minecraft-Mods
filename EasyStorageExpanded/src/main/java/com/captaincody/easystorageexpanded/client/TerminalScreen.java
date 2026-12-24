@@ -1,19 +1,20 @@
 package com.captaincody.easystorageexpanded.client;
 
+import static com.captaincody.easystorageexpanded.client.Ui.*;
 import static com.captaincody.easystorageexpanded.menu.TerminalMenu.*;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 import com.captaincody.easystorageexpanded.block.Station;
 import com.captaincody.easystorageexpanded.block.TerminalBlockEntity;
+import com.captaincody.easystorageexpanded.menu.DriveStats;
 import com.captaincody.easystorageexpanded.menu.TerminalMenu;
 import com.captaincody.easystorageexpanded.net.ModNetwork;
-import com.captaincody.easystorageexpanded.storage.GasSupport;
-import com.captaincody.easystorageexpanded.storage.StoreItem;
 import com.captaincody.easystorageexpanded.storage.StoreType;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,7 +30,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.Resource;
 
@@ -38,25 +38,16 @@ import net.neoforged.neoforge.transfer.resource.Resource;
  * upgrades on the right. It is see-through blue like the block's own screen, and drawn in code.
  */
 public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
-    private static final int PANEL = 0xE00A1626;
-    private static final int WELL = 0x90040A14;
-    private static final int EDGE = 0xFF2F8FE0;
-    private static final int EDGE_DIM = 0xFF1D4A78;
-    private static final int SLOT_FILL = 0xFF10243C;
-    private static final int SLOT_EDGE = 0xFF27527D;
-    private static final int HOVER = 0x6060B8FF;
-    private static final int TEXT = 0xFF8AD0FF;
-    private static final int HINT = 0xFF5C93BF;
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int FLAME = 0xFFFF9A3C;
-
     private static final int TANK_ROWS = 4;
     private static final int TANK_ROW_HEIGHT = 19;
     private static final int TABS_Y = 20;
     private static final int SIDE_RIGHT = WIDTH - 8;
     private static final int SCROLL_X = STORAGE_X + COLUMNS * 18 + 2;
 
-    private record Stored(ItemResource item, ItemStack icon, String name, long amount) {}
+    private record Stored(ItemResource item, ItemStack icon, String name, String mod) {}
+
+    /** From this many kinds on, the list is put in order at most twice a second. */
+    private static final int LARGE = 4000;
 
     // Remembered between openings, until the game closes.
     private static boolean sortByAmount;
@@ -65,7 +56,10 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private EditBox search;
     private Button sortButton;
     private Button clearButton;
+    private final Map<Resource, Stored> known = new HashMap<>();
     private List<Stored> visible = List.of();
+    private int ticks;
+    private int builtTick;
     private int builtVersion = -1;
     private int row;
     private int tankRow;
@@ -82,8 +76,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     protected void init() {
         super.init();
         String typed = this.search == null ? "" : this.search.getValue();
-        this.search = new EditBox(this.font, this.leftPos + STORAGE_X, this.topPos + 7, 126, 13, Component.translatable("gui.easystorageexpanded.search"));
-        this.search.setHint(Component.translatable("gui.easystorageexpanded.search").withColor(HINT));
+        this.search = new EditBox(this.font, this.leftPos + STORAGE_X, this.topPos + 7, 126, 13, tr("search"));
+        this.search.setHint(tr("search").copy().withColor(HINT));
         this.search.setMaxLength(60);
         this.search.setTextColor(WHITE);
         this.search.setValue(typed);
@@ -97,18 +91,21 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             this.builtVersion = -1;
             button.setMessage(this.sortLabel());
         }).pos(this.leftPos + STORAGE_X + 130, this.topPos + 6).size(42, 15)
-                .tooltip(Tooltip.create(Component.translatable("gui.easystorageexpanded.sort"))).build());
+                .tooltip(Tooltip.create(tr("sort"))).build());
         this.clearButton = this.addRenderableWidget(Button.builder(Component.literal("x"), button -> this.press(BUTTON_CLEAR_GRID))
                 .pos(this.leftPos + SIDE_X + 84, this.topPos + STATION_Y + 58).size(12, 12)
-                .tooltip(Tooltip.create(Component.translatable("gui.easystorageexpanded.clear_grid"))).build());
+                .tooltip(Tooltip.create(tr("clear_grid"))).build());
         this.clearButton.visible = false;
+        this.addRenderableWidget(Button.builder(tr("drive"), button -> this.minecraft.setScreen(new CrystalDriveScreen(this)))
+                .pos(this.leftPos + SIDE_X, this.topPos + 5).size(SIDE_RIGHT - SIDE_X, 13)
+                .tooltip(Tooltip.create(tr("drive.open"))).build());
         if (lastStation != null) {
             this.choose(lastStation);
         }
     }
 
     private Component sortLabel() {
-        return Component.translatable(sortByAmount ? "gui.easystorageexpanded.sort.amount" : "gui.easystorageexpanded.sort.name");
+        return tr(sortByAmount ? "sort.amount" : "sort.name");
     }
 
     private void press(int button) {
@@ -127,34 +124,44 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        this.ticks++;
         this.clearButton.visible = this.menu.station() == Station.CRAFTING;
     }
 
     // ---------------------------------------------------------------- the list of stored items
 
+    /** Filters and sorts again when kinds came or went. Amounts alone only matter when sorting by them. */
     private void rebuild() {
-        if (this.builtVersion == this.menu.shownVersion()) {
+        int version = sortByAmount ? this.menu.shownVersion() : this.menu.kindsVersion();
+        boolean asked = this.builtVersion < 0;
+        if (this.builtVersion == version || !asked && this.known.size() > LARGE && this.ticks - this.builtTick < 10) {
             return;
         }
-        this.builtVersion = this.menu.shownVersion();
+        this.builtVersion = version;
+        this.builtTick = this.ticks;
+        Map<Resource, Long> shown = this.menu.shown(StoreType.ITEM);
+        this.known.keySet().retainAll(shown.keySet());
         String query = this.search.getValue().trim().toLowerCase(Locale.ROOT);
         List<Stored> list = new ArrayList<>();
-        for (Map.Entry<Resource, Long> entry : this.menu.shown(StoreType.ITEM).entrySet()) {
-            if (entry.getKey() instanceof ItemResource item) {
+        for (Resource resource : shown.keySet()) {
+            Stored stored = this.known.computeIfAbsent(resource, key -> {
+                ItemResource item = (ItemResource) key;
                 ItemStack icon = item.toStack();
-                String name = icon.getHoverName().getString();
-                String mod = BuiltInRegistries.ITEM.getKey(item.getItem()).getNamespace();
-                boolean matches = query.startsWith("@") ? mod.contains(query.substring(1)) : name.toLowerCase(Locale.ROOT).contains(query);
-                if (matches) {
-                    list.add(new Stored(item, icon, name, entry.getValue()));
-                }
+                return new Stored(item, icon, icon.getHoverName().getString(), BuiltInRegistries.ITEM.getKey(item.getItem()).getNamespace());
+            });
+            if (query.startsWith("@") ? stored.mod().contains(query.substring(1)) : stored.name().toLowerCase(Locale.ROOT).contains(query)) {
+                list.add(stored);
             }
         }
         Comparator<Stored> byName = Comparator.comparing(Stored::name, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(stored -> stored.item().hashCode());
-        list.sort(sortByAmount ? Comparator.comparingLong(Stored::amount).reversed().thenComparing(byName) : byName);
+        list.sort(sortByAmount ? Comparator.comparingLong(this::amount).reversed().thenComparing(byName) : byName);
         this.visible = list;
         this.row = Math.clamp(this.row, 0, this.maxRow());
+    }
+
+    private long amount(Stored stored) {
+        return this.menu.shown(StoreType.ITEM).getOrDefault(stored.item(), 0L);
     }
 
     private int maxRow() {
@@ -190,13 +197,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
 
     private List<Map.Entry<Resource, Long>> tank(int kind) {
         List<Map.Entry<Resource, Long>> list = new ArrayList<>(this.menu.shown(kind).entrySet());
-        list.sort(Comparator.comparing(entry -> tankName(entry.getKey()).getString()));
+        list.sort(Comparator.comparing(entry -> name(entry.getKey()).getString()));
         this.tankRow = Math.clamp(this.tankRow, 0, Math.max(0, list.size() - TANK_ROWS));
         return list;
-    }
-
-    private static Component tankName(Resource resource) {
-        return resource instanceof FluidResource fluid ? fluid.getHoverName() : GasSupport.name(resource);
     }
 
     private boolean overTank(double mouseX, double mouseY) {
@@ -335,22 +338,21 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         this.rebuild();
         int x = this.leftPos;
         int y = this.topPos;
-        graphics.fill(x, y, x + WIDTH, y + HEIGHT, PANEL);
-        graphics.outline(x, y, WIDTH, HEIGHT, EDGE);
+        panel(graphics, x, y, WIDTH, HEIGHT);
         graphics.fill(x + SIDE_X - 5, y + 6, x + SIDE_X - 4, y + HEIGHT - 6, EDGE_DIM);
         graphics.fill(x + SIDE_X, y + PARTS_Y - 16, x + SIDE_RIGHT, y + PARTS_Y - 15, EDGE_DIM);
 
         this.drawStored(graphics, mouseX, mouseY);
         for (Slot slot : this.menu.slots) {
             if (slot.isActive()) {
-                drawSlot(graphics, x + slot.x - 1, y + slot.y - 1, slot.index == 0 ? EDGE : SLOT_EDGE);
+                slot(graphics, x + slot.x - 1, y + slot.y - 1, slot.index == 0 ? EDGE : SLOT_EDGE);
             }
         }
         this.drawTabs(graphics, mouseX, mouseY);
         this.drawStation(graphics, mouseX, mouseY);
 
-        graphics.text(this.font, Component.translatable("gui.easystorageexpanded.crystal"), x + SIDE_X, y + PARTS_Y - 11, TEXT, false);
-        Component upgrades = Component.translatable("gui.easystorageexpanded.upgrades");
+        graphics.text(this.font, tr("crystal"), x + SIDE_X, y + PARTS_Y - 11, TEXT, false);
+        Component upgrades = tr("upgrades");
         graphics.text(this.font, upgrades, x + SIDE_RIGHT - this.font.width(upgrades), y + PARTS_Y - 11, TEXT, false);
         this.drawCapacity(graphics);
     }
@@ -362,13 +364,13 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         for (int i = 0; i < ROWS * COLUMNS; i++) {
             int slotX = x + i % COLUMNS * 18;
             int slotY = y + i / COLUMNS * 18;
-            drawSlot(graphics, slotX - 1, slotY - 1, SLOT_EDGE);
+            slot(graphics, slotX - 1, slotY - 1, SLOT_EDGE);
             int index = this.row * COLUMNS + i;
             if (index < this.visible.size()) {
                 Stored stored = this.visible.get(index);
                 graphics.item(stored.icon(), slotX, slotY);
                 graphics.itemDecorations(this.font, stored.icon(), slotX, slotY, "");
-                drawAmount(graphics, shortNumber(stored.amount()), slotX + 16, slotY + 16);
+                drawAmount(graphics, shortNumber(this.amount(stored)), slotX + 16, slotY + 16);
                 if (stored == hovered) {
                     graphics.fill(slotX, slotY, slotX + 16, slotY + 16, HOVER);
                 }
@@ -382,9 +384,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             int thumb = y - 1 + (height - 14) * this.row / this.maxRow();
             graphics.fill(barX, thumb, barX + 5, thumb + 14, EDGE);
         }
-        if (this.menu.parts().getItem(TerminalBlockEntity.CRYSTAL_SLOT).isEmpty()) {
+        if (this.menu.crystalSum().maxTypes() == 0) {
             graphics.fill(x - 1, y + 43, x + COLUMNS * 18 - 1, y + 62, PANEL);
-            graphics.centeredText(this.font, Component.translatable("gui.easystorageexpanded.no_crystal"), x + COLUMNS * 9, y + 48, TEXT);
+            graphics.centeredText(this.font, tr("no_crystal"), x + COLUMNS * 9, y + 48, TEXT);
         }
     }
 
@@ -418,7 +420,6 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             }
             x += 18;
         }
-        graphics.text(this.font, this.title, this.leftPos + SIDE_X, this.topPos + 8, TEXT, false);
     }
 
     private void drawStation(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -426,7 +427,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         int y = this.topPos + STATION_Y;
         Station station = this.menu.station();
         if (station == null) {
-            graphics.textWithWordWrap(this.font, Component.translatable("gui.easystorageexpanded.no_upgrades"), x, y + 2, SIDE_RIGHT - SIDE_X, HINT, false);
+            graphics.textWithWordWrap(this.font, tr("no_upgrades"), x, y + 2, SIDE_RIGHT - SIDE_X, HINT, false);
             return;
         }
         graphics.text(this.font, station.title(), x, y + 2, TEXT, false);
@@ -440,9 +441,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
                 int height = Math.max(1, 12 * flame / 100);
                 graphics.fill(x + 17, y + 46 - height, x + 27, y + 46, FLAME);
             }
-            graphics.text(this.font, Component.translatable("gui.easystorageexpanded.fuel"), x + 34, y + 54, HINT, false);
+            graphics.text(this.font, tr("fuel"), x + 34, y + 54, HINT, false);
             int speed = TerminalBlockEntity.count(this.menu.parts(), station);
-            graphics.textWithWordWrap(this.font, Component.translatable("gui.easystorageexpanded.cook_hint", speed), x, y + 72, SIDE_RIGHT - SIDE_X, HINT, false);
+            graphics.textWithWordWrap(this.font, tr("cook_hint", speed), x, y + 72, SIDE_RIGHT - SIDE_X, HINT, false);
         } else {
             this.drawTank(graphics, x, y + 12, this.tankKind(), mouseX, mouseY);
         }
@@ -453,7 +454,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         int width = SIDE_RIGHT - SIDE_X;
         graphics.fill(x, y, x + width, y + TANK_ROWS * TANK_ROW_HEIGHT, WELL);
         if (list.isEmpty()) {
-            graphics.textWithWordWrap(this.font, Component.translatable("gui.easystorageexpanded.tank_empty"), x + 4, y + 5, width - 8, HINT, false);
+            graphics.textWithWordWrap(this.font, tr("tank_empty"), x + 4, y + 5, width - 8, HINT, false);
         }
         Map.Entry<Resource, Long> hovered = this.tankUnder(mouseX, mouseY);
         for (int i = 0; i < TANK_ROWS && this.tankRow + i < list.size(); i++) {
@@ -462,30 +463,43 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             if (hovered != null && hovered.getKey().equals(entry.getKey())) {
                 graphics.fill(x, rowY, x + width, rowY + TANK_ROW_HEIGHT - 1, HOVER);
             }
-            if (entry.getKey() instanceof FluidResource fluid) {
-                graphics.fakeItem(new ItemStack(fluid.getFluid().getBucket()), x + 1, rowY + 1);
-            } else {
-                graphics.fill(x + 3, rowY + 3, x + 15, rowY + 15, GasSupport.color(entry.getKey()));
-                graphics.outline(x + 2, rowY + 2, 14, 14, SLOT_EDGE);
-            }
-            graphics.text(this.font, this.font.plainSubstrByWidth(tankName(entry.getKey()).getString(), width - 22), x + 20, rowY + 1, WHITE, false);
+            icon(graphics, entry.getKey(), x + 1, rowY + 1);
+            graphics.text(this.font, this.font.plainSubstrByWidth(name(entry.getKey()).getString(), width - 22), x + 20, rowY + 1, WHITE, false);
             graphics.text(this.font, buckets(entry.getValue()), x + 20, rowY + 10, TEXT, false);
         }
     }
 
-    /** How many of the crystal's item types are in use, as a bar with numbers. */
+    /** Kinds in use, how much of each fits, and how full it all is. Crystals in extenders count too. */
     private void drawCapacity(GuiGraphicsExtractor graphics) {
-        if (!(this.menu.parts().getItem(TerminalBlockEntity.CRYSTAL_SLOT).getItem() instanceof StoreItem crystal)) {
+        DriveStats.Sum sum = this.menu.crystalSum();
+        if (sum.maxTypes() == 0) {
             return;
         }
-        int used = this.menu.shown(StoreType.ITEM).size();
-        int max = StoreType.maxTypes(StoreType.ITEM, crystal.tier());
         int x = this.leftPos + SIDE_X;
-        int y = this.topPos + PARTS_Y + 42;
+        int y = this.topPos + PARTS_Y + 39;
         int width = SIDE_RIGHT - SIDE_X;
-        graphics.text(this.font, Component.translatable("gui.easystorageexpanded.types", used, max), x, y, TEXT, false);
-        graphics.fill(x, y + 11, x + width, y + 15, WELL);
-        graphics.fill(x, y + 11, x + Math.min(width, (used * width + max - 1) / max), y + 15, used >= max ? FLAME : EDGE);
+        fitted(graphics, this.font, tr("types", exact(sum.types()), exact(sum.maxTypes())), x, y, width, TEXT);
+        bar(graphics, x, y + 9, width, 3, (double) sum.types() / sum.maxTypes());
+        fitted(graphics, this.font, tr("each", stacks(sum.unitsPerType())), x, y + 15, width, TEXT);
+        Component full = tr("full", percent(sum.fullness()));
+        fitted(graphics, this.font, full, x, y + 25, width, TEXT);
+        bar(graphics, x, y + 34, width, 3, sum.fullness());
+    }
+
+    /** The most of one item that fits in all crystals together. */
+    private long capacity(ItemResource item) {
+        long capacity = 0;
+        for (DriveStats.Drive drive : this.menu.drives()) {
+            if (drive.kind() == StoreType.ITEM) {
+                capacity += StoreType.ITEMS.capacity(item, drive.tier());
+            }
+        }
+        return capacity;
+    }
+
+    /** Exact up to a million, shortened above. */
+    static String stacks(long stacks) {
+        return stacks < 1_000_000 ? exact(stacks) : shortNumber(stacks);
     }
 
     @Override
@@ -504,23 +518,18 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         Map.Entry<Resource, Long> tank = this.tankUnder(mouseX, mouseY);
         if (stored != null) {
             List<Component> lines = new ArrayList<>(this.getTooltipFromContainerItem(stored.icon()));
-            lines.add(Component.translatable("gui.easystorageexpanded.stored", String.format("%,d", stored.amount())).withColor(TEXT));
+            lines.add(tr("stored", exact(this.amount(stored)), exact(this.capacity(stored.item()))).copy().withColor(TEXT));
             graphics.setTooltipForNextFrame(this.font, lines, stored.icon().getTooltipImage(), stored.icon(), mouseX, mouseY);
         } else if (tab != null) {
             graphics.setTooltipForNextFrame(this.font, tab.title(), mouseX, mouseY);
         } else if (tank != null) {
-            graphics.setComponentTooltipForNextFrame(this.font, List.of(tankName(tank.getKey()),
-                    Component.literal(String.format("%,d mB", tank.getValue())).withColor(TEXT),
-                    Component.translatable("gui.easystorageexpanded.tank_hint").withColor(HINT)), mouseX, mouseY);
+            graphics.setComponentTooltipForNextFrame(this.font, List.of(name(tank.getKey()),
+                    Component.literal(exact(tank.getValue()) + " mB").withColor(TEXT),
+                    tr("tank_hint").copy().withColor(HINT)), mouseX, mouseY);
         }
     }
 
     // ---------------------------------------------------------------- helpers
-
-    private static void drawSlot(GuiGraphicsExtractor graphics, int x, int y, int edge) {
-        graphics.fill(x, y, x + 18, y + 18, edge);
-        graphics.fill(x + 1, y + 1, x + 17, y + 17, SLOT_FILL);
-    }
 
     /** An arrow whose shaft fills up from the left. */
     private static void drawArrow(GuiGraphicsExtractor graphics, int x, int y, int length, int percent) {
@@ -529,24 +538,5 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         for (int i = 0; i < 4; i++) {
             graphics.fill(x + length - 4 + i, y + i, x + length - 3 + i, y + 8 - i, percent >= 100 ? EDGE : EDGE_DIM);
         }
-    }
-
-    static String shortNumber(long amount) {
-        if (amount < 1000) {
-            return Long.toString(amount);
-        }
-        String[] units = {"K", "M", "B", "T"};
-        double value = amount;
-        int unit = -1;
-        while (value >= 1000 && unit < units.length - 1) {
-            value /= 1000;
-            unit++;
-        }
-        // Round down, so 9,999 never looks like more than there is.
-        return value < 10 ? String.format(Locale.ROOT, "%.1f%s", Math.floor(value * 10) / 10, units[unit]) : (long) value + units[unit];
-    }
-
-    private static String buckets(long millibuckets) {
-        return millibuckets < 1000 ? millibuckets + " mB" : shortNumber(millibuckets / 1000) + " B";
     }
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "storage_crystal",
+  "input": "easystorageexpanded:storage_crystal_9",
+  "material": "#c:ingots/netherite",
+  "material_count": 4,
+  "result": {
+    "id": "easystorageexpanded:storage_crystal_10"
+  }
+}

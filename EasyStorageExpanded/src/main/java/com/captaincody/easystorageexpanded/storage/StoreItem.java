@@ -37,6 +37,11 @@ public class StoreItem extends Item {
         return stack.getItem() instanceof StoreItem item && item.kind == kind;
     }
 
+    /** The upgrade a crystal or tank needs next, or null for the top tier and anything else. */
+    public static StoreType.Upgrade nextUpgrade(ItemStack stack) {
+        return stack.getItem() instanceof StoreItem item ? StoreType.nextUpgrade(item.tier) : null;
+    }
+
     /** Opens the contents of a crystal or tank, giving a new one its own save entry. Null if the stack isn't one. */
     @SuppressWarnings("unchecked")
     public static <T extends Resource> ResourceStore<T> open(MinecraftServer server, ItemStack stack) {
@@ -68,12 +73,13 @@ public class StoreItem extends Item {
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         String key = "tooltip.easystorageexpanded." + (this.kind == StoreType.ITEM ? "crystal" : this.kind == StoreType.FLUID ? "fluid" : "gas");
-        lines.accept(Component.translatable(key, StoreType.maxTypes(this.kind, this.tier),
+        String kinds = String.format("%,d", StoreType.maxTypes(this.kind, this.tier));
+        lines.accept(Component.translatable(key, kinds,
                 String.format("%,d", StoreType.unitsPerType(this.kind, this.tier))).withStyle(ChatFormatting.GRAY));
         ModDataComponents.Summary summary = stack.get(ModDataComponents.SUMMARY.get());
         if (summary != null) {
             long amount = this.kind == StoreType.ITEM ? summary.amount() : summary.amount() / 1000;
-            lines.accept(Component.translatable(key + ".used", summary.types(), StoreType.maxTypes(this.kind, this.tier),
+            lines.accept(Component.translatable(key + ".used", String.format("%,d", summary.types()), kinds,
                     String.format("%,d", amount)).withStyle(ChatFormatting.AQUA));
         }
     }

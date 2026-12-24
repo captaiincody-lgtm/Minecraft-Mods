@@ -2,9 +2,12 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "easystorageexpanded:block/frame",
-    "front": "easystorageexpanded:block/holder_front",
-    "side": "easystorageexpanded:block/holder_side",
-    "top": "easystorageexpanded:block/holder_top",
+    "frame": "easystorageexpanded:block/frame",
+    "body": "easystorageexpanded:block/table_body",
+    "top": "easystorageexpanded:block/table_top",
+    "edge": "easystorageexpanded:block/table_edge",
+    "sockets": "easystorageexpanded:block/table_sockets",
+    "socket": "easystorageexpanded:block/socket_top",
     "crystal": {
       "sprite": "easystorageexpanded:block/crystal_4",
       "force_translucent": true
@@ -13,44 +16,105 @@
   "elements": [
     {
       "from": [
-        4,
+        1,
         0,
-        3
+        2
       ],
       "to": [
         16,
-        9,
-        13
+        5,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "#sockets"
         },
         "south": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "up": {
-          "texture": "#top"
+          "texture": "#body"
         },
         "down": {
-          "texture": "#side"
+          "texture": "#body"
         }
       }
     },
     {
       "from": [
-        9.25,
-        8.5,
+        0,
+        5,
+        1
+      ],
+      "to": [
+        16,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        8.75,
         7.25
       ],
       "to": [
-        10.75,
+        8.75,
         10,
         8.75
       ],
@@ -76,8 +140,8 @@
       },
       "rotation": {
         "origin": [
-          10,
           8,
+          9,
           8
         ],
         "axis": "y",
@@ -86,12 +150,12 @@
     },
     {
       "from": [
-        8.5,
+        6.5,
         10,
         6.5
       ],
       "to": [
-        11.5,
+        9.5,
         14,
         9.5
       ],
@@ -117,8 +181,8 @@
       },
       "rotation": {
         "origin": [
-          10,
           8,
+          9,
           8
         ],
         "axis": "y",
@@ -127,12 +191,12 @@
     },
     {
       "from": [
-        9.25,
+        7.25,
         14,
         7.25
       ],
       "to": [
-        10.75,
+        8.75,
         15.5,
         8.75
       ],
@@ -158,8 +222,8 @@
       },
       "rotation": {
         "origin": [
-          10,
           8,
+          9,
           8
         ],
         "axis": "y",

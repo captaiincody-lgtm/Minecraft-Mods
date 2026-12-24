@@ -1,0 +1,24 @@
+name: Scratch play
+on: { push: { branches: ['claude/project-thread-n2bs9x'] } }
+permissions: { contents: read }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: EasyStorageExpanded } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '25', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare
+        run: |
+          sed -i "s/^            client()/            client()\n            programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565', '--width', '1280', '--height', '720'/" build.gradle; grep -A2 'client()' build.gradle
+          D=src/main/java/com/captaincody/easystorageexpanded/selftest; mkdir -p $D; cp ../.github/scratch/*.java $D/
+          set +e
+          (sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*google* /etc/apt/sources.list.d/azure*; P="xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 mesa-vulkan-drivers"
+           for n in 1 2 3; do date; sudo timeout 60 apt-get -o Acquire::http::Timeout=10 -o Acquire::Retries=1 update 2>&1 | tail -4; date; sudo timeout 100 apt-get -o Acquire::http::Timeout=10 install -y --no-install-recommends $P 2>&1 | tail -4; which xdotool && which import && break; done) > /tmp/apt.log 2>&1 &
+          ./gradlew classes; r=$?; wait; cat /tmp/apt.log
+          javap -cp "$(find ~/.gradle -name 'jei-*.jar' | tr '\n' ':')" 'mezz.jei.api.gui.builder.IClickableIngredientFactory$IBuilder'; exit $r
+      - name: Play
+        run: bash ../.github/scratch/play.sh

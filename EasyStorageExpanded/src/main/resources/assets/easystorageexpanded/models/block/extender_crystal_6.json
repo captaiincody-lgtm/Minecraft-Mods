@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "particle": "easystorageexpanded:block/extender_crystal",
+    "crystal": "easystorageexpanded:block/extender_crystal"
+  },
+  "elements": [
+    {
+      "from": [
+        12.2,
+        2,
+        -0.6
+      ],
+      "to": [
+        13.8,
+        4,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crystal"
+        },
+        "east": {
+          "texture": "#crystal"
+        },
+        "west": {
+          "texture": "#crystal"
+        },
+        "up": {
+          "texture": "#crystal"
+        },
+        "down": {
+          "texture": "#crystal"
+        }
+      },
+      "light_emission": 12,
+      "shade": false
+    }
+  ]
+}

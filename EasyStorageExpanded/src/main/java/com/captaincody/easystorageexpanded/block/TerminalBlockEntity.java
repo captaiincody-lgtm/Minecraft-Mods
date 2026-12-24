@@ -1,14 +1,22 @@
 package com.captaincody.easystorageexpanded.block;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.captaincody.easystorageexpanded.registry.ModBlocks;
+import com.captaincody.easystorageexpanded.storage.CombinedStore;
+import com.captaincody.easystorageexpanded.storage.OpenStores;
 import com.captaincody.easystorageexpanded.storage.ResourceStore;
+import com.captaincody.easystorageexpanded.storage.Storage;
 import com.captaincody.easystorageexpanded.storage.StoreItem;
 import com.captaincody.easystorageexpanded.storage.StoreType;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
@@ -26,7 +34,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.Resource;
 
-/** Holds the crystal and the upgrades. What is stored belongs to the crystal and the tanks, not to this block. */
+/** Holds the crystal and the upgrades, and joins the crystals of touching extenders. What is stored belongs to the crystal and the tanks, not to this block. */
 public class TerminalBlockEntity extends BlockEntity {
     public static final int CRYSTAL_SLOT = 0;
     public static final int UPGRADE_START = 1;
@@ -41,13 +49,13 @@ public class TerminalBlockEntity extends BlockEntity {
 
         @Override
         public ItemStack removeItem(int slot, int count) {
-            TerminalBlockEntity.this.updateSummaries();
+            TerminalBlockEntity.this.open.summarize();
             return super.removeItem(slot, count);
         }
 
         @Override
         public ItemStack removeItemNoUpdate(int slot) {
-            TerminalBlockEntity.this.updateSummaries();
+            TerminalBlockEntity.this.open.summarize();
             return super.removeItemNoUpdate(slot);
         }
 
@@ -64,9 +72,16 @@ public class TerminalBlockEntity extends BlockEntity {
     };
     private final Map<Station, CookStation> cooking = new EnumMap<>(Station.class);
 
-    /** The open contents of the crystal and tanks, by kind. Only on the server. */
-    private final ResourceStore<?>[] stores = new ResourceStore<?>[StoreType.KINDS];
-    private final long[] summarized = {-1, -1, -1};
+    /** A crystal that belongs to this terminal: its own at place 0, then those in extenders, 9 to each. */
+    public record Held(ResourceStore<ItemResource> store, int place) {}
+
+    // All of these are only used on the server.
+    private final OpenStores open = new OpenStores(this.parts, PARTS);
+    private List<Held> crystals = List.of();
+    private List<BlockPos> extenders = List.of();
+    private Storage<ItemResource> items;
+    private ResourceStore<?> fluidTank;
+    private ResourceStore<?> gasTank;
     private boolean ready;
 
     public TerminalBlockEntity(BlockPos pos, BlockState state) {
@@ -135,7 +150,11 @@ public class TerminalBlockEntity extends BlockEntity {
         if (!(this.level instanceof ServerLevel server) || !this.ready) {
             return;
         }
-        this.openStores(server);
+        this.open.open(server.getServer());
+        this.refreshNetwork();
+        if (this.tanksChanged()) {
+            this.tellPipes(server);
+        }
         // Items left in a furnace that was taken out go to the crystal, or drop.
         for (Map.Entry<Station, CookStation> entry : this.cooking.entrySet()) {
             SimpleContainer items = entry.getValue().items();
@@ -147,80 +166,138 @@ public class TerminalBlockEntity extends BlockEntity {
         }
     }
 
-    private void openStores(ServerLevel server) {
-        ResourceStore<?>[] now = new ResourceStore<?>[StoreType.KINDS];
-        for (int i = 0; i < PARTS; i++) {
-            ItemStack stack = this.parts.getItem(i);
-            if (stack.getItem() instanceof StoreItem item && now[item.kind()] == null) {
-                now[item.kind()] = StoreItem.open(server.getServer(), stack);
+    /** Notes which tanks are in, and says whether that is different from before. */
+    private boolean tanksChanged() {
+        ResourceStore<?> fluid = this.tank(StoreType.FLUID);
+        ResourceStore<?> gas = this.tank(StoreType.GAS);
+        boolean changed = fluid != this.fluidTank || gas != this.gasTank;
+        this.fluidTank = fluid;
+        this.gasTank = gas;
+        return changed;
+    }
+
+    private ResourceStore<?> tank(int kind) {
+        for (int i = UPGRADE_START; i < PARTS; i++) {
+            ResourceStore<?> store = this.open.get(i);
+            if (store != null && store.type().kind() == kind) {
+                return store;
             }
         }
-        boolean changed = false;
-        for (int kind = 0; kind < now.length; kind++) {
-            if (now[kind] != this.stores[kind]) {
-                this.stores[kind] = now[kind];
-                this.summarized[kind] = -1;
-                changed = true;
+        return null;
+    }
+
+    private BlockPos otherHalf() {
+        return this.worldPosition.relative(TerminalBlock.directionToOtherHalf(this.getBlockState()));
+    }
+
+    /**
+     * Finds the extenders touching either half and joins their crystals to this terminal's. It runs every tick and whenever
+     * a crystal moves, and does nothing more when all is as it was.
+     */
+    void refreshNetwork() {
+        if (!(this.level instanceof ServerLevel server) || !this.ready || !this.getBlockState().hasProperty(TerminalBlock.PART)) {
+            return;
+        }
+        List<BlockPos> touching = new ArrayList<>();
+        List<Held> held = new ArrayList<>();
+        Set<ResourceStore<?>> seen = new HashSet<>();
+        if (this.open.get(CRYSTAL_SLOT) != null) {
+            this.hold(held, seen, this.open.get(CRYSTAL_SLOT), 0);
+        }
+        for (BlockPos half : List.of(this.worldPosition, this.otherHalf())) {
+            for (Direction direction : Direction.values()) {
+                BlockPos next = half.relative(direction);
+                if (server.isLoaded(next) && !touching.contains(next) && server.getBlockState(next).is(ModBlocks.EXTENDER.get())
+                        && server.getBlockEntity(next) instanceof ExtenderBlockEntity extender) {
+                    for (int i = 0; i < ExtenderBlockEntity.CRYSTALS; i++) {
+                        this.hold(held, seen, extender.crystal(i), 1 + touching.size() * ExtenderBlockEntity.CRYSTALS + i);
+                    }
+                    touching.add(next);
+                }
             }
         }
-        BlockState state = this.getBlockState();
-        BlockPos other = this.worldPosition.relative(TerminalBlock.directionToOtherHalf(state));
-        if (changed) {
-            // Pipes hold on to what they found here, so tell them to look again.
-            server.invalidateCapabilities(this.worldPosition);
-            server.invalidateCapabilities(other);
+        if (!held.equals(this.crystals) || !touching.equals(this.extenders)) {
+            Set<BlockPos> changed = new HashSet<>(this.extenders);
+            changed.addAll(touching);
+            this.crystals = List.copyOf(held);
+            this.extenders = List.copyOf(touching);
+            this.items = held.isEmpty() ? null : new CombinedStore<>(held.stream().map(Held::store).toList());
+            changed.forEach(server::invalidateCapabilities);
+            this.tellPipes(server);
         }
-        int tier = this.parts.getItem(CRYSTAL_SLOT).getItem() instanceof StoreItem crystal ? crystal.tier() : 0;
-        if (state.getValue(TerminalBlock.CRYSTAL) != tier) {
-            server.setBlock(this.worldPosition, state.setValue(TerminalBlock.CRYSTAL, tier), Block.UPDATE_ALL);
-            BlockState otherState = server.getBlockState(other);
-            if (otherState.is(state.getBlock())) {
-                server.setBlock(other, otherState.setValue(TerminalBlock.CRYSTAL, tier), Block.UPDATE_ALL);
-            }
+        this.showState(server);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void hold(List<Held> held, Set<ResourceStore<?>> seen, ResourceStore<?> store, int place) {
+        // Copies of one crystal (from creative mode) share their contents, so count them once.
+        if (store != null && seen.add(store)) {
+            held.add(new Held((ResourceStore<ItemResource>) store, place));
         }
     }
 
-    private void updateSummaries() {
-        for (int i = 0; i < PARTS; i++) {
-            ItemStack stack = this.parts.getItem(i);
-            if (stack.getItem() instanceof StoreItem item) {
-                ResourceStore<?> store = this.stores[item.kind()];
-                if (store != null && store.version() != this.summarized[item.kind()]) {
-                    this.summarized[item.kind()] = store.version();
-                    StoreItem.updateSummary(stack, store);
-                    this.setChanged();
-                }
+    /** Pipes hold on to what they found, so tell them to look again. */
+    private void tellPipes(ServerLevel server) {
+        server.invalidateCapabilities(this.worldPosition);
+        server.invalidateCapabilities(this.otherHalf());
+        this.extenders.forEach(server::invalidateCapabilities);
+    }
+
+    /** Both halves show the crystal, and the screen is on while there is any storage. */
+    private void showState(ServerLevel server) {
+        int tier = this.parts.getItem(CRYSTAL_SLOT).getItem() instanceof StoreItem crystal ? crystal.tier() : 0;
+        boolean on = !this.crystals.isEmpty();
+        BlockPos other = this.otherHalf();
+        for (BlockPos half : List.of(this.worldPosition, other)) {
+            BlockState state = server.getBlockState(half);
+            if (state.is(ModBlocks.TERMINAL.get()) && (state.getValue(TerminalBlock.CRYSTAL) != tier || state.getValue(TerminalBlock.LIT) != on)) {
+                server.setBlock(half, state.setValue(TerminalBlock.CRYSTAL, tier).setValue(TerminalBlock.LIT, on), Block.UPDATE_ALL);
             }
         }
     }
 
     // ---------------------------------------------------------------- contents (null without a crystal or tank)
 
-    @SuppressWarnings("unchecked")
-    private <T extends Resource> ResourceStore<T> contents(int kind) {
-        // A pipe may ask before the first tick after loading.
+    /** A pipe may ask before the first tick after loading. */
+    private void prepare() {
         if (!this.ready && this.level instanceof ServerLevel server) {
             this.ready = true;
-            this.openStores(server);
+            this.open.open(server.getServer());
+            this.tanksChanged();
+            this.refreshNetwork();
         }
-        return (ResourceStore<T>) this.stores[kind];
     }
 
-    public ResourceStore<ItemResource> items() {
-        return this.contents(StoreType.ITEM);
+    /** The items in the terminal's crystal and in all touching extenders. */
+    public Storage<ItemResource> items() {
+        this.prepare();
+        return this.items;
     }
 
-    public ResourceStore<FluidResource> fluids() {
-        return this.contents(StoreType.FLUID);
+    @SuppressWarnings("unchecked")
+    public Storage<FluidResource> fluids() {
+        this.prepare();
+        return (Storage<FluidResource>) this.fluidTank;
     }
 
-    public ResourceStore<Resource> gases() {
-        return this.contents(StoreType.GAS);
+    @SuppressWarnings("unchecked")
+    public Storage<Resource> gases() {
+        this.prepare();
+        return (Storage<Resource>) this.gasTank;
+    }
+
+    public List<Held> crystals() {
+        this.prepare();
+        return this.crystals;
+    }
+
+    public int extenderCount() {
+        return this.extenders.size();
     }
 
     /** Moves as much of the stack as fits into the crystal, shrinking it. Returns how many went in. */
     public int store(ItemStack stack) {
-        ResourceStore<ItemResource> items = this.items();
+        Storage<ItemResource> items = this.items();
         if (items == null || stack.isEmpty()) {
             return 0;
         }
@@ -239,15 +316,16 @@ public class TerminalBlockEntity extends BlockEntity {
     // ---------------------------------------------------------------- ticking
 
     void serverTick(ServerLevel level) {
-        this.contents(StoreType.ITEM);
+        this.prepare();
+        this.refreshNetwork();
         for (Map.Entry<Station, CookStation> entry : this.cooking.entrySet()) {
             int installed = count(this.parts, entry.getKey());
             if (installed > 0) {
                 entry.getValue().tick(level, this, installed);
             }
         }
-        if (level.getGameTime() % 10 == 0) {
-            this.updateSummaries();
+        if (level.getGameTime() % 10 == 0 && this.open.summarize()) {
+            this.setChanged();
         }
     }
 
@@ -267,9 +345,13 @@ public class TerminalBlockEntity extends BlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (this.level instanceof ServerLevel server) {
-            this.updateSummaries();
+            this.prepare();
+            this.open.summarize();
             this.ready = false;
             Containers.dropContents(server, pos, this.parts);
+            this.parts.getItems().replaceAll(stack -> ItemStack.EMPTY);
+            this.open.close();
+            this.extenders.forEach(server::invalidateCapabilities);
             for (CookStation station : this.cooking.values()) {
                 Containers.dropContents(server, pos, station.items());
                 int points = station.takeExperience();

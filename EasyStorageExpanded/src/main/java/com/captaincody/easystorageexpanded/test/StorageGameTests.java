@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 
 import com.captaincody.easystorageexpanded.EasyStorageExpanded;
 import com.captaincody.easystorageexpanded.block.CookStation;
+import com.captaincody.easystorageexpanded.block.ExtenderBlock;
+import com.captaincody.easystorageexpanded.block.ExtenderBlockEntity;
 import com.captaincody.easystorageexpanded.block.Station;
 import com.captaincody.easystorageexpanded.block.TerminalBlock;
 import com.captaincody.easystorageexpanded.block.TerminalBlockEntity;
@@ -16,6 +18,8 @@ import com.captaincody.easystorageexpanded.registry.ModDataComponents;
 import com.captaincody.easystorageexpanded.registry.ModItems;
 import com.captaincody.easystorageexpanded.storage.GasSupport;
 import com.captaincody.easystorageexpanded.storage.ResourceStore;
+import com.captaincody.easystorageexpanded.storage.Storage;
+import com.captaincody.easystorageexpanded.storage.StoreItem;
 import com.captaincody.easystorageexpanded.storage.StoreType;
 
 import net.minecraft.core.BlockPos;
@@ -73,6 +77,10 @@ public final class StorageGameTests {
         TESTS.register("clicks", () -> StorageGameTests::clicks);
         TESTS.register("fluids", () -> StorageGameTests::fluids);
         TESTS.register("breaking", () -> StorageGameTests::breaking);
+        TESTS.register("extender_joins", () -> StorageGameTests::extenderJoins);
+        TESTS.register("extender_sides", () -> StorageGameTests::extenderSides);
+        TESTS.register("extender_upgrades", () -> StorageGameTests::extenderUpgrades);
+        TESTS.register("statistics", () -> StorageGameTests::statistics);
         TESTS.register("recipes", () -> StorageGameTests::recipes);
         if (GasSupport.isLoaded()) {
             TESTS.register("gases", () -> StorageGameTests::gases);
@@ -140,7 +148,7 @@ public final class StorageGameTests {
     }
 
     private static void abortedTransfer(GameTestHelper test) {
-        ResourceStore<ItemResource> items = placeWithCrystal(test).items();
+        Storage<ItemResource> items = placeWithCrystal(test).items();
         ItemResource stone = ItemResource.of(Items.STONE);
         ItemResource dirt = ItemResource.of(Items.DIRT);
         items.insertNow(stone, 10);
@@ -174,10 +182,10 @@ public final class StorageGameTests {
         ItemStack crystal = terminal.parts().removeItem(0, 1);
         test.assertTrue(terminal.items() == null, "storage is gone with the crystal");
         test.assertTrue(crystal.get(ModDataComponents.SUMMARY.get()).types() == 2, "the crystal says what it holds");
-        Item[] materials = {Items.GOLD_BLOCK, Items.EMERALD_BLOCK, Items.NETHERITE_INGOT, Items.NETHER_STAR};
         for (int tier = 2; tier <= StoreType.MAX_TIER; tier++) {
-            Item material = materials[tier - 2];
-            int count = tier == 5 ? 1 : 4;
+            StoreType.Upgrade upgrade = StoreType.nextUpgrade(tier - 1);
+            Item material = upgrade.example();
+            int count = upgrade.count();
             List<ItemStack> grid = new java.util.ArrayList<>(List.of(crystal));
             for (int i = 1; i < 9; i++) {
                 grid.add(i <= count ? new ItemStack(material) : ItemStack.EMPTY);
@@ -190,8 +198,10 @@ public final class StorageGameTests {
         test.assertTrue(terminal.install(crystal), "the upgraded crystal goes back in");
         equal(test, stored(terminal, Items.STONE), 256, "stone kept");
         equal(test, terminal.items().amountOf(named(1)), 3, "named paper kept");
-        equal(test, terminal.items().insertNow(ItemResource.of(Items.STONE), 2_000_000), 16384 * 64 - 256, "much more fits");
-        equal(test, test.getLevel().getBlockState(test.absolutePos(HOLDER)).getValue(TerminalBlock.CRYSTAL), 5, "the holder shows the crystal");
+        equal(test, terminal.items().insertNow(ItemResource.of(Items.STONE), Integer.MAX_VALUE), Integer.MAX_VALUE, "2 billion stone go in at once");
+        equal(test, terminal.items().capacityOf(ItemResource.of(Items.STONE)), 4_294_967_296L * 64, "room for stone at the top tier");
+        equal(test, terminal.items().maxTypes(), 65_536, "kinds at the top tier");
+        equal(test, test.getLevel().getBlockState(test.absolutePos(HOLDER)).getValue(TerminalBlock.CRYSTAL), StoreType.MAX_TIER, "the holder shows the crystal");
         test.succeed();
     }
 
@@ -336,11 +346,132 @@ public final class StorageGameTests {
         });
     }
 
+    private static ExtenderBlockEntity extend(GameTestHelper test, BlockPos pos) {
+        test.setBlock(pos, ModBlocks.EXTENDER.get());
+        return test.getBlockEntity(pos, ExtenderBlockEntity.class);
+    }
+
+    private static ItemStack crystal(int tier) {
+        return new ItemStack(ModItems.CRYSTALS.get(tier - 1).get());
+    }
+
+    /** Items spill over into the extender's crystal, come back out, and leave with it. */
+    private static void extenderJoins(GameTestHelper test) {
+        TerminalBlockEntity terminal = placeWithCrystal(test);
+        ItemResource stone = ItemResource.of(Items.STONE);
+        ExtenderBlockEntity extender = extend(test, HOLDER.above());
+        test.assertTrue(extender.install(crystal(2)), "crystal goes into the extender");
+        test.runAfterDelay(3, () -> {
+            equal(test, terminal.items().maxTypes(), 64 + 128, "kinds of both crystals");
+            equal(test, terminal.items().insertNow(stone, 5000), 256 + 32 * 64, "stone fills both crystals");
+            equal(test, terminal.items().types(), 2, "it takes a place in each");
+            equal(test, extender.crystal(0).amountOf(stone), 32 * 64, "stone in the extender");
+            equal(test, terminal.items().extractNow(stone, 100), 100, "take some");
+            equal(test, extender.crystal(0).amountOf(stone), 32 * 64 - 100, "the extender's is used first");
+            ResourceHandler<ItemResource> pipe = test.getLevel().getCapability(Capabilities.Item.BLOCK, test.absolutePos(HOLDER.above()), Direction.UP);
+            try (Transaction transaction = Transaction.openRoot()) {
+                long seen = 0;
+                for (int i = 0; i < pipe.size(); i++) {
+                    seen += pipe.getAmountAsLong(i);
+                }
+                equal(test, seen, 256 + 32 * 64 - 100, "a pipe on the extender sees everything");
+                equal(test, pipe.extract(stone, 5000, transaction), 256 + 32 * 64 - 100, "and can take it");
+            }
+            equal(test, terminal.items().amountOf(stone), 256 + 32 * 64 - 100, "undone transfer");
+            test.assertTrue(test.getLevel().getBlockState(test.absolutePos(HOLDER.above())).getValue(ExtenderBlock.FILLED.get(0)), "the socket shows the crystal");
+
+            ItemStack own = terminal.parts().removeItem(TerminalBlockEntity.CRYSTAL_SLOT, 1);
+            equal(test, terminal.items().amountOf(stone), 32 * 64 - 100, "the extender works without a crystal in the holder");
+            test.assertTrue(test.getLevel().getBlockState(test.absolutePos(SCREEN)).getValue(TerminalBlock.LIT), "the screen stays on");
+            terminal.install(own);
+            ItemStack taken = extender.parts().removeItem(0, 1);
+            equal(test, terminal.items().amountOf(stone), 256, "only the terminal's stone is left");
+            equal(test, taken.get(ModDataComponents.SUMMARY.get()).amount(), 32 * 64 - 100, "the crystal took its stone along");
+            extender.install(taken);
+            equal(test, terminal.items().amountOf(stone), 256 + 32 * 64 - 100, "back again");
+            test.getLevel().destroyBlock(test.absolutePos(HOLDER.above()), true);
+            equal(test, terminal.items().amountOf(stone), 256, "breaking the extender takes its crystals off");
+            List<ItemEntity> drops = test.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(test.absolutePos(HOLDER.above())).inflate(3));
+            equal(test, drops.stream().filter(e -> StoreItem.isKind(e.getItem(), StoreType.ITEM)).count(), 1, "crystals dropped");
+            equal(test, drops.stream().filter(e -> e.getItem().getItem() == ModItems.EXTENDER.get()).count(), 1, "extenders dropped");
+            drops.forEach(ItemEntity::discard);
+            test.succeed();
+        });
+    }
+
+    /** An extender on each of the 10 outer faces joins. One that only touches another extender doesn't. */
+    private static void extenderSides(GameTestHelper test) {
+        TerminalBlockEntity terminal = placeWithCrystal(test);
+        int placed = 0;
+        for (BlockPos half : List.of(SCREEN, HOLDER)) {
+            for (Direction direction : Direction.values()) {
+                BlockPos pos = half.relative(direction);
+                if (!pos.equals(SCREEN) && !pos.equals(HOLDER)) {
+                    extend(test, pos).install(crystal(1));
+                    placed++;
+                }
+            }
+        }
+        extend(test, SCREEN.above(2)).install(crystal(1));
+        equal(test, placed, 10, "outer faces");
+        test.runAfterDelay(3, () -> {
+            equal(test, terminal.extenderCount(), 10, "extenders joined");
+            equal(test, terminal.items().maxTypes(), 11 * 64, "kinds of all crystals");
+            test.assertTrue(ExtenderBlock.terminal(test.getLevel(), test.absolutePos(SCREEN.above(2))) == null, "the one further away isn't connected");
+            test.succeed();
+        });
+    }
+
+    /** Each crystal is upgraded by the materials in its own slot, and keeps its items. */
+    private static void extenderUpgrades(GameTestHelper test) {
+        TerminalBlockEntity terminal = place(test);
+        ExtenderBlockEntity extender = extend(test, SCREEN.east());
+        extender.install(crystal(1));
+        extender.install(crystal(1));
+        extender.crystal(1).insertNow(ItemResource.of(Items.DIRT), 7);
+        int slot = ExtenderBlockEntity.MATERIAL_START + 1;
+        test.assertTrue(ExtenderBlockEntity.fits(extender.parts(), slot, new ItemStack(Items.COAL_BLOCK)), "coal blocks come first");
+        test.assertFalse(ExtenderBlockEntity.fits(extender.parts(), slot, new ItemStack(Items.NETHER_STAR)), "a later material doesn't fit yet");
+        extender.parts().setItem(slot, new ItemStack(Items.COAL_BLOCK, 3));
+        test.runAfterDelay(3, () -> {
+            test.assertTrue(extender.parts().getItem(1).getItem() == ModItems.CRYSTALS.get(0).get(), "3 aren't enough");
+            extender.parts().setItem(slot, new ItemStack(Items.COAL_BLOCK, 4));
+        });
+        test.runAfterDelay(6, () -> {
+            test.assertTrue(extender.parts().getItem(1).getItem() == ModItems.CRYSTALS.get(1).get(), "4 upgrade the crystal");
+            test.assertTrue(extender.parts().getItem(slot).isEmpty(), "the material is used up");
+            test.assertTrue(extender.parts().getItem(0).getItem() == ModItems.CRYSTALS.get(0).get(), "the other crystal stays as it was");
+            equal(test, stored(terminal, Items.DIRT), 7, "dirt kept");
+            equal(test, terminal.items().maxTypes(), 64 + 128, "each has its own size");
+            test.succeed();
+        });
+    }
+
+    private static void statistics(GameTestHelper test) {
+        TerminalBlockEntity terminal = placeWithCrystal(test);
+        terminal.items().insertNow(ItemResource.of(Items.STONE), 256);
+        terminal.items().insertNow(ItemResource.of(Items.ENDER_PEARL), 32);
+        double fullness = terminal.crystals().getFirst().store().fullness();
+        test.assertTrue(Math.abs(fullness - 1.5 / 64) < 1e-9, "one and a half kinds of 64 are full, got " + fullness);
+        equal(test, terminal.items().total(), 288, "items in total");
+        ResourceStore<ItemResource> store = terminal.crystals().getFirst().store();
+        long version = store.version();
+        store.extractNow(ItemResource.of(Items.STONE), 1);
+        test.assertTrue(store.changedSince(version).equals(java.util.Set.of(ItemResource.of(Items.STONE))), "only stone changed");
+        for (int i = 0; i < 3000; i++) {
+            store.extractNow(ItemResource.of(Items.STONE), 1);
+            store.insertNow(ItemResource.of(Items.STONE), 1);
+        }
+        test.assertTrue(store.changedSince(version) == null, "too many changes to remember");
+        test.succeed();
+    }
+
     /** Every recipe file of the mod loaded. */
     private static void recipes(GameTestHelper test) {
         long loaded = test.getLevel().getServer().getRecipeManager().getRecipes().stream()
                 .filter(recipe -> recipe.id().identifier().getNamespace().equals(EasyStorageExpanded.MODID)).count();
-        equal(test, loaded, GasSupport.isLoaded() ? 16 : 11, "recipes loaded");
+        equal(test, loaded, GasSupport.isLoaded() ? 35 : 24, "recipes loaded");
         test.succeed();
     }
 

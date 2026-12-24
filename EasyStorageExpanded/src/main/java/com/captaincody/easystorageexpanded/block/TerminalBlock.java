@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
@@ -49,21 +50,25 @@ public class TerminalBlock extends Block implements EntityBlock {
     public static final EnumProperty<TerminalPart> PART = EnumProperty.create("part", TerminalPart.class);
     public static final IntegerProperty CRYSTAL = IntegerProperty.create("crystal", 0, StoreType.MAX_TIER);
 
+    /** On while there is any storage, in the holder or in an extender. */
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
     private static final Component TITLE = Component.translatable("container.easystorageexpanded.terminal");
 
     // Facing north: the front is at z = 0, and the holder block is at the screen's west side.
-    private static final double[][] SCREEN_BOXES = {{0, 0, 5, 16, 2, 11}, {0, 2, 7, 16, 16, 9}};
-    private static final double[][] HOLDER_BOXES = {{4, 0, 3, 16, 9, 13}, {7, 9, 5, 13, 15, 11}};
+    // Both halves share one table: a body with a top that sticks out a little.
+    private static final double[][] SCREEN_BOXES = {{0, 0, 2, 15, 5, 14}, {0, 5, 1, 16, 7, 15}, {0, 7, 8, 16, 16, 11}};
+    private static final double[][] HOLDER_BOXES = {{1, 0, 2, 16, 5, 14}, {0, 5, 1, 16, 7, 15}, {4, 7, 4, 12, 9, 12}, {6, 9, 6, 10, 16, 10}};
 
     public TerminalBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
-                .setValue(FACING, Direction.NORTH).setValue(PART, TerminalPart.SCREEN).setValue(CRYSTAL, 0));
+                .setValue(FACING, Direction.NORTH).setValue(PART, TerminalPart.SCREEN).setValue(CRYSTAL, 0).setValue(LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, PART, CRYSTAL);
+        builder.add(FACING, PART, CRYSTAL, LIT);
     }
 
     // ---------------------------------------------------------------- the two halves

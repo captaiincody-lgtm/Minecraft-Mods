@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.captaincody.easystorageexpanded.EasyStorageExpanded;
+import com.captaincody.easystorageexpanded.menu.DriveStats;
 import com.captaincody.easystorageexpanded.menu.TerminalMenu;
 import com.captaincody.easystorageexpanded.storage.StoreType;
 
@@ -25,6 +26,22 @@ public final class ModNetwork {
                 menu.receive(message);
             }
         });
+        registrar.playToClient(Drives.TYPE, Drives.CODEC, (message, context) -> {
+            if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == message.containerId) {
+                menu.receive(message);
+            }
+        });
+        registrar.playToClient(Detail.TYPE, Detail.CODEC, (message, context) -> {
+            if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == message.containerId) {
+                menu.receive(message);
+            }
+        });
+        registrar.playToServer(Inspect.TYPE, Inspect.CODEC, (message, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof TerminalMenu menu
+                    && menu.containerId == message.containerId && menu.stillValid(player)) {
+                menu.inspect(message.drive);
+            }
+        });
         registrar.playToServer(Click.TYPE, Click.CODEC, (message, context) -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof TerminalMenu menu
                     && menu.containerId == message.containerId && menu.stillValid(player)) {
@@ -41,6 +58,23 @@ public final class ModNetwork {
 
     public record Line(Resource resource, long amount) {}
 
+    private static void writeLines(RegistryFriendlyByteBuf buf, int kind, List<Line> lines) {
+        buf.writeVarInt(lines.size());
+        for (Line line : lines) {
+            StoreType.byKind(kind).streamCodec().encode(buf, line.resource);
+            buf.writeVarLong(line.amount);
+        }
+    }
+
+    private static List<Line> readLines(RegistryFriendlyByteBuf buf, int kind) {
+        int size = buf.readVarInt();
+        List<Line> lines = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            lines.add(new Line(StoreType.byKind(kind).streamCodec().decode(buf), buf.readVarLong()));
+        }
+        return lines;
+    }
+
     /** What is stored, or what changed since the last message. An amount of 0 means it is gone. */
     public record Contents(int containerId, int kind, boolean reset, List<Line> lines) implements CustomPacketPayload {
         public static final Type<Contents> TYPE = new Type<>(EasyStorageExpanded.id("contents"));
@@ -48,25 +82,97 @@ public final class ModNetwork {
             buf.writeVarInt(message.containerId);
             buf.writeVarInt(message.kind);
             buf.writeBoolean(message.reset);
-            buf.writeVarInt(message.lines.size());
-            for (Line line : message.lines) {
-                StoreType.byKind(message.kind).streamCodec().encode(buf, line.resource);
-                buf.writeVarLong(line.amount);
-            }
+            writeLines(buf, message.kind, message.lines);
         }, buf -> {
             int containerId = buf.readVarInt();
             int kind = buf.readVarInt();
             boolean reset = buf.readBoolean();
-            int size = buf.readVarInt();
-            List<Line> lines = new ArrayList<>();
-            for (int i = 0; i < size; i++) {
-                lines.add(new Line(StoreType.byKind(kind).streamCodec().decode(buf), buf.readVarLong()));
-            }
-            return new Contents(containerId, kind, reset, lines);
+            return new Contents(containerId, kind, reset, readLines(buf, kind));
         });
 
         @Override
         public Type<Contents> type() {
+            return TYPE;
+        }
+    }
+
+    /** Every crystal and tank the terminal uses, and how full it is. */
+    public record Drives(int containerId, List<DriveStats.Drive> drives) implements CustomPacketPayload {
+        public static final Type<Drives> TYPE = new Type<>(EasyStorageExpanded.id("drives"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Drives> CODEC = StreamCodec.of((buf, message) -> {
+            buf.writeVarInt(message.containerId);
+            buf.writeVarInt(message.drives.size());
+            for (DriveStats.Drive drive : message.drives) {
+                buf.writeVarInt(drive.kind());
+                buf.writeVarInt(drive.place());
+                buf.writeVarInt(drive.tier());
+                buf.writeVarInt(drive.types());
+                buf.writeVarLong(drive.total());
+                buf.writeDouble(drive.fullness());
+            }
+        }, buf -> {
+            int containerId = buf.readVarInt();
+            int size = buf.readVarInt();
+            List<DriveStats.Drive> drives = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                drives.add(new DriveStats.Drive(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                        buf.readVarLong(), buf.readDouble()));
+            }
+            return new Drives(containerId, drives);
+        });
+
+        @Override
+        public Type<Drives> type() {
+            return TYPE;
+        }
+    }
+
+    /** The Crystal Drive screen's lists for one crystal or tank, or for all crystals. */
+    public record Detail(int containerId, int drive, int kind, List<Line> most, List<Line> fullest, List<DriveStats.ModLine> mods)
+            implements CustomPacketPayload {
+        public static final Type<Detail> TYPE = new Type<>(EasyStorageExpanded.id("detail"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Detail> CODEC = StreamCodec.of((buf, message) -> {
+            buf.writeVarInt(message.containerId);
+            buf.writeInt(message.drive);
+            buf.writeVarInt(message.kind);
+            writeLines(buf, message.kind, message.most);
+            writeLines(buf, message.kind, message.fullest);
+            buf.writeVarInt(message.mods.size());
+            for (DriveStats.ModLine line : message.mods) {
+                buf.writeUtf(line.mod());
+                buf.writeVarInt(line.types());
+                buf.writeVarLong(line.total());
+            }
+        }, buf -> {
+            int containerId = buf.readVarInt();
+            int drive = buf.readInt();
+            int kind = buf.readVarInt();
+            List<Line> most = readLines(buf, kind);
+            List<Line> fullest = readLines(buf, kind);
+            int size = buf.readVarInt();
+            List<DriveStats.ModLine> mods = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                mods.add(new DriveStats.ModLine(buf.readUtf(), buf.readVarInt(), buf.readVarLong()));
+            }
+            return new Detail(containerId, drive, kind, most, fullest, mods);
+        });
+
+        @Override
+        public Type<Detail> type() {
+            return TYPE;
+        }
+    }
+
+    /** Which crystal or tank the Crystal Drive screen is showing. {@link DriveStats#NONE} when it closes. */
+    public record Inspect(int containerId, int drive) implements CustomPacketPayload {
+        public static final Type<Inspect> TYPE = new Type<>(EasyStorageExpanded.id("inspect"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Inspect> CODEC = StreamCodec.of((buf, message) -> {
+            buf.writeVarInt(message.containerId);
+            buf.writeInt(message.drive);
+        }, buf -> new Inspect(buf.readVarInt(), buf.readInt()));
+
+        @Override
+        public Type<Inspect> type() {
             return TYPE;
         }
     }

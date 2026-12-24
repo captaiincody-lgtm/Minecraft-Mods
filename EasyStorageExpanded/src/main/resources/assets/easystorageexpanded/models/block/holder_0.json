@@ -2,40 +2,104 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "easystorageexpanded:block/frame",
-    "front": "easystorageexpanded:block/holder_front",
-    "side": "easystorageexpanded:block/holder_side",
-    "top": "easystorageexpanded:block/holder_top"
+    "frame": "easystorageexpanded:block/frame",
+    "body": "easystorageexpanded:block/table_body",
+    "top": "easystorageexpanded:block/table_top",
+    "edge": "easystorageexpanded:block/table_edge",
+    "sockets": "easystorageexpanded:block/table_sockets",
+    "socket": "easystorageexpanded:block/socket_top"
   },
   "elements": [
     {
       "from": [
-        4,
+        1,
         0,
-        3
+        2
       ],
       "to": [
         16,
-        9,
-        13
+        5,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "#sockets"
         },
         "south": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        1
+      ],
+      "to": [
+        16,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
         },
         "up": {
           "texture": "#top"
         },
         "down": {
-          "texture": "#side"
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#socket"
         }
       }
     }

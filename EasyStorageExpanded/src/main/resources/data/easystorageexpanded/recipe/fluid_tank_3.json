@@ -3,7 +3,7 @@
   "category": "misc",
   "group": "fluid_tank",
   "input": "easystorageexpanded:fluid_tank_2",
-  "material": "#c:storage_blocks/emerald",
+  "material": "#c:storage_blocks/copper",
   "material_count": 4,
   "result": {
     "id": "easystorageexpanded:fluid_tank_3"

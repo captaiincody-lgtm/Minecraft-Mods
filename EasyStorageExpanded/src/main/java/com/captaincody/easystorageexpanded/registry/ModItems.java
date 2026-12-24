@@ -23,8 +23,9 @@ public final class ModItems {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, EasyStorageExpanded.MODID);
 
     public static final DeferredItem<BlockItem> TERMINAL = ITEMS.registerSimpleBlockItem("storage_terminal", ModBlocks.TERMINAL);
+    public static final DeferredItem<BlockItem> EXTENDER = ITEMS.registerSimpleBlockItem("crystal_extender", ModBlocks.EXTENDER);
 
-    /** Tier 1 to 5 of each, in order. */
+    /** Every tier of each, in order. */
     public static final List<DeferredItem<StoreItem>> CRYSTALS = tiers("storage_crystal", StoreType.ITEM);
     public static final List<DeferredItem<StoreItem>> FLUID_TANKS = tiers("fluid_tank", StoreType.FLUID);
     public static final List<DeferredItem<StoreItem>> GAS_TANKS = tiers("gas_tank", StoreType.GAS);
@@ -35,6 +36,7 @@ public final class ModItems {
             .icon(() -> TERMINAL.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(TERMINAL.get());
+                output.accept(EXTENDER.get());
                 CRYSTALS.forEach(item -> output.accept(item.get()));
                 FLUID_TANKS.forEach(item -> output.accept(item.get()));
                 if (GasSupport.isLoaded()) {

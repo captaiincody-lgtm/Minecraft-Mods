@@ -2,6 +2,7 @@ package com.captaincody.easystorageexpanded;
 
 import org.slf4j.Logger;
 
+import com.captaincody.easystorageexpanded.block.ExtenderBlock;
 import com.captaincody.easystorageexpanded.block.TerminalBlock;
 import com.captaincody.easystorageexpanded.block.TerminalBlockEntity;
 import com.captaincody.easystorageexpanded.net.ModNetwork;
@@ -13,13 +14,17 @@ import com.captaincody.easystorageexpanded.storage.GasSupport;
 import com.captaincody.easystorageexpanded.test.StorageGameTests;
 import com.mojang.logging.LogUtils;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
-/** Easy Storage Expanded: one terminal, one crystal, all of your storage in one place. */
+/** Easy Storage Expanded: one terminal, all of your storage in one place. */
 @Mod(EasyStorageExpanded.MODID)
 public class EasyStorageExpanded {
     public static final String MODID = "easystorageexpanded";
@@ -37,22 +42,27 @@ public class EasyStorageExpanded {
         StorageGameTests.register(modBus);
     }
 
-    /** Pipes, conduits and hoppers can use either half of the terminal, from any side. */
+    /** Pipes, conduits and hoppers can use either half of the terminal and any extender touching it, from any side. */
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        Block[] blocks = {ModBlocks.TERMINAL.get(), ModBlocks.EXTENDER.get()};
         event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) -> {
-            TerminalBlockEntity terminal = TerminalBlock.find(level, pos, state);
+            TerminalBlockEntity terminal = terminal(level, pos, state);
             return terminal == null ? null : terminal.items();
-        }, ModBlocks.TERMINAL.get());
+        }, blocks);
         event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
-            TerminalBlockEntity terminal = TerminalBlock.find(level, pos, state);
+            TerminalBlockEntity terminal = terminal(level, pos, state);
             return terminal == null ? null : terminal.fluids();
-        }, ModBlocks.TERMINAL.get());
+        }, blocks);
         if (GasSupport.isLoaded()) {
             event.registerBlock(GasSupport.BLOCK, (level, pos, state, be, side) -> {
-                TerminalBlockEntity terminal = TerminalBlock.find(level, pos, state);
+                TerminalBlockEntity terminal = terminal(level, pos, state);
                 return terminal == null ? null : terminal.gases();
-            }, ModBlocks.TERMINAL.get());
+            }, blocks);
         }
+    }
+
+    private static TerminalBlockEntity terminal(Level level, BlockPos pos, BlockState state) {
+        return state.is(ModBlocks.EXTENDER.get()) ? ExtenderBlock.terminal(level, pos) : TerminalBlock.find(level, pos, state);
     }
 
     public static Identifier id(String path) {

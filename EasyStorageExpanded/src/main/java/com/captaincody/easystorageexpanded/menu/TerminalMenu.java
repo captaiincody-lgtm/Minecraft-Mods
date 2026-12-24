@@ -2,10 +2,12 @@ package com.captaincody.easystorageexpanded.menu;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import com.captaincody.easystorageexpanded.block.CookStation;
 import com.captaincody.easystorageexpanded.block.Station;
@@ -14,6 +16,7 @@ import com.captaincody.easystorageexpanded.net.ModNetwork;
 import com.captaincody.easystorageexpanded.registry.ModMenus;
 import com.captaincody.easystorageexpanded.storage.GasSupport;
 import com.captaincody.easystorageexpanded.storage.ResourceStore;
+import com.captaincody.easystorageexpanded.storage.Storage;
 import com.captaincody.easystorageexpanded.storage.StoreType;
 
 import net.minecraft.core.registries.Registries;
@@ -86,7 +89,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int INVENTORY_Y = 146;
     public static final int SIDE_X = 190;
     public static final int STATION_Y = 40;
-    public static final int PARTS_Y = 162;
+    public static final int PARTS_Y = 148;
 
     private static final int LINES_PER_MESSAGE = 200;
 
@@ -104,10 +107,18 @@ public class TerminalMenu extends AbstractContainerMenu {
     /** How many more items this shift-click may craft. */
     private int craftBudget;
     private final List<Tracker> trackers = new ArrayList<>();
+    private int ticks;
+    private List<DriveStats.Drive> sentDrives;
+    /** The crystal or tank that the Crystal Drive screen shows. */
+    private int inspected = DriveStats.NONE;
+    private boolean inspectedChanged;
 
     /** The client's copy of what is stored, by kind. */
     private final List<Map<Resource, Long>> shown = List.of(new HashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
     private int shownVersion;
+    private int kindsVersion;
+    private List<DriveStats.Drive> drives = List.of();
+    private ModNetwork.Detail detail;
 
     public TerminalMenu(int containerId, Inventory inventory, TerminalBlockEntity terminal) {
         super(ModMenus.TERMINAL.get(), containerId);
@@ -304,7 +315,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     }
 
     private ItemStack takeIngredient(Ingredient ingredient) {
-        ResourceStore<ItemResource> items = this.terminal.items();
+        Storage<ItemResource> items = this.terminal.items();
         if (items != null) {
             // Use what there is the most of.
             ItemResource[] best = {ItemResource.EMPTY};
@@ -347,7 +358,7 @@ public class TerminalMenu extends AbstractContainerMenu {
             TerminalMenu.this.changeGrid(() -> {
                 List<ItemStack> before = TerminalMenu.this.grid.getItems().stream().map(ItemStack::copy).toList();
                 super.onTake(player, stack);
-                ResourceStore<ItemResource> items = TerminalMenu.this.terminal.items();
+                Storage<ItemResource> items = TerminalMenu.this.terminal.items();
                 for (int i = 0; i < 9 && items != null; i++) {
                     ItemStack used = before.get(i);
                     if (!used.isEmpty() && TerminalMenu.this.grid.getItem(i).isEmpty() && items.extractNow(ItemResource.of(used), 1) == 1) {
@@ -475,7 +486,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     public void click(ServerPlayer player, ModNetwork.Click click) {
         if (click.kind() == StoreType.ITEM) {
-            ResourceStore<ItemResource> items = this.terminal.items();
+            Storage<ItemResource> items = this.terminal.items();
             if (items != null && click.resource() instanceof ItemResource resource) {
                 this.clickItem(player, items, click.action(), resource);
             }
@@ -486,7 +497,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         }
     }
 
-    private void clickItem(ServerPlayer player, ResourceStore<ItemResource> items, ModNetwork.Action action, ItemResource resource) {
+    private void clickItem(ServerPlayer player, Storage<ItemResource> items, ModNetwork.Action action, ItemResource resource) {
         ItemStack carried = this.getCarried();
         switch (action) {
             case PUT_ALL -> {
@@ -538,7 +549,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     /** Clicking the tank with a bucket or portable tank empties it in. If it was empty, it is filled with what was clicked. */
     @SuppressWarnings("unchecked")
-    private <T extends Resource> void clickTank(ServerPlayer player, ResourceStore<T> store, ResourceHandler<T> held, Resource clicked) {
+    private <T extends Resource> void clickTank(ServerPlayer player, Storage<T> store, ResourceHandler<T> held, Resource clicked) {
         if (store == null || held == null) {
             return;
         }
@@ -553,9 +564,9 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     private final class Tracker {
         private final int kind;
-        private final Map<Resource, Long> sent = new HashMap<>();
-        private ResourceStore<Resource> store;
-        private long version;
+        private final Set<Resource> sent = new HashSet<>();
+        private Storage<Resource> storage;
+        private long[] versions = {};
         private boolean started;
 
         Tracker(int kind) {
@@ -564,42 +575,85 @@ public class TerminalMenu extends AbstractContainerMenu {
 
         @SuppressWarnings("unchecked")
         void update(ServerPlayer player) {
-            ResourceStore<Resource> now = (ResourceStore<Resource>) (ResourceStore<?>) switch (this.kind) {
+            Storage<Resource> now = (Storage<Resource>) (Storage<?>) switch (this.kind) {
                 case StoreType.ITEM -> TerminalMenu.this.terminal.items();
                 case StoreType.FLUID -> TerminalMenu.this.terminal.fluids();
                 default -> TerminalMenu.this.terminal.gases();
             };
-            boolean reset = !this.started || now != this.store;
-            if (!reset && (now == null || now.version() == this.version)) {
+            boolean reset = !this.started || now != this.storage;
+            Set<Resource> changed = reset ? null : this.changed(now);
+            if (changed != null && changed.isEmpty()) {
                 return;
             }
+            reset = changed == null;
             this.started = true;
-            this.store = now;
-            this.version = now == null ? 0 : now.version();
+            this.storage = now;
+            this.versions = now == null ? new long[0] : now.stores().stream().mapToLong(ResourceStore::version).toArray();
+            List<ModNetwork.Line> lines = new ArrayList<>();
             if (reset) {
                 this.sent.clear();
-            }
-            List<ModNetwork.Line> lines = new ArrayList<>();
-            if (now != null) {
-                now.forEach((resource, amount) -> {
-                    Long old = this.sent.put(resource, amount);
-                    if (old == null || !old.equals(amount)) {
+                if (now != null) {
+                    now.forEach((resource, amount) -> {
+                        this.sent.add(resource);
+                        lines.add(new ModNetwork.Line(resource, amount));
+                    });
+                }
+            } else {
+                for (Resource resource : changed) {
+                    long amount = now.amountOf(resource);
+                    // Something that came and went again since last time needs no message.
+                    boolean known = amount > 0 ? !this.sent.add(resource) : this.sent.remove(resource);
+                    if (known || amount > 0) {
                         lines.add(new ModNetwork.Line(resource, amount));
                     }
-                });
-                this.sent.keySet().removeIf(resource -> {
-                    boolean gone = now.amountOf(resource) == 0;
-                    if (gone) {
-                        lines.add(new ModNetwork.Line(resource, 0));
-                    }
-                    return gone;
-                });
+                }
             }
             for (int from = 0; from < lines.size() || reset; from += LINES_PER_MESSAGE) {
                 List<ModNetwork.Line> part = List.copyOf(lines.subList(Math.min(from, lines.size()), Math.min(from + LINES_PER_MESSAGE, lines.size())));
                 PacketDistributor.sendToPlayer(player, new ModNetwork.Contents(TerminalMenu.this.containerId, this.kind, reset, part));
                 reset = false;
             }
+        }
+
+        /** What changed since the last message, or null if everything has to be sent again. */
+        private Set<Resource> changed(Storage<Resource> now) {
+            Set<Resource> changed = new HashSet<>();
+            for (int i = 0; now != null && i < this.versions.length; i++) {
+                ResourceStore<Resource> store = now.stores().get(i);
+                if (store.version() != this.versions[i]) {
+                    Set<Resource> part = store.changedSince(this.versions[i]);
+                    if (part == null) {
+                        return null;
+                    }
+                    changed.addAll(part);
+                }
+            }
+            return changed;
+        }
+    }
+
+    /** Which crystal or tank the player looks at on the Crystal Drive screen. */
+    public void inspect(int drive) {
+        this.inspected = drive;
+        this.inspectedChanged = true;
+    }
+
+    /** The numbers are counted twice a second, and only sent when they changed. */
+    private void updateDrives(ServerPlayer player) {
+        boolean due = this.ticks++ % 10 == 0;
+        if (due || this.inspectedChanged) {
+            List<DriveStats.Drive> now = DriveStats.drives(this.terminal);
+            boolean changed = !now.equals(this.sentDrives);
+            if (changed) {
+                this.sentDrives = now;
+                PacketDistributor.sendToPlayer(player, new ModNetwork.Drives(this.containerId, now));
+            }
+            if (this.inspected != DriveStats.NONE && (changed || this.inspectedChanged)) {
+                Storage<?> storage = DriveStats.find(this.terminal, this.inspected);
+                PacketDistributor.sendToPlayer(player, storage != null ? DriveStats.detail(this.containerId, this.inspected, storage)
+                        : new ModNetwork.Detail(this.containerId, this.inspected, StoreType.ITEM, List.of(), List.of(), List.of()));
+            }
+            this.inspectedChanged = false;
         }
     }
 
@@ -612,6 +666,7 @@ public class TerminalMenu extends AbstractContainerMenu {
             }
             if (serverPlayer.containerMenu == this && serverPlayer.connection.hasChannel(ModNetwork.Contents.TYPE)) {
                 this.trackers.forEach(tracker -> tracker.update(serverPlayer));
+                this.updateDrives(serverPlayer);
             }
         }
         super.broadcastChanges();
@@ -622,15 +677,38 @@ public class TerminalMenu extends AbstractContainerMenu {
         Map<Resource, Long> contents = this.shown.get(message.kind());
         if (message.reset()) {
             contents.clear();
+            this.kindsVersion++;
         }
         for (ModNetwork.Line line : message.lines()) {
-            if (line.amount() <= 0) {
-                contents.remove(line.resource());
-            } else {
-                contents.put(line.resource(), line.amount());
+            Long before = line.amount() <= 0 ? contents.remove(line.resource()) : contents.put(line.resource(), line.amount());
+            if (before == null || line.amount() <= 0) {
+                this.kindsVersion++;
             }
         }
         this.shownVersion++;
+    }
+
+    public void receive(ModNetwork.Drives message) {
+        this.drives = message.drives();
+    }
+
+    public void receive(ModNetwork.Detail message) {
+        this.detail = message;
+    }
+
+    /** Client: every crystal in use, then the tanks. */
+    public List<DriveStats.Drive> drives() {
+        return this.drives;
+    }
+
+    /** Client: the crystals together. */
+    public DriveStats.Sum crystalSum() {
+        return DriveStats.Sum.of(this.drives.stream().filter(drive -> drive.kind() == StoreType.ITEM).toList());
+    }
+
+    /** Client: the last answer to {@link ModNetwork.Inspect}, or null. */
+    public ModNetwork.Detail detail() {
+        return this.detail;
     }
 
     /** Client: what is stored, by kind. */
@@ -641,6 +719,11 @@ public class TerminalMenu extends AbstractContainerMenu {
     /** Client: goes up whenever {@link #shown} changes. */
     public int shownVersion() {
         return this.shownVersion;
+    }
+
+    /** Client: goes up whenever a kind is added to {@link #shown} or gone from it. */
+    public int kindsVersion() {
+        return this.kindsVersion;
     }
 
     // ---------------------------------------------------------------- closing

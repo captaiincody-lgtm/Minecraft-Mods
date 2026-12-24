@@ -3,7 +3,7 @@
   "category": "misc",
   "group": "storage_crystal",
   "input": "easystorageexpanded:storage_crystal_1",
-  "material": "#c:storage_blocks/gold",
+  "material": "#c:storage_blocks/coal",
   "material_count": 4,
   "result": {
     "id": "easystorageexpanded:storage_crystal_2"
