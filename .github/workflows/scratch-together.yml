@@ -32,21 +32,20 @@ jobs:
           timeout 900 ./gradlew runGameTestServer > smoke.log 2>&1
           grep -nE "ERROR|Exception|Couldn't|WARN.*easy|tests passed|failed" smoke.log | cut -c1-300 | head -60; tail -12 smoke.log | cut -c1-300
           grep -qE "All [0-9]+ required tests passed" smoke.log
-  api:
+  cables:
+    needs: jar
+    strategy: { fail-fast: false, matrix: { set: [pipez, enderio, moderndynamics, powah, energizedpower, mekanism, all] } }
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: EasyEnergyExpanded } }
     steps:
+      - uses: actions/checkout@v4
+      - if: matrix.set == 'mekanism'
+        uses: actions/checkout@v4
+        with: { repository: mekanism/Mekanism, ref: '26.1', path: mek }
       - uses: actions/setup-java@v4
         with: { java-version: '25', distribution: 'temurin' }
-      - run: |
-          set +e; mkdir j; cd j; D=https://cdn.modrinth.com/data
-          curl -sfLO $D/iRmWy6ga/versions/1hVEeHBs/pipez-neoforge-1.2.31%2B26.1.2.jar; curl -sfLO $D/49ZofO4f/versions/PobkdAts/enderio-9.0.8-alpha.jar; curl -sfLO $D/fMpvLrnF/versions/2Hfb8P7A/Modern-Dynamics-26.1.2.1.jar
-          curl -sfLO $D/KZO4S4DO/versions/bymXTkIP/Powah-7.0.4-alpha.jar; curl -sfLO $D/6pku8gW1/versions/UVvEGGdh/energizedpower-3.0.13%2B26.1.x-neoforge.jar; curl -sfLO $D/iu1jkWqa/versions/fx0U02UQ/xnet-26.1.2-8.0.4.jar
-          ls -la; for j in *.jar; do echo "##### $j"; unzip -l $j | grep -oE '[^ ]+\.class$|jarjar/.*jar$' | grep -iE 'cable|energy.*(pipe|conduit)|(pipe|conduit).*energy|EIOConduits|MdBlocks|/PipeBlock|ModBlocks|/Blcks|EPBlocks|jarjar' | grep -vE '\$[0-9]+\.class|client|screen|datagen|rei/|jei' | head -45; done
-          p() { echo "=== $2"; javap -p -cp $1 $2 | head -${3:-70}; }
-          P=$(ls Powah*); E=$(ls energized*); 
-          c() { unzip -l $1 | grep -oE "[^ ]*/$2\.class" | head -1 | sed 's/\.class//; s#/#.#g'; }
-          for x in EnergyCableBlock CableBlock CableTile EnergyCableTile CableNet Blcks; do n=$(c $P $x); [ -n "$n" ] && p $P $n; done
-          for x in CableBlock CableBlockEntity EPBlocks; do n=$(c $E $x); [ -n "$n" ] && p $E $n 60; done
-          M=$(ls Modern*); for x in MdBlocks EnergyPipeType EnergyCache NodeHost EnergyHost; do n=$(c $M $x); [ -n "$n" ] && p $M $n; done
-          O=$(ls enderio*); for x in EIOConduits EnergyConduit EnergyConduitConnectionConfig EnergyConduitTicker; do n=$(c $O $x); [ -n "$n" ] && p $O $n; done
-          Z=$(ls pipez*); for x in EnergyPipeType EnergyPipeEnergyStorage PipeEnergyStorage; do n=$(c $Z $x); [ -n "$n" ] && p $Z $n; done
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: jar-*, merge-multiple: true, path: /tmp/jars }
+      - run: bash ../.github/scratch-together/cables.sh ${{ matrix.set }}
