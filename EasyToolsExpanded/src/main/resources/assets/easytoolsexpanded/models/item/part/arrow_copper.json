@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "easytoolsexpanded:item/arrow_shaft",
+    "layer1": "easytoolsexpanded:item/arrow_head_copper"
+  }
+}

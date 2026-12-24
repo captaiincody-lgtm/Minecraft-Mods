@@ -36,15 +36,17 @@ Every plated armor piece (vanilla, modded or ETE's) levels up like a tool, with 
 
 **Gems and leveling (done)**
 
-Every ETE tool and weapon levels up with use, and levels open gem slots.
+Tools level up by doing their job, weapons by fighting, and levels open gem slots.
 
 | Level | 1 | 10 | 25 | 50 | 100 |
 | --- | --- | --- | --- | --- | --- |
 | Gem slots | 1 | 2 | 3 | 4 | 5 |
 | Total XP | 0 | 315 | 1,740 | 6,615 | 25,740 |
 
-- **XP:** tools get 1 per use that wears them (a block mined, a log stripped, ...; the Drill counts all nine blocks).
-  Any tool or weapon gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
+- **XP for tools:** 1 per block the tool is made for (its `mineable/...` tag: stone for a pickaxe, logs for an axe, dirt for
+  a shovel) and 1 per log stripped, path made or soil tilled. The Drill counts all nine blocks. Hitting mobs gives none.
+  An axe counts as a tool, so it learns from wood and not from fighting.
+- **XP for weapons:** 1 per point of damage dealt, with melee weapons, bows and slingshots. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
 - **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. One gem of each type per tool,
   whatever its tier.
 - **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Two gems of one tier in
@@ -79,16 +81,34 @@ Each has one trait, shown in its tooltip. `X` is any material.
 | Dagger | a diagonal of 2 | 2 | 3.8 damage, 2.2 speed | +50% damage from behind |
 | Claymore | 2 full columns side by side | 6 | 11 damage, 0.9 speed | its sweep deals 75% of the damage to nearby mobs |
 | Polearm | `.X.` over `XXX` | 4 | 7.6 damage, 1.1 speed | +1.5 blocks reach |
-| Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow |
-| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 7 pebbles, 1.75 damage each | scatter shot in a fan about 34° wide: the closer a mob is, the more pebbles hit it; further out they hit a group |
+| Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow (see Ammo) |
+| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 11 pebbles, 1.75 damage each | scatter shot about 34° wide and 12° tall: the closer a mob is, the more pebbles hit it; further out they hit a group |
 
 - Material damage and the tier 8-10 bonus are scaled to each weapon's swing speed, so fast and slow weapons keep
   pace with the sword at every tier.
 - Bow: damage x (1 + 10% per point of the material's `attack_damage_bonus`, + 25% per `built_in_bonus`). Draw speed
   is the material's rod `speed_bonus`. Durability is 325 + the material's, so a wooden bow matches vanilla's 384.
-- Slingshot: uses one item from the tag `easytoolsexpanded:slingshot_ammo` (cobblestones and flint) per shot.
 - All of them repair at the Tool Bench with the head's or handle's material, and turn Broken instead of vanishing.
 - ETE swords now sweep like vanilla swords (they didn't before).
+
+### Ammo
+
+Both kinds are made in the Tool Bench grid from any material.
+
+| Ammo | Grid shape | Makes | Fired by |
+| --- | --- | --- | --- |
+| Pebbles | `.X.` / `X.X` (3 of a material) | 24 | slingshots; one pebble per shot, which bursts into 11 |
+| Arrows | material / stick / feather, top to bottom | 8 | any bow or crossbow, vanilla ones too |
+
+| Material | Wood, Gold | Stone, Copper | Iron | Steel | Diamond | Netherite | Mithril | Adamant | Dragonsteel |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Extra damage | — | +10% | +20% | +25% | +30% | +40% | +50% | +60% | +70% |
+
+- That is 10% per point of the material's `attack_damage_bonus`, on top of the bow's or slingshot's own damage.
+- ETE bows also fire vanilla, spectral and tipped arrows. ETE arrows look like vanilla arrows in flight, and can be picked up.
+- Slingshots fire what is in the tag `easytoolsexpanded:slingshot_ammo` (only pebbles by default; no longer cobblestone or flint).
+- As in vanilla, ammo in the other hand is used first, then the first stack in the inventory.
+- **Dry-firing:** with no ammo, both can still be drawn and let go. It makes a sound and costs no durability.
 
 **Armor plates (done)**
 

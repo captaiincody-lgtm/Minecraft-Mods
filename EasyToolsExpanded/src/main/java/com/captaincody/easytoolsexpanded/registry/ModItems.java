@@ -18,6 +18,7 @@ import com.captaincody.easytoolsexpanded.item.GemItem;
 import com.captaincody.easytoolsexpanded.tool.Gem;
 import com.captaincody.easytoolsexpanded.tool.GemType;
 
+import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
@@ -48,6 +49,10 @@ public final class ModItems {
     public static final DeferredItem<Item> SLINGSHOT_FRAME = ITEMS.registerItem("slingshot_frame", Item::new);
     public static final DeferredItem<Item> ROD = ITEMS.registerItem("rod", Item::new);
     public static final DeferredItem<Item> PLATE = ITEMS.registerItem("plate", Item::new);
+
+    // Ammo. Its material is stored on the stack too.
+    public static final DeferredItem<Item> PEBBLE = ITEMS.registerItem("pebble", Item::new);
+    public static final DeferredItem<ArrowItem> ARROW = ITEMS.registerItem("arrow", ArrowItem::new);
 
     // Tools: one item per type. The wood values here are only defaults; the Workbench writes the
     // real stats onto each assembled stack. Axe and shovel keep their vanilla classes for stripping logs

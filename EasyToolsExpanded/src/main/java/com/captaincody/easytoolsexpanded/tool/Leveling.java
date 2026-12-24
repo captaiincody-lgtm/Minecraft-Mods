@@ -3,15 +3,21 @@ package com.captaincody.easytoolsexpanded.tool;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Tools and weapons gain experience as they are used, and plated armor as its wearer is hit. Levels unlock gem slots.
- * Only the total experience is stored; the level follows from it.
+ * Tools gain experience by doing their job, weapons by dealing damage, and plated armor as its wearer is hit. Levels
+ * unlock gem slots. Only the total experience is stored; the level follows from it.
  *
  * <pre>experience from level L to L + 1 = 10 + 5 * L</pre>
  */
@@ -136,5 +142,29 @@ public final class Leveling {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
         }
+    }
+
+    // ---------------------------------------------------------------- experience from tool work
+
+    /** Tools learn from their own job: 1 experience for each block they are made for (stone for a pickaxe, logs for an axe). */
+    public static void onBlockMined(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
+        ToolType type = ToolType.of(stack.getItem());
+        if (level.isClientSide() || type == null || !(miner instanceof Player player) || ToolBuilder.isBroken(stack)) {
+            return;
+        }
+        // Blocks that break instantly don't wear a tool, so they don't teach it anything either.
+        if (state.getDestroySpeed(level, pos) != 0.0F && type.isJob(state)) {
+            addXp(stack, 1, player);
+        }
+    }
+
+    /** 1 experience for right-click work: stripping a log, making a path, tilling soil. */
+    public static InteractionResult onUsedOn(UseOnContext context, InteractionResult result) {
+        ItemStack stack = context.getItemInHand();
+        if (result.consumesAction() && !context.getLevel().isClientSide() && context.getPlayer() != null
+                && ToolBuilder.isMiningTool(stack)) {
+            addXp(stack, 1, context.getPlayer());
+        }
+        return result;
     }
 }
