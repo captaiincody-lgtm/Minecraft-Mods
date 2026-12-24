@@ -11,6 +11,11 @@ import com.captaincody.easystorageexpanded.storage.StoreType;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -59,7 +64,8 @@ public class ExtenderBlockEntity extends BlockEntity {
     };
     private final OpenStores open = new OpenStores(this.parts, CRYSTALS);
     private boolean ready;
-    private boolean shown;
+    /** The tier of each crystal, 0 for an empty socket. The client is told, to draw them in their colours. */
+    private final int[] tiers = new int[CRYSTALS];
 
     public ExtenderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.EXTENDER_ENTITY.get(), pos, state);
@@ -89,12 +95,27 @@ public class ExtenderBlockEntity extends BlockEntity {
         return false;
     }
 
+    /** Puts one crystal into a chosen socket, if that is free. */
+    public boolean install(ItemStack held, int slot) {
+        if (this.parts.getItem(slot).isEmpty() && fits(this.parts, slot, held)) {
+            this.parts.setItem(slot, held.split(1));
+            return true;
+        }
+        return false;
+    }
+
+    /** The tier of the crystal in a socket, or 0. Works on the client too. */
+    public int tier(int slot) {
+        return this.tiers[slot];
+    }
+
     /** The contents of the crystal in a socket, or null. */
     @SuppressWarnings("unchecked")
     public ResourceStore<ItemResource> crystal(int slot) {
         if (!this.ready && this.level instanceof ServerLevel server) {
             this.ready = true;
             this.open.open(server.getServer());
+            this.showCrystals(server);
         }
         return (ResourceStore<ItemResource>) this.open.get(slot);
     }
@@ -111,11 +132,18 @@ public class ExtenderBlockEntity extends BlockEntity {
     private void showCrystals(ServerLevel server) {
         BlockState state = this.getBlockState();
         BlockState now = state;
+        boolean changed = false;
         for (int i = 0; i < CRYSTALS; i++) {
-            now = now.setValue(ExtenderBlock.FILLED.get(i), !this.parts.getItem(i).isEmpty());
+            int tier = this.parts.getItem(i).getItem() instanceof StoreItem crystal ? crystal.tier() : 0;
+            changed |= tier != this.tiers[i];
+            this.tiers[i] = tier;
+            now = now.setValue(ExtenderBlock.FILLED.get(i), tier > 0);
         }
         if (now != state) {
             server.setBlock(this.worldPosition, now, Block.UPDATE_ALL);
+        }
+        if (changed) {
+            server.sendBlockUpdated(this.worldPosition, state, now, Block.UPDATE_CLIENTS);
         }
     }
 
@@ -133,10 +161,6 @@ public class ExtenderBlockEntity extends BlockEntity {
 
     void serverTick(ServerLevel level) {
         this.crystal(0);
-        if (!this.shown) {
-            this.shown = true;
-            this.showCrystals(level);
-        }
         for (int i = 0; i < CRYSTALS; i++) {
             if (!this.parts.getItem(MATERIAL_START + i).isEmpty()) {
                 this.upgrade(level, i);
@@ -185,6 +209,20 @@ public class ExtenderBlockEntity extends BlockEntity {
         }
     }
 
+    // ---------------------------------------------------------------- telling the client
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.putIntArray("tiers", this.tiers.clone());
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     // ---------------------------------------------------------------- saving
 
     @Override
@@ -199,5 +237,14 @@ public class ExtenderBlockEntity extends BlockEntity {
         this.ready = false;
         this.parts.getItems().replaceAll(stack -> ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input.childOrEmpty("parts"), this.parts.getItems());
+        for (int i = 0; i < CRYSTALS; i++) {
+            this.tiers[i] = this.parts.getItem(i).getItem() instanceof StoreItem crystal ? crystal.tier() : 0;
+        }
+        input.getIntArray("tiers").filter(told -> told.length == CRYSTALS).ifPresent(told -> {
+            System.arraycopy(told, 0, this.tiers, 0, CRYSTALS);
+            if (this.level != null && this.level.isClientSide()) {
+                this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
+            }
+        });
     }
 }

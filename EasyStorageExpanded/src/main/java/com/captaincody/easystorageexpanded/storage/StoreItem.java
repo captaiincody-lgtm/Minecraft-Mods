@@ -6,8 +6,10 @@ import java.util.function.Consumer;
 import com.captaincody.easystorageexpanded.registry.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -16,6 +18,8 @@ import net.neoforged.neoforge.transfer.resource.Resource;
 
 /** A storage crystal, fluid tank or gas tank. Crafting it up a tier keeps its data, and so its contents. */
 public class StoreItem extends Item {
+    public static final int MAX_NAME = 32;
+
     private final int kind;
     private final int tier;
 
@@ -62,6 +66,22 @@ public class StoreItem extends Item {
         return (ResourceStore<T>) store;
     }
 
+    /** The name a player gave it, or an empty string. */
+    public static String customName(ItemStack stack) {
+        Component name = stack.get(DataComponents.CUSTOM_NAME);
+        return name == null ? "" : name.getString();
+    }
+
+    /** Renames a crystal or tank, as an anvil would. Without a name it goes back to its own. */
+    public static void rename(ItemStack stack, String name) {
+        String clean = StringUtil.filterText(name).strip();
+        if (clean.isEmpty()) {
+            stack.remove(DataComponents.CUSTOM_NAME);
+        } else {
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal(clean.substring(0, Math.min(clean.length(), MAX_NAME))));
+        }
+    }
+
     /** Writes how full it is onto the stack, for the tooltip. */
     public static void updateSummary(ItemStack stack, ResourceStore<?> store) {
         if (store != null && stack.getItem() instanceof StoreItem) {
@@ -73,13 +93,13 @@ public class StoreItem extends Item {
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         String key = "tooltip.easystorageexpanded." + (this.kind == StoreType.ITEM ? "crystal" : this.kind == StoreType.FLUID ? "fluid" : "gas");
-        String kinds = String.format("%,d", StoreType.maxTypes(this.kind, this.tier));
-        lines.accept(Component.translatable(key, kinds,
+        String types = String.format("%,d", StoreType.maxTypes(this.kind, this.tier));
+        lines.accept(Component.translatable(key, types,
                 String.format("%,d", StoreType.unitsPerType(this.kind, this.tier))).withStyle(ChatFormatting.GRAY));
         ModDataComponents.Summary summary = stack.get(ModDataComponents.SUMMARY.get());
         if (summary != null) {
             long amount = this.kind == StoreType.ITEM ? summary.amount() : summary.amount() / 1000;
-            lines.accept(Component.translatable(key + ".used", String.format("%,d", summary.types()), kinds,
+            lines.accept(Component.translatable(key + ".used", String.format("%,d", summary.types()), types,
                     String.format("%,d", amount)).withStyle(ChatFormatting.AQUA));
         }
     }

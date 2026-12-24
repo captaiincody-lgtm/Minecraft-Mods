@@ -40,6 +40,15 @@ public final class CombinedStore<T extends Resource> implements Storage<T> {
     }
 
     @Override
+    public long addedAt(T resource) {
+        long added = 0;
+        for (ResourceStore<T> store : this.stores) {
+            added = Math.max(added, store.addedAt(resource));
+        }
+        return added;
+    }
+
+    @Override
     public long capacityOf(T resource) {
         long capacity = 0;
         for (ResourceStore<T> store : this.stores) {

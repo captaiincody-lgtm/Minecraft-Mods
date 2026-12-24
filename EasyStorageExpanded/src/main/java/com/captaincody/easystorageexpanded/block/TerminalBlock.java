@@ -6,6 +6,7 @@ import com.captaincody.easystorageexpanded.storage.StoreType;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -179,6 +180,15 @@ public class TerminalBlock extends Block implements EntityBlock {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Now and then the crystal sparkles. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(PART) == TerminalPart.HOLDER && state.getValue(CRYSTAL) > 0) {
+            level.addParticle(ParticleTypes.WAX_OFF, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.65 + random.nextDouble() * 0.35,
+                    pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, 0.5, 0);
+        }
     }
 
     // ---------------------------------------------------------------- shape

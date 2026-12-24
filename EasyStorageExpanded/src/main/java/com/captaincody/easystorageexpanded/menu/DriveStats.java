@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import com.captaincody.easystorageexpanded.block.TerminalBlockEntity;
 import com.captaincody.easystorageexpanded.net.ModNetwork;
@@ -27,10 +28,12 @@ public final class DriveStats {
     /**
      * One crystal or tank.
      *
+     * @param id stays the same when the crystal moves
+     * @param name given by a player, or empty
      * @param place for crystals, 0 in the terminal's holder, then 9 for each extender
      * @param fullness from 0 to 1
      */
-    public record Drive(int kind, int place, int tier, int types, long total, double fullness) {
+    public record Drive(UUID id, String name, int kind, int place, int tier, int types, long total, double fullness) {
         public int maxTypes() {
             return StoreType.maxTypes(this.kind, this.tier);
         }
@@ -68,10 +71,10 @@ public final class DriveStats {
     static List<Drive> drives(TerminalBlockEntity terminal) {
         List<Drive> drives = new ArrayList<>();
         for (TerminalBlockEntity.Held held : terminal.crystals()) {
-            drives.add(drive(held.store(), held.place()));
+            drives.add(drive(held.store(), held.place(), held.name()));
         }
         for (Storage<?> tank : tanks(terminal)) {
-            drives.add(drive(tank.stores().getFirst(), 0));
+            drives.add(drive(tank.stores().getFirst(), 0, terminal.tankName(tank.stores().getFirst().type().kind())));
         }
         return drives;
     }
@@ -87,8 +90,8 @@ public final class DriveStats {
         return tanks;
     }
 
-    private static Drive drive(ResourceStore<?> store, int place) {
-        return new Drive(store.type().kind(), place, store.tier(), store.types(), store.total(), store.fullness());
+    private static Drive drive(ResourceStore<?> store, int place, String name) {
+        return new Drive(store.id(), name, store.type().kind(), place, store.tier(), store.types(), store.total(), store.fullness());
     }
 
     /** The storage behind a number in the list from {@link #drives}, or null. */

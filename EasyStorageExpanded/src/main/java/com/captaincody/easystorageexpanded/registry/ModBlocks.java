@@ -27,9 +27,9 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalBlockEntity>> TERMINAL_ENTITY =
             BLOCK_ENTITIES.register("storage_terminal", () -> new BlockEntityType<>(TerminalBlockEntity::new, TERMINAL.get()));
 
-    /** Holds 9 more crystals for the terminal it touches. */
+    /** Holds 9 more crystals for the terminal it touches. They stand in sockets on its top. */
     public static final DeferredBlock<ExtenderBlock> EXTENDER = BLOCKS.registerBlock("crystal_extender", ExtenderBlock::new,
-            p -> p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL));
+            p -> p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtenderBlockEntity>> EXTENDER_ENTITY =
             BLOCK_ENTITIES.register("crystal_extender", () -> new BlockEntityType<>(ExtenderBlockEntity::new, EXTENDER.get()));

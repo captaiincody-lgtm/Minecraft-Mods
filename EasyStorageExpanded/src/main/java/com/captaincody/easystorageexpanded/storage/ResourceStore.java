@@ -9,6 +9,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 
 import net.neoforged.neoforge.transfer.TransferPreconditions;
@@ -27,6 +29,7 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
     private static final class Entry<T> {
         T resource;
         long amount;
+        long added;
 
         Entry(T resource) {
             this.resource = resource;
@@ -40,7 +43,11 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
     /** How many changes are remembered, so open screens only have to be told what is different. */
     private static final int REMEMBERED = 2048;
 
+    /** The clock behind {@link #addedAt}. It never gives the same time twice, so the order is always clear. */
+    private static final AtomicLong LAST_ADDED = new AtomicLong();
+
     private final StoreType<T> type;
+    private final UUID id;
     private final Runnable onChanged;
     private final List<Entry<T>> entries = new ArrayList<>();
     private final Map<T, Integer> places = new HashMap<>();
@@ -55,13 +62,19 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
     private double fullness;
     private long fullnessVersion = -1;
 
-    public ResourceStore(StoreType<T> type, Runnable onChanged) {
+    public ResourceStore(StoreType<T> type, UUID id, Runnable onChanged) {
         this.type = type;
+        this.id = id;
         this.onChanged = onChanged;
     }
 
     public StoreType<T> type() {
         return this.type;
+    }
+
+    /** Which crystal or tank this is. It stays the same when the crystal moves or is upgraded. */
+    public UUID id() {
+        return this.id;
     }
 
     /** The tier of the crystal or tank these contents are in. It decides how much fits. */
@@ -105,6 +118,12 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
     public long amountOf(T resource) {
         Integer place = this.places.get(resource);
         return place == null ? 0 : this.entries.get(place).amount;
+    }
+
+    @Override
+    public long addedAt(T resource) {
+        Integer place = this.places.get(resource);
+        return place == null ? 0 : this.entries.get(place).added;
     }
 
     @Override
@@ -156,8 +175,9 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
     // ---------------------------------------------------------------- changes
 
     /** Used when loading: puts contents back without any limit. */
-    void load(T resource, long amount) {
+    void load(T resource, long amount, long added) {
         this.change(resource, amount, -1);
+        this.entries.get(this.places.get(resource)).added = added;
     }
 
     private void change(T resource, long delta, int wantedPlace) {
@@ -170,6 +190,7 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
                 Entry<T> reused = this.entries.get(place);
                 this.places.remove(reused.resource);
                 reused.resource = resource;
+                reused.added = 0;
             }
             this.places.put(resource, place);
         }
@@ -226,6 +247,10 @@ public final class ResourceStore<T extends Resource> extends SnapshotJournal<Int
         this.version++;
         for (Change<T> change : this.log) {
             this.recent.addLast(new Recent<>(change.resource(), this.version));
+            Integer place = change.delta() > 0 ? this.places.get(change.resource()) : null;
+            if (place != null) {
+                this.entries.get(place).added = LAST_ADDED.updateAndGet(last -> Math.max(last + 1, System.currentTimeMillis()));
+            }
         }
         this.log.clear();
         while (this.recent.size() > REMEMBERED) {

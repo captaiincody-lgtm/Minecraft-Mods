@@ -5,15 +5,18 @@ import static com.captaincody.easystorageexpanded.client.Ui.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.captaincody.easystorageexpanded.block.ExtenderBlockEntity;
 import com.captaincody.easystorageexpanded.menu.DriveStats;
 import com.captaincody.easystorageexpanded.menu.TerminalMenu;
 import com.captaincody.easystorageexpanded.net.ModNetwork;
 import com.captaincody.easystorageexpanded.registry.ModItems;
+import com.captaincody.easystorageexpanded.storage.StoreItem;
 import com.captaincody.easystorageexpanded.storage.StoreType;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -51,6 +54,9 @@ public class CrystalDriveScreen extends Screen {
     private final TerminalMenu menu;
     private final List<Button> tabButtons = new ArrayList<>();
     private int chosen = DriveStats.ALL;
+    /** Names the chosen crystal or tank. */
+    private EditBox name;
+    private DriveStats.Drive named;
     private int scroll;
     private int lineScroll;
     private int left;
@@ -78,6 +84,11 @@ public class CrystalDriveScreen extends Screen {
             }).pos(this.left + INFO_X + each.ordinal() * width, this.top + TABS_Y).size(width - 1, 13).build()));
         }
         this.showTab();
+        this.name = this.addRenderableWidget(new EditBox(this.font, this.left + INFO_X, this.top + LIST_Y - 3, INFO_WIDTH, 13, tr("drive.name")));
+        this.name.setMaxLength(StoreItem.MAX_NAME);
+        this.name.setTooltip(Tooltip.create(tr("drive.rename")));
+        this.named = null;
+        this.showName();
         this.inspect(this.chosen);
     }
 
@@ -88,6 +99,35 @@ public class CrystalDriveScreen extends Screen {
         }
     }
 
+    private DriveStats.Drive drive() {
+        List<DriveStats.Drive> drives = this.menu.drives();
+        return this.chosen >= 0 && this.chosen < drives.size() ? drives.get(this.chosen) : null;
+    }
+
+    /** Puts the name of the chosen crystal in the box, unless the player is typing in it. */
+    private void showName() {
+        DriveStats.Drive drive = this.drive();
+        this.name.visible = drive != null;
+        boolean same = drive != null && this.named != null && drive.id().equals(this.named.id());
+        if (same && this.name.isFocused()) {
+            return;
+        }
+        if (drive != null && !(same && drive.name().equals(this.named.name()))) {
+            this.name.setValue(drive.name());
+            this.name.setHint(stack(drive).getHoverName().copy().withColor(HINT));
+        }
+        this.named = drive;
+    }
+
+    /** Sends the new name, if there is one. */
+    private void saveName() {
+        if (this.named != null && !this.name.getValue().strip().equals(this.named.name())) {
+            ClientPacketDistributor.sendToServer(new ModNetwork.Rename(this.menu.containerId, this.named.id(), this.name.getValue()));
+        }
+        this.name.setFocused(false);
+        this.setFocused(null);
+    }
+
     private void inspect(int drive) {
         this.chosen = drive;
         ClientPacketDistributor.sendToServer(new ModNetwork.Inspect(this.menu.containerId, drive));
@@ -95,6 +135,7 @@ public class CrystalDriveScreen extends Screen {
 
     @Override
     public void onClose() {
+        this.saveName();
         this.inspect(DriveStats.NONE);
         this.minecraft.setScreen(this.terminal);
     }
@@ -107,6 +148,14 @@ public class CrystalDriveScreen extends Screen {
     /** The inventory key goes back too, as on the terminal itself. */
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (this.name.canConsumeInput() && !event.isEscape()) {
+            if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
+                this.saveName();
+            } else {
+                this.name.keyPressed(event);
+            }
+            return true;
+        }
         if (this.minecraft.options.keyInventory.matches(event)) {
             this.onClose();
             return true;
@@ -121,6 +170,7 @@ public class CrystalDriveScreen extends Screen {
         if (this.chosen >= this.menu.drives().size()) {
             this.inspect(DriveStats.ALL);
         }
+        this.showName();
     }
 
     // ---------------------------------------------------------------- input
@@ -150,10 +200,14 @@ public class CrystalDriveScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (this.name.isFocused() && !this.name.isMouseOver(event.x(), event.y())) {
+            this.saveName();
+        }
         int row = this.rowUnder(event.x(), event.y());
         if (event.button() == 0 && row != DriveStats.NONE) {
             this.lineScroll = 0;
             this.inspect(row);
+            this.showName();
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -186,15 +240,6 @@ public class CrystalDriveScreen extends Screen {
         }).get(drive.tier() - 1).get());
     }
 
-    private static Component place(DriveStats.Drive drive) {
-        if (drive.kind() != StoreType.ITEM) {
-            return tr(drive.kind() == StoreType.FLUID ? "station.fluid" : "station.gas");
-        }
-        int inExtenders = drive.place() - 1;
-        return inExtenders < 0 ? tr("drive.terminal")
-                : tr("drive.extender", inExtenders / ExtenderBlockEntity.CRYSTALS + 1, inExtenders % ExtenderBlockEntity.CRYSTALS + 1);
-    }
-
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
@@ -223,6 +268,11 @@ public class CrystalDriveScreen extends Screen {
             graphics.fill(x, y, x + LIST_WIDTH, y + ROW - 1, number == this.chosen ? EDGE_DIM : WELL);
             if (number == hovered) {
                 graphics.outline(x, y, LIST_WIDTH, ROW - 1, EDGE);
+                if (number >= 0) {
+                    DriveStats.Drive under = drives.get(number);
+                    graphics.setComponentTooltipForNextFrame(this.font, List.of(label(under), stack(under).getHoverName().copy().withColor(TEXT),
+                            place(under).copy().withColor(HINT)), mouseX, mouseY);
+                }
             }
             int types;
             int maxTypes;
@@ -237,7 +287,7 @@ public class CrystalDriveScreen extends Screen {
                 DriveStats.Drive drive = drives.get(number);
                 types = drive.types();
                 maxTypes = drive.maxTypes();
-                name = place(drive);
+                name = label(drive);
                 graphics.fakeItem(stack(drive), x + 2, y + 2);
             }
             fitted(graphics, this.font, name, x + 21, y + 4, LIST_WIDTH - 24, WHITE);
@@ -247,21 +297,21 @@ public class CrystalDriveScreen extends Screen {
 
     private void drawNumbers(GuiGraphicsExtractor graphics) {
         List<DriveStats.Drive> drives = this.menu.drives();
-        DriveStats.Drive drive = this.chosen >= 0 && this.chosen < drives.size() ? drives.get(this.chosen) : null;
+        DriveStats.Drive drive = this.drive();
         DriveStats.Sum sum = drive == null ? this.menu.crystalSum() : DriveStats.Sum.of(List.of(drive));
         int kind = drive == null ? StoreType.ITEM : drive.kind();
         int x = this.left + INFO_X;
         int y = this.top + LIST_Y;
-        Component heading = drive != null ? stack(drive).getHoverName()
-                : tr("drive.crystals", drives.stream().filter(each -> each.kind() == StoreType.ITEM).count());
-        fitted(graphics, this.font, heading, x, y, INFO_WIDTH, WHITE);
+        if (drive == null) {
+            fitted(graphics, this.font, tr("drive.crystals", drives.stream().filter(each -> each.kind() == StoreType.ITEM).count()), x, y, INFO_WIDTH, WHITE);
+        }
 
-        this.number(graphics, y + 12, "drive.kinds", tr("drive.of", exact(sum.types()), exact(sum.maxTypes())));
+        this.number(graphics, y + 12, "drive.types", tr("drive.of", exact(sum.types()), exact(sum.maxTypes())));
         bar(graphics, x, y + 21, INFO_WIDTH, 3, sum.maxTypes() == 0 ? 0 : (double) sum.types() / sum.maxTypes());
         this.number(graphics, y + 27, "drive.free", Component.literal(exact(Math.max(0, sum.maxTypes() - sum.types()))));
         this.number(graphics, y + 37, kind == StoreType.ITEM ? "drive.items" : "drive.buckets",
                 Component.literal(exact(kind == StoreType.ITEM ? sum.total() : sum.total() / 1000)));
-        this.number(graphics, y + 47, "drive.each", tr(kind == StoreType.ITEM ? "drive.stacks" : "drive.in_buckets", exact(sum.unitsPerType())));
+        this.number(graphics, y + 47, kind == StoreType.ITEM ? "drive.each" : "drive.each_buckets", Component.literal(exact(sum.unitsPerType())));
         this.number(graphics, y + 57, "drive.full", Component.literal(percent(sum.fullness())));
         bar(graphics, x, y + 66, INFO_WIDTH, 3, sum.fullness());
         if (drive != null) {

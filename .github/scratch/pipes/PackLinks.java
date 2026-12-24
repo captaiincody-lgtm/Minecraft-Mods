@@ -41,7 +41,9 @@ public final class PackLinks {
                     : FluidConduitConnectionConfig.DEFAULT.withIsInsert(!x).withIsExtract(x).withExtractRedstoneControl(RedstoneControl.ALWAYS_ACTIVE)); }
     }
     static void md(GameTestHelper t, BlockPos p, Direction from, Block b) {
-        t.setBlock(p, b); var pipe = t.getBlockEntity(p, PipeBlockEntity.class); var a = MdItems.EXTRACTOR.get();
+        t.setBlock(p, b); t.runAfterDelay(10, () -> attach(t, p, from)); }
+    static void attach(GameTestHelper t, BlockPos p, Direction from) {
+        var pipe = t.getBlockEntity(p, PipeBlockEntity.class); var a = MdItems.EXTRACTOR.get();
         for (var host : pipe.getHosts()) if (host.acceptsAttachment(a, a.getDefaultInstance())) { host.setAttachment(from, a); t.getLevel().updateNeighborsAt(pipe.getBlockPos(), pipe.getBlockState().getBlock()); pipe.refreshHosts(); pipe.scheduleHostUpdates(); pipe.setChanged(); pipe.sync(); return; }
         t.fail("no attachment");
     }

@@ -8,12 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import com.captaincody.easystorageexpanded.block.CookStation;
 import com.captaincody.easystorageexpanded.block.Station;
 import com.captaincody.easystorageexpanded.block.TerminalBlockEntity;
 import com.captaincody.easystorageexpanded.net.ModNetwork;
 import com.captaincody.easystorageexpanded.registry.ModMenus;
+import com.captaincody.easystorageexpanded.storage.CombinedStore;
 import com.captaincody.easystorageexpanded.storage.GasSupport;
 import com.captaincody.easystorageexpanded.storage.ResourceStore;
 import com.captaincody.easystorageexpanded.storage.Storage;
@@ -92,6 +94,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int PARTS_Y = 148;
 
     private static final int LINES_PER_MESSAGE = 200;
+    private static final int CHOSEN = 3;
 
     private final Player player;
     /** Null on the client. */
@@ -113,8 +116,14 @@ public class TerminalMenu extends AbstractContainerMenu {
     private int inspected = DriveStats.NONE;
     private boolean inspectedChanged;
 
-    /** The client's copy of what is stored, by kind. */
-    private final List<Map<Resource, Long>> shown = List.of(new HashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
+    /** The crystals the player wants to see, out of all. Empty for all of them. Kept on both sides. */
+    private Set<UUID> chosen = Set.of();
+    /** Server: the chosen crystals together. Only made again when they change. */
+    private Storage<ItemResource> chosenItems;
+
+    /** The client's copy of what is stored, by kind. The last one holds the items of the chosen crystals. */
+    private final List<Map<Resource, Long>> shown = List.of(new HashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new HashMap<>());
+    private final Map<Resource, Long> added = new HashMap<>();
     private int shownVersion;
     private int kindsVersion;
     private List<DriveStats.Drive> drives = List.of();
@@ -172,10 +181,11 @@ public class TerminalMenu extends AbstractContainerMenu {
         this.addDataSlots(this.cookData);
 
         if (terminal != null) {
-            this.trackers.add(new Tracker(StoreType.ITEM));
-            this.trackers.add(new Tracker(StoreType.FLUID));
+            this.trackers.add(new Tracker(StoreType.ITEM, false));
+            this.trackers.add(new Tracker(StoreType.ITEM, true));
+            this.trackers.add(new Tracker(StoreType.FLUID, false));
             if (GasSupport.type() != null) {
-                this.trackers.add(new Tracker(StoreType.GAS));
+                this.trackers.add(new Tracker(StoreType.GAS, false));
             }
             if (inventory.player instanceof ServerPlayer serverPlayer) {
                 terminal.giveExperience(serverPlayer);
@@ -457,7 +467,7 @@ public class TerminalMenu extends AbstractContainerMenu {
             // From the player: a crystal or tank goes to its own slot if that is free, everything else is stored.
             boolean ownSlot = stack.getItem() instanceof com.captaincody.easystorageexpanded.storage.StoreItem && this.terminal.install(stack);
             if (!ownSlot) {
-                this.terminal.store(stack);
+                TerminalBlockEntity.store(this.visibleItems(), stack);
             }
         }
         if (stack.isEmpty()) {
@@ -482,11 +492,41 @@ public class TerminalMenu extends AbstractContainerMenu {
         return room >= stack.getCount();
     }
 
+    // ---------------------------------------------------------------- choosing and naming crystals
+
+    /** Server: show only these crystals, and put what the player stores by hand into them. */
+    public void choose(List<UUID> crystals) {
+        this.chosen = Set.copyOf(crystals);
+    }
+
+    public void rename(UUID id, String name) {
+        this.terminal.rename(id, name);
+        this.inspectedChanged = true;
+    }
+
+    /** Server: the chosen crystals that are still here, or null when all are shown. */
+    private Storage<ItemResource> chosenItems() {
+        List<ResourceStore<ItemResource>> stores = this.chosen.isEmpty() ? List.of() : this.terminal.crystals().stream()
+                .map(TerminalBlockEntity.Held::store).filter(store -> this.chosen.contains(store.id())).toList();
+        if (stores.isEmpty()) {
+            this.chosenItems = null;
+        } else if (this.chosenItems == null || !this.chosenItems.stores().equals(stores)) {
+            this.chosenItems = new CombinedStore<>(stores);
+        }
+        return this.chosenItems;
+    }
+
+    /** Server: the items the player sees. */
+    private Storage<ItemResource> visibleItems() {
+        Storage<ItemResource> some = this.chosenItems();
+        return some != null ? some : this.terminal.items();
+    }
+
     // ---------------------------------------------------------------- clicks on the stored items
 
     public void click(ServerPlayer player, ModNetwork.Click click) {
         if (click.kind() == StoreType.ITEM) {
-            Storage<ItemResource> items = this.terminal.items();
+            Storage<ItemResource> items = this.visibleItems();
             if (items != null && click.resource() instanceof ItemResource resource) {
                 this.clickItem(player, items, click.action(), resource);
             }
@@ -501,7 +541,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         ItemStack carried = this.getCarried();
         switch (action) {
             case PUT_ALL -> {
-                this.terminal.store(carried);
+                TerminalBlockEntity.store(items, carried);
                 this.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
             }
             case PUT_ONE -> {
@@ -564,22 +604,28 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     private final class Tracker {
         private final int kind;
+        private final boolean onlyChosen;
         private final Set<Resource> sent = new HashSet<>();
         private Storage<Resource> storage;
         private long[] versions = {};
         private boolean started;
 
-        Tracker(int kind) {
+        Tracker(int kind, boolean onlyChosen) {
             this.kind = kind;
+            this.onlyChosen = onlyChosen;
         }
 
         @SuppressWarnings("unchecked")
         void update(ServerPlayer player) {
             Storage<Resource> now = (Storage<Resource>) (Storage<?>) switch (this.kind) {
-                case StoreType.ITEM -> TerminalMenu.this.terminal.items();
+                case StoreType.ITEM -> this.onlyChosen ? TerminalMenu.this.chosenItems() : TerminalMenu.this.terminal.items();
                 case StoreType.FLUID -> TerminalMenu.this.terminal.fluids();
                 default -> TerminalMenu.this.terminal.gases();
             };
+            if (this.onlyChosen && now == null) {
+                this.started = false;
+                return;
+            }
             boolean reset = !this.started || now != this.storage;
             Set<Resource> changed = reset ? null : this.changed(now);
             if (changed != null && changed.isEmpty()) {
@@ -595,7 +641,7 @@ public class TerminalMenu extends AbstractContainerMenu {
                 if (now != null) {
                     now.forEach((resource, amount) -> {
                         this.sent.add(resource);
-                        lines.add(new ModNetwork.Line(resource, amount));
+                        lines.add(new ModNetwork.Line(resource, amount, now.addedAt(resource)));
                     });
                 }
             } else {
@@ -604,13 +650,13 @@ public class TerminalMenu extends AbstractContainerMenu {
                     // Something that came and went again since last time needs no message.
                     boolean known = amount > 0 ? !this.sent.add(resource) : this.sent.remove(resource);
                     if (known || amount > 0) {
-                        lines.add(new ModNetwork.Line(resource, amount));
+                        lines.add(new ModNetwork.Line(resource, amount, now.addedAt(resource)));
                     }
                 }
             }
             for (int from = 0; from < lines.size() || reset; from += LINES_PER_MESSAGE) {
                 List<ModNetwork.Line> part = List.copyOf(lines.subList(Math.min(from, lines.size()), Math.min(from + LINES_PER_MESSAGE, lines.size())));
-                PacketDistributor.sendToPlayer(player, new ModNetwork.Contents(TerminalMenu.this.containerId, this.kind, reset, part));
+                PacketDistributor.sendToPlayer(player, new ModNetwork.Contents(TerminalMenu.this.containerId, this.kind, this.onlyChosen, reset, part));
                 reset = false;
             }
         }
@@ -674,7 +720,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     /** Client: take in a message from the server. */
     public void receive(ModNetwork.Contents message) {
-        Map<Resource, Long> contents = this.shown.get(message.kind());
+        Map<Resource, Long> contents = this.shown.get(message.chosen() ? CHOSEN : message.kind());
         if (message.reset()) {
             contents.clear();
             this.kindsVersion++;
@@ -684,12 +730,20 @@ public class TerminalMenu extends AbstractContainerMenu {
             if (before == null || line.amount() <= 0) {
                 this.kindsVersion++;
             }
+            if (message.kind() == StoreType.ITEM && line.amount() > 0) {
+                this.added.merge(line.resource(), line.added(), Math::max);
+            }
         }
         this.shownVersion++;
     }
 
     public void receive(ModNetwork.Drives message) {
+        boolean before = this.isChoosing();
         this.drives = message.drives();
+        if (before != this.isChoosing()) {
+            this.kindsVersion++;
+            this.shownVersion++;
+        }
     }
 
     public void receive(ModNetwork.Detail message) {
@@ -699,6 +753,43 @@ public class TerminalMenu extends AbstractContainerMenu {
     /** Client: every crystal in use, then the tanks. */
     public List<DriveStats.Drive> drives() {
         return this.drives;
+    }
+
+    /** Client: which crystals to show. The server is told by the screen. */
+    public void setChosen(Set<UUID> crystals) {
+        this.chosen = Set.copyOf(crystals);
+        this.shown.get(CHOSEN).clear();
+        this.kindsVersion++;
+        this.shownVersion++;
+    }
+
+    public Set<UUID> chosen() {
+        return this.chosen;
+    }
+
+    /** Client: whether only some crystals show. When all of the chosen ones are gone, everything shows again. */
+    public boolean isChoosing() {
+        return !this.chosen.isEmpty() && this.drives.stream().anyMatch(this::isChosen);
+    }
+
+    public boolean isChosen(DriveStats.Drive drive) {
+        return drive.kind() == StoreType.ITEM && this.chosen.contains(drive.id());
+    }
+
+    /** Client: the crystals that show. */
+    public List<DriveStats.Drive> visibleCrystals() {
+        boolean choosing = this.isChoosing();
+        return this.drives.stream().filter(drive -> drive.kind() == StoreType.ITEM && (!choosing || this.isChosen(drive))).toList();
+    }
+
+    /** Client: the items in the crystals that show. */
+    public Map<Resource, Long> shownItems() {
+        return this.shown.get(this.isChoosing() ? CHOSEN : StoreType.ITEM);
+    }
+
+    /** Client: when some of an item last came in. */
+    public long addedAt(Resource item) {
+        return this.added.getOrDefault(item, 0L);
     }
 
     /** Client: the crystals together. */

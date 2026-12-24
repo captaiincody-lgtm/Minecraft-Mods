@@ -25,10 +25,26 @@ public class ClientTest {
         if (t == 200) page(0);
         if (t == 240) open(m, 0);
         if (t == 270) { log(m); page(1); }
-        if (t == 310) tab(m, com.captaincody.easystorageexpanded.block.Station.GAS.ordinal());
-        if (t == 330) page(2);
-        if (t == 370) press(m, "Crystal Drive");
-        if (t == 390) { log(m); page(3); }
-        if (t == 430) EasyStorageExpanded.LOGGER.info("SELFTEST DONE");
+        if (t == 300) { press(m, "Name"); page(2); }
+        if (t == 340) { click(m, 80, 45); }
+        if (t == 350) page(3);
+        if (t == 390) press(m, "Crystal Drive");
+        if (t == 400) { click(m, 40, 51); name(m, "Everyday things"); click(m, 40, 73); }
+        if (t == 420) name(m, "Ores and ingots");
+        if (t == 440) { log(m); page(4); }
+        if (t == 480) { m.screen.onClose(); press(m, "Filter"); }
+        if (t == 485) { click(m, STORAGE_X + 90, 138 + 19 + 15); click(m, STORAGE_X + 90, 138 + 19 + 26); }
+        if (t == 500) { log(m); page(5); }
+        if (t == 540) { click(m, STORAGE_X + 20, 138 + 19 + 15); }
+        if (t == 550) page(6);
+        if (t == 590) m.screen.onClose();
+        if (t == 600) open(m, -1);
+        if (t == 620) { log(m); page(7); }
+        if (t == 660) { m.screen.onClose(); m.player.setPos(-0.4, -60, -0.9); m.player.setXRot(48); m.player.setYRot(180); }
+        if (t == 700) page(8);
+        if (t == 740) EasyStorageExpanded.LOGGER.info("SELFTEST DONE");
     }
+    static final int STORAGE_X = com.captaincody.easystorageexpanded.menu.TerminalMenu.STORAGE_X;
+    static void click(Minecraft m, int x, int y) { m.screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent((m.screen.width - com.captaincody.easystorageexpanded.menu.TerminalMenu.WIDTH) / 2 + x, (m.screen.height - com.captaincody.easystorageexpanded.menu.TerminalMenu.HEIGHT) / 2 + y, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false); }
+    static void name(Minecraft m, String n) { for (var w : m.screen.children()) if (w instanceof net.minecraft.client.gui.components.EditBox b) { m.screen.setFocused(b); b.setValue(n); } m.screen.keyPressed(new net.minecraft.client.input.KeyEvent(257, 0, 0)); }
 }

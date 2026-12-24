@@ -27,9 +27,9 @@ The items belong to the crystal. Take it out and they go with it. Upgrade it and
 
 ## Tiers
 
-Crystals and tanks share one ladder. Every upgrade doubles the kinds and holds 8 times as much of each.
+Crystals and tanks share one ladder. Every upgrade doubles the types and holds 8 times as many stacks per slot.
 
-| Tier | Material | Crystal: kinds of item | Stacks of each | Tank: kinds | Buckets of each |
+| Tier | Material | Crystal: types of item | Stacks per slot | Tank: types | Buckets per slot |
 | --- | --- | --- | --- | --- | --- |
 | I | - | 64 | 4 | 8 | 32 |
 | II | 4 coal blocks | 128 | 32 | 16 | 256 |
@@ -51,17 +51,27 @@ Holds 9 more crystals. It joins the terminal when it touches either half, on any
 terminal. An extender that only touches another extender isn't connected.
 
 - All crystals work as one storage. An item stays in the crystal that already has it and spills into another when that is full.
-  It then counts as a kind in both.
+  It then counts as a type in both.
+- Crystals slot in from the top. Click a socket with a crystal to put it there, or sneak and click with an empty hand to take
+  it out.
 - Every crystal has its own tier. Put the next material in the slot beside a crystal to upgrade it where it is.
 - Pipes can use the extender just like the terminal.
 
+## Finding things
+
+- **Search**: a name, `@mod` or `#tag`.
+- **Sort**: name, amount, newest, oldest or mod. Clicking the same one again turns it around. With ProjectE installed there is
+  also EMC value, and tooltips show it. The order is remembered.
+- **Filter**: show only blocks, tools and armor, food, enchanted items or what is nearly full, and only what is in the crystals
+  you tick. While some are ticked, what you store by hand goes into those. Pipes always use all crystals.
+
 ## Crystal Drive
 
-The Crystal Drive button on the terminal opens the statistics: kinds, items, how much of each fits and how full it is, for
+The Crystal Drive button on the terminal opens the statistics: types, items, stacks per slot and how full it is, for
 every crystal and tank or all crystals together. It also lists what there is most of, what is closest to full, and how much
-comes from each mod.
+comes from each mod. Choose a crystal or tank and type in the box above its numbers to name it.
 
-"Full" compares what is stored with every kind being in use and filled to its limit.
+"Full" compares what is stored with every type being in use and filled to its limit.
 
 ## Upgrade slots
 

@@ -2,6 +2,8 @@ package com.captaincody.easystorageexpanded.client;
 
 import java.util.Locale;
 
+import com.captaincody.easystorageexpanded.block.ExtenderBlockEntity;
+import com.captaincody.easystorageexpanded.menu.DriveStats;
 import com.captaincody.easystorageexpanded.storage.GasSupport;
 import com.captaincody.easystorageexpanded.storage.StoreType;
 
@@ -16,6 +18,8 @@ import net.neoforged.neoforge.transfer.resource.Resource;
 /** Colours and small drawing helpers that the mod's screens share. */
 final class Ui {
     static final int PANEL = 0xE00A1626;
+    /** For what opens on top of the panel, so nothing shines through. */
+    static final int MENU = 0xFF0A1626;
     static final int WELL = 0x90040A14;
     static final int EDGE = 0xFF2F8FE0;
     static final int EDGE_DIM = 0xFF1D4A78;
@@ -68,6 +72,21 @@ final class Ui {
             graphics.fill(x + 2, y + 2, x + 14, y + 14, GasSupport.color(resource));
             graphics.outline(x + 1, y + 1, 14, 14, SLOT_EDGE);
         }
+    }
+
+    /** Where a crystal or tank sits. */
+    static Component place(DriveStats.Drive drive) {
+        if (drive.kind() != StoreType.ITEM) {
+            return tr(drive.kind() == StoreType.FLUID ? "station.fluid" : "station.gas");
+        }
+        int inExtenders = drive.place() - 1;
+        return inExtenders < 0 ? tr("drive.terminal")
+                : tr("drive.extender", inExtenders / ExtenderBlockEntity.CRYSTALS + 1, inExtenders % ExtenderBlockEntity.CRYSTALS + 1);
+    }
+
+    /** The name a player gave a crystal or tank, or else where it sits. */
+    static Component label(DriveStats.Drive drive) {
+        return drive.name().isEmpty() ? place(drive) : Component.literal(drive.name());
     }
 
     static Component name(Resource resource) {

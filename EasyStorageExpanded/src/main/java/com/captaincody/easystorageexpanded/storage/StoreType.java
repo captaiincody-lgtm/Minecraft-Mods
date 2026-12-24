@@ -51,9 +51,16 @@ public record StoreType<T extends Resource>(int kind, String name, T empty, Code
     /** Tier 1 tanks: different fluids or gases, and buckets of each. */
     private static final int TANK_TYPES = 8;
     private static final long TANK_BUCKETS = 32;
-    /** Every tier has this many times the kinds, and this many times as much of each, as the one before. */
+    /** Every tier has this many times the types, and this many times as much of each, as the one before. */
     private static final int TYPES_GROWTH = 2;
     private static final long AMOUNT_GROWTH = 8;
+
+    /** The colour of each tier's crystal, after the material that made it. */
+    private static final int[] COLOURS = {0x8496FF, 0x3E424E, 0xE27A4C, 0xCED2D6, 0xFACE3E, 0x6EE8E2, 0x2496D6, 0x54E27A, 0x14964A, 0x805468, 0xF4F4FF};
+
+    public static int colour(int tier) {
+        return 0xFF000000 | COLOURS[Math.clamp(tier, 1, MAX_TIER) - 1];
+    }
 
     private static TagKey<Item> material(String path) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));

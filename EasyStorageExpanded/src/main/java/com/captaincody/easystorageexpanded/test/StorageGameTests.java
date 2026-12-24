@@ -81,6 +81,9 @@ public final class StorageGameTests {
         TESTS.register("extender_sides", () -> StorageGameTests::extenderSides);
         TESTS.register("extender_upgrades", () -> StorageGameTests::extenderUpgrades);
         TESTS.register("statistics", () -> StorageGameTests::statistics);
+        TESTS.register("names", () -> StorageGameTests::names);
+        TESTS.register("chosen_crystals", () -> StorageGameTests::chosenCrystals);
+        TESTS.register("newest_first", () -> StorageGameTests::newestFirst);
         TESTS.register("recipes", () -> StorageGameTests::recipes);
         if (GasSupport.isLoaded()) {
             TESTS.register("gases", () -> StorageGameTests::gases);
@@ -200,7 +203,7 @@ public final class StorageGameTests {
         equal(test, terminal.items().amountOf(named(1)), 3, "named paper kept");
         equal(test, terminal.items().insertNow(ItemResource.of(Items.STONE), Integer.MAX_VALUE), Integer.MAX_VALUE, "2 billion stone go in at once");
         equal(test, terminal.items().capacityOf(ItemResource.of(Items.STONE)), 4_294_967_296L * 64, "room for stone at the top tier");
-        equal(test, terminal.items().maxTypes(), 65_536, "kinds at the top tier");
+        equal(test, terminal.items().maxTypes(), 65_536, "types at the top tier");
         equal(test, test.getLevel().getBlockState(test.absolutePos(HOLDER)).getValue(TerminalBlock.CRYSTAL), StoreType.MAX_TIER, "the holder shows the crystal");
         test.succeed();
     }
@@ -362,7 +365,7 @@ public final class StorageGameTests {
         ExtenderBlockEntity extender = extend(test, HOLDER.above());
         test.assertTrue(extender.install(crystal(2)), "crystal goes into the extender");
         test.runAfterDelay(3, () -> {
-            equal(test, terminal.items().maxTypes(), 64 + 128, "kinds of both crystals");
+            equal(test, terminal.items().maxTypes(), 64 + 128, "types of both crystals");
             equal(test, terminal.items().insertNow(stone, 5000), 256 + 32 * 64, "stone fills both crystals");
             equal(test, terminal.items().types(), 2, "it takes a place in each");
             equal(test, extender.crystal(0).amountOf(stone), 32 * 64, "stone in the extender");
@@ -417,7 +420,7 @@ public final class StorageGameTests {
         equal(test, placed, 10, "outer faces");
         test.runAfterDelay(3, () -> {
             equal(test, terminal.extenderCount(), 10, "extenders joined");
-            equal(test, terminal.items().maxTypes(), 11 * 64, "kinds of all crystals");
+            equal(test, terminal.items().maxTypes(), 11 * 64, "types of all crystals");
             test.assertTrue(ExtenderBlock.terminal(test.getLevel(), test.absolutePos(SCREEN.above(2))) == null, "the one further away isn't connected");
             test.succeed();
         });
@@ -453,7 +456,7 @@ public final class StorageGameTests {
         terminal.items().insertNow(ItemResource.of(Items.STONE), 256);
         terminal.items().insertNow(ItemResource.of(Items.ENDER_PEARL), 32);
         double fullness = terminal.crystals().getFirst().store().fullness();
-        test.assertTrue(Math.abs(fullness - 1.5 / 64) < 1e-9, "one and a half kinds of 64 are full, got " + fullness);
+        test.assertTrue(Math.abs(fullness - 1.5 / 64) < 1e-9, "one and a half types of 64 are full, got " + fullness);
         equal(test, terminal.items().total(), 288, "items in total");
         ResourceStore<ItemResource> store = terminal.crystals().getFirst().store();
         long version = store.version();
@@ -464,6 +467,81 @@ public final class StorageGameTests {
             store.insertNow(ItemResource.of(Items.STONE), 1);
         }
         test.assertTrue(store.changedSince(version) == null, "too many changes to remember");
+        test.succeed();
+    }
+
+    /** Names stay on crystals when they are upgraded or taken out. */
+    private static void names(GameTestHelper test) {
+        TerminalBlockEntity terminal = placeWithCrystal(test);
+        ExtenderBlockEntity extender = extend(test, SCREEN.east());
+        test.assertTrue(extender.install(crystal(1), 4), "the middle socket takes a crystal");
+        test.assertFalse(extender.install(crystal(1), 4), "but only one");
+        equal(test, extender.tier(4), 1, "tier in the middle socket");
+        equal(test, extender.tier(0), 0, "tier in an empty socket");
+        test.runAfterDelay(3, () -> {
+            ServerPlayer player = open(test, terminal);
+            TerminalMenu menu = (TerminalMenu) player.containerMenu;
+            menu.rename(terminal.crystals().get(0).store().id(), "  Main  ");
+            menu.rename(terminal.crystals().get(1).store().id(), "Ores");
+            test.assertTrue(terminal.crystals().get(0).name().equals("Main"), "named in the terminal, got " + terminal.crystals().get(0).name());
+            test.assertTrue(StoreItem.customName(extender.parts().getItem(4)).equals("Ores"), "named in the extender");
+            extender.parts().setItem(ExtenderBlockEntity.MATERIAL_START + 4, new ItemStack(Items.COAL_BLOCK, 4));
+            menu.rename(terminal.crystals().get(0).store().id(), "");
+            test.assertTrue(StoreItem.customName(terminal.parts().getItem(0)).isEmpty(), "an empty name removes it");
+            menu.removed(player);
+            player.discard();
+        });
+        test.runAfterDelay(6, () -> {
+            equal(test, extender.tier(4), 2, "upgraded tier");
+            test.assertTrue(StoreItem.customName(extender.parts().getItem(4)).equals("Ores"), "the upgrade kept the name");
+            test.succeed();
+        });
+    }
+
+    /** While some crystals are chosen, clicks only use those. */
+    private static void chosenCrystals(GameTestHelper test) {
+        TerminalBlockEntity terminal = placeWithCrystal(test);
+        ItemResource dirt = ItemResource.of(Items.DIRT);
+        terminal.items().insertNow(dirt, 100);
+        ExtenderBlockEntity extender = extend(test, SCREEN.east());
+        extender.install(crystal(1));
+        extender.install(crystal(1));
+        test.runAfterDelay(3, () -> {
+            ServerPlayer player = open(test, terminal);
+            TerminalMenu menu = (TerminalMenu) player.containerMenu;
+            menu.choose(List.of(extender.crystal(1).id()));
+            menu.click(player, new ModNetwork.Click(1, StoreType.ITEM, ModNetwork.Action.TAKE_STACK, dirt));
+            test.assertTrue(menu.getCarried().isEmpty(), "no dirt in the chosen crystal");
+            menu.setCarried(new ItemStack(Items.DIRT, 10));
+            menu.click(player, new ModNetwork.Click(1, StoreType.ITEM, ModNetwork.Action.PUT_ALL, ItemResource.EMPTY));
+            equal(test, extender.crystal(1).amountOf(dirt), 10, "dirt goes into the chosen crystal");
+            player.getInventory().setItem(9, new ItemStack(Items.STONE, 64));
+            menu.clicked(TerminalMenu.INVENTORY_START, 0, ContainerInput.QUICK_MOVE, player);
+            equal(test, extender.crystal(1).amountOf(ItemResource.of(Items.STONE)), 64, "shift-clicking too");
+            extender.parts().removeItem(1, 1);
+            menu.click(player, new ModNetwork.Click(1, StoreType.ITEM, ModNetwork.Action.TAKE_STACK, dirt));
+            equal(test, menu.getCarried().getCount(), 64, "everything shows again when the chosen crystal is gone");
+            menu.setCarried(ItemStack.EMPTY);
+            menu.removed(player);
+            player.discard();
+            test.succeed();
+        });
+    }
+
+    private static void newestFirst(GameTestHelper test) {
+        Storage<ItemResource> items = placeWithCrystal(test).items();
+        ItemResource stone = ItemResource.of(Items.STONE);
+        ItemResource dirt = ItemResource.of(Items.DIRT);
+        items.insertNow(stone, 10);
+        items.insertNow(dirt, 10);
+        test.assertTrue(items.addedAt(dirt) > items.addedAt(stone), "dirt came later");
+        items.extractNow(stone, 1);
+        try (Transaction transaction = Transaction.openRoot()) {
+            items.insert(stone, 5, transaction);
+        }
+        test.assertTrue(items.addedAt(dirt) > items.addedAt(stone), "taking some or an undone transfer doesn't count");
+        items.insertNow(stone, 1);
+        test.assertTrue(items.addedAt(stone) > items.addedAt(dirt), "more stone makes it the newest");
         test.succeed();
     }
 

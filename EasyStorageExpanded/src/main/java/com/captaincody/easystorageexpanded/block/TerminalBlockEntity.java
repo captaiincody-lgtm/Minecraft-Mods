@@ -6,8 +6,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import com.captaincody.easystorageexpanded.registry.ModBlocks;
+import com.captaincody.easystorageexpanded.registry.ModDataComponents;
 import com.captaincody.easystorageexpanded.storage.CombinedStore;
 import com.captaincody.easystorageexpanded.storage.OpenStores;
 import com.captaincody.easystorageexpanded.storage.ResourceStore;
@@ -72,8 +74,12 @@ public class TerminalBlockEntity extends BlockEntity {
     };
     private final Map<Station, CookStation> cooking = new EnumMap<>(Station.class);
 
-    /** A crystal that belongs to this terminal: its own at place 0, then those in extenders, 9 to each. */
-    public record Held(ResourceStore<ItemResource> store, int place) {}
+    /**
+     * A crystal that belongs to this terminal: its own at place 0, then those in extenders, 9 to each.
+     *
+     * @param name given by a player, or empty
+     */
+    public record Held(ResourceStore<ItemResource> store, int place, String name) {}
 
     // All of these are only used on the server.
     private final OpenStores open = new OpenStores(this.parts, PARTS);
@@ -202,7 +208,7 @@ public class TerminalBlockEntity extends BlockEntity {
         List<Held> held = new ArrayList<>();
         Set<ResourceStore<?>> seen = new HashSet<>();
         if (this.open.get(CRYSTAL_SLOT) != null) {
-            this.hold(held, seen, this.open.get(CRYSTAL_SLOT), 0);
+            this.hold(held, seen, this.open.get(CRYSTAL_SLOT), 0, this.parts.getItem(CRYSTAL_SLOT));
         }
         for (BlockPos half : List.of(this.worldPosition, this.otherHalf())) {
             for (Direction direction : Direction.values()) {
@@ -210,7 +216,8 @@ public class TerminalBlockEntity extends BlockEntity {
                 if (server.isLoaded(next) && !touching.contains(next) && server.getBlockState(next).is(ModBlocks.EXTENDER.get())
                         && server.getBlockEntity(next) instanceof ExtenderBlockEntity extender) {
                     for (int i = 0; i < ExtenderBlockEntity.CRYSTALS; i++) {
-                        this.hold(held, seen, extender.crystal(i), 1 + touching.size() * ExtenderBlockEntity.CRYSTALS + i);
+                        this.hold(held, seen, extender.crystal(i), 1 + touching.size() * ExtenderBlockEntity.CRYSTALS + i,
+                                extender.parts().getItem(i));
                     }
                     touching.add(next);
                 }
@@ -221,7 +228,11 @@ public class TerminalBlockEntity extends BlockEntity {
             changed.addAll(touching);
             this.crystals = List.copyOf(held);
             this.extenders = List.copyOf(touching);
-            this.items = held.isEmpty() ? null : new CombinedStore<>(held.stream().map(Held::store).toList());
+            List<ResourceStore<ItemResource>> stores = held.stream().map(Held::store).toList();
+            // A new name or place alone changes nothing for pipes and open screens.
+            if (this.items == null || !this.items.stores().equals(stores)) {
+                this.items = stores.isEmpty() ? null : new CombinedStore<>(stores);
+            }
             changed.forEach(server::invalidateCapabilities);
             this.tellPipes(server);
         }
@@ -229,10 +240,10 @@ public class TerminalBlockEntity extends BlockEntity {
     }
 
     @SuppressWarnings("unchecked")
-    private void hold(List<Held> held, Set<ResourceStore<?>> seen, ResourceStore<?> store, int place) {
+    private void hold(List<Held> held, Set<ResourceStore<?>> seen, ResourceStore<?> store, int place, ItemStack stack) {
         // Copies of one crystal (from creative mode) share their contents, so count them once.
         if (store != null && seen.add(store)) {
-            held.add(new Held((ResourceStore<ItemResource>) store, place));
+            held.add(new Held((ResourceStore<ItemResource>) store, place, StoreItem.customName(stack)));
         }
     }
 
@@ -291,13 +302,47 @@ public class TerminalBlockEntity extends BlockEntity {
         return this.crystals;
     }
 
+    /** Names the crystal or tank with this id, wherever it sits. An empty name takes the old one away. */
+    public void rename(UUID id, String name) {
+        rename(this.parts, id, name);
+        for (BlockPos pos : this.extenders) {
+            if (this.level != null && this.level.getBlockEntity(pos) instanceof ExtenderBlockEntity extender) {
+                rename(extender.parts(), id, name);
+            }
+        }
+    }
+
+    private static void rename(SimpleContainer parts, UUID id, String name) {
+        for (ItemStack stack : parts.getItems()) {
+            if (id.equals(stack.get(ModDataComponents.STORE_ID.get()))) {
+                StoreItem.rename(stack, name);
+                parts.setChanged();
+                return;
+            }
+        }
+    }
+
+    /** The name of the tank of this kind, or an empty string. */
+    public String tankName(int kind) {
+        for (int i = UPGRADE_START; i < PARTS; i++) {
+            if (StoreItem.isKind(this.parts.getItem(i), kind)) {
+                return StoreItem.customName(this.parts.getItem(i));
+            }
+        }
+        return "";
+    }
+
     public int extenderCount() {
         return this.extenders.size();
     }
 
     /** Moves as much of the stack as fits into the crystal, shrinking it. Returns how many went in. */
     public int store(ItemStack stack) {
-        Storage<ItemResource> items = this.items();
+        return store(this.items(), stack);
+    }
+
+    /** The same for only some of the crystals. */
+    public static int store(Storage<ItemResource> items, ItemStack stack) {
         if (items == null || stack.isEmpty()) {
             return 0;
         }

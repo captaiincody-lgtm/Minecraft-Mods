@@ -14,6 +14,9 @@ public interface Storage<T extends Resource> extends ResourceHandler<T> {
 
     long amountOf(T resource);
 
+    /** When some of a resource last came in, in milliseconds. 0 if that was never noted. */
+    long addedAt(T resource);
+
     /** How much of one resource can be stored in total, if there is a free place for it. */
     long capacityOf(T resource);
 
