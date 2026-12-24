@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "easyenergyexpanded:block/star_port"
+    },
+    "formed=true": {
+      "model": "easyenergyexpanded:block/star_port_formed"
+    }
+  }
+}

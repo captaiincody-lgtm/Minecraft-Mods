@@ -1,0 +1,14 @@
+name: Scratch together
+on: { push: { branches: ['claude/project-thread-8lpxas'] } }
+permissions: { contents: read }
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          A=https://api.modrinth.com/v2; U="User-Agent: mod-compat-check"
+          F='[["versions:26.1.2"],["categories:neoforge"],["project_type:mod"]]'
+          for q in cable conduit pipe energy "flux networks" mekanism powah "energized power" "industrial foregoing" "applied energistics" "xnet" "immersive engineering" "laserio" "thermal" "refined storage"; do echo "## $q"
+            curl -sG -H "$U" "$A/search" --data-urlencode "query=$q" --data-urlencode "facets=$F" --data-urlencode limit=12 | jq -r '.hits[]|"\(.slug) \(.downloads) \(.title)"'; done
+          for s in pipez enderio modern-dynamics mekanism flux-networks powah energized-power laserio ae2 applied-energistics-2 xnet mcjtylib industrial-foregoing titanium guideme cyclic just-dire-things immersiveengineering refined-storage enderchests; do
+            echo "== $s"; curl -sG -H "$U" "$A/project/$s/version" --data-urlencode 'loaders=["neoforge"]' --data-urlencode 'game_versions=["26.1.2","26.1"]' | jq -r '.[:2][]?|"\(.version_number) \(.version_type) \(.date_published) \(.files[0].url) deps=\([.dependencies[]?|select(.dependency_type=="required")|.project_id])"' 2>/dev/null; done
