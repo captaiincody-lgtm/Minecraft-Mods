@@ -49,6 +49,7 @@ public class CrystalDriveScreen extends Screen {
 
     private final TerminalScreen terminal;
     private final TerminalMenu menu;
+    private final List<Button> tabButtons = new ArrayList<>();
     private int chosen = DriveStats.ALL;
     private int scroll;
     private int lineScroll;
@@ -68,13 +69,23 @@ public class CrystalDriveScreen extends Screen {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
                 .pos(this.left + WIDTH - 58, this.top + 5).size(50, 14).build());
         int width = INFO_WIDTH / Tab.values().length;
+        this.tabButtons.clear();
         for (Tab each : Tab.values()) {
-            this.addRenderableWidget(Button.builder(tr("drive.tab." + each.name().toLowerCase(java.util.Locale.ROOT)), button -> {
+            this.tabButtons.add(this.addRenderableWidget(Button.builder(tr("drive.tab." + each.name().toLowerCase(java.util.Locale.ROOT)), button -> {
                 tab = each;
                 this.lineScroll = 0;
-            }).pos(this.left + INFO_X + each.ordinal() * width, this.top + TABS_Y).size(width - 1, 13).build());
+                this.showTab();
+            }).pos(this.left + INFO_X + each.ordinal() * width, this.top + TABS_Y).size(width - 1, 13).build()));
         }
+        this.showTab();
         this.inspect(this.chosen);
+    }
+
+    /** The tab that is showing can't be pressed again. */
+    private void showTab() {
+        for (Tab each : Tab.values()) {
+            this.tabButtons.get(each.ordinal()).active = each != tab;
+        }
     }
 
     private void inspect(int drive) {

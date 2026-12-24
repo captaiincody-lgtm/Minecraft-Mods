@@ -44,6 +44,12 @@ public class ExtenderMenu extends AbstractContainerMenu {
                     return ExtenderBlockEntity.fits(ExtenderMenu.this.parts, this.getContainerSlot(), stack);
                 }
 
+                /** The slot beside an empty socket or a top-tier crystal is hidden. */
+                @Override
+                public boolean isActive() {
+                    return !material || this.hasItem() || ExtenderMenu.this.nextUpgrade(cell) != null;
+                }
+
                 /** A material slot takes just what the next upgrade costs. */
                 @Override
                 public int getMaxStackSize() {

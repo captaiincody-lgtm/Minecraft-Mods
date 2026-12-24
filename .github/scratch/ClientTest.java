@@ -38,6 +38,11 @@ public class ClientTest {
         if (t == 540) page(5);
         if (t == 580) m.screen.onClose();
         if (t == 590) page(6);
-        if (t == 640) EasyStorageExpanded.LOGGER.info("SELFTEST DONE");
+        if (t == 620) open(m, 3);
+        if (t == 660) page(7);
+        if (t > 630 && t < 720 && t % 20 == 0) EasyStorageExpanded.LOGGER.info("SELFTEST fps {}", m.getFps());
+        if (t == 700) press(m, "Crystal Drive");
+        if (t == 720) page(8);
+        if (t == 760) EasyStorageExpanded.LOGGER.info("SELFTEST DONE");
     }
 }

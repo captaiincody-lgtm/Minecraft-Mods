@@ -37,6 +37,8 @@ public class ServerTest {
     }
     @SubscribeEvent static void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return; t++;
+        if (t > 600 && t < 700) { var st = ((TerminalBlockEntity) p.level().getBlockEntity(new BlockPos(3, -60, -3))).crystals().getLast().store(); st.insertNow(ItemResource.of(Items.DIRT), 1); }
+        if (t % 100 == 0) com.captaincody.easystorageexpanded.EasyStorageExpanded.LOGGER.info("SELFTEST tick {} avg {} ms", t, p.level().getServer().getAverageTickTimeNanos() / 1e6);
         ServerLevel l = p.level();
         if (t == 20) {
             for (int x = -5; x < 7; x++) for (int y = 0; y < 3; y++) l.setBlock(new BlockPos(x, -60 + y, -5), (x + y) % 2 == 0 ? Blocks.OAK_PLANKS.defaultBlockState() : Blocks.BIRCH_PLANKS.defaultBlockState(), 3);
@@ -54,6 +56,10 @@ public class ServerTest {
             be.fluids().insertNow(FluidResource.of(Fluids.WATER), 64500); be.fluids().insertNow(FluidResource.of(Fluids.LAVA), 200000);
             if (GasSupport.isLoaded()) { be.install(new ItemStack(ModItems.GAS_TANKS.get(0).get()));
                 for (String g : new String[]{"hydrogen","oxygen","chlorine"}) be.gases().insertNow(GasSupport.type().codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.nbt.StringTag.valueOf("mekanism:" + g)).getOrThrow(), 12000); }
+            { var big = (TerminalBlockEntity) l.getBlockEntity(new BlockPos(3, -60, -3)); long a = System.nanoTime(); var st = big.crystals().getLast().store();
+              for (int k = 0; k < 60000; k++) st.insertNow(ItemResource.of(Items.PAPER).with(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Paper " + k)), 1 + k % 64);
+              st.insertNow(ItemResource.of(Items.STONE), 2_000_000_000);
+              long b = System.nanoTime(); st.fullness(); long d = System.nanoTime(); com.captaincody.easystorageexpanded.EasyStorageExpanded.LOGGER.info("SELFTEST BIG {} kinds, insert {} ms, fullness {} us", st.types(), (b - a) / 1000000, (d - b) / 1000); }
             var c = be.cooking(Station.FURNACE).items(); c.setItem(0, new ItemStack(Items.RAW_GOLD, 64)); c.setItem(1, new ItemStack(Items.COAL, 20));
             p.getInventory().setItem(9, ModItems.CRYSTALS.get(2).get().getDefaultInstance()); p.getInventory().setItem(0, new ItemStack(ModItems.TERMINAL.get(), 3));
             for (int k = 0; k < 8; k++) { p.getInventory().setItem(10 + k, new ItemStack(ModItems.CRYSTALS.get(k).get())); p.getInventory().setItem(19 + k, new ItemStack(ModItems.FLUID_TANKS.get(k).get())); }

@@ -1,40 +1,67 @@
 # Easy Storage Expanded
 
-All of your storage in one place: one terminal, one crystal. No power, no cables, no channels.
+All of your storage in one place: one terminal, and crystals to hold it. No power, no cables, no channels.
 
 For NeoForge on Minecraft 26.1.2. Made with the All the Mods 11 modpack in mind.
 
 ## How it works
 
-1. Craft a **Storage Terminal** and place it. It is two blocks wide: a see-through screen, with a crystal holder at its right side.
+1. Craft a **Storage Terminal** and place it. It is a table two blocks wide, with a see-through screen on one half and a
+   crystal holder on the other.
 2. Craft a **Storage Crystal** and put it in the holder. The screen lights up.
 3. Open the terminal to store, search, take and craft.
+4. Need more room? Upgrade the crystal, or put a **Crystal Extender** against the terminal and fill it with more crystals.
 
-The items belong to the crystal. Take it out and they go with it. Upgrade it at a crafting table and they stay on it.
+The items belong to the crystal. Take it out and they go with it. Upgrade it and they stay on it.
 
 ## Recipes
 
 | Item | Recipe |
 | --- | --- |
 | Storage Terminal | 4 iron blocks in the corners, 2 diamonds left and right, 3 redstone down the middle |
+| Crystal Extender | 4 iron blocks in the corners, 4 redstone on the sides, 1 diamond in the middle |
 | Storage Crystal I | 4 diamonds in a 2x2 square |
 | Fluid Tank I | 1 diamond with 4 buckets around it |
 | Gas Tank I (only with Mekanism) | 1 diamond with 4 glass blocks around it |
-| Any of these, one tier up | the crystal or tank plus the material below, in any order |
+| Any crystal or tank, one tier up | the crystal or tank plus the material below, in any order |
 
 ## Tiers
 
-Crystals and tanks share one upgrade ladder.
+Crystals and tanks share one ladder. Every upgrade doubles the kinds and holds 8 times as much of each.
 
 | Tier | Material | Crystal: kinds of item | Stacks of each | Tank: kinds | Buckets of each |
 | --- | --- | --- | --- | --- | --- |
 | I | - | 64 | 4 | 8 | 32 |
-| II | 4 gold blocks | 128 | 32 | 12 | 256 |
-| III | 4 emerald blocks | 256 | 256 | 16 | 2,048 |
-| IV | 4 netherite ingots | 512 | 2,048 | 24 | 16,384 |
-| V | 1 nether star | 1,024 | 16,384 | 32 | 131,072 |
+| II | 4 coal blocks | 128 | 32 | 16 | 256 |
+| III | 4 copper blocks | 256 | 256 | 32 | 2,048 |
+| IV | 4 iron blocks | 512 | 2,048 | 64 | 16,384 |
+| V | 4 gold blocks | 1,024 | 16,384 | 128 | 131,072 |
+| VI | 4 diamonds | 2,048 | 131,072 | 256 | 1 million |
+| VII | 4 diamond blocks | 4,096 | 1 million | 512 | 8.4 million |
+| VIII | 4 emeralds | 8,192 | 8.4 million | 1,024 | 67 million |
+| IX | 4 emerald blocks | 16,384 | 67 million | 2,048 | 537 million |
+| X | 4 netherite ingots | 32,768 | 537 million | 4,096 | 4.3 billion |
+| XI | 1 nether star | 65,536 | 4.3 billion | 8,192 | 34 billion |
 
 The numbers are at the top of `storage/StoreType.java`.
+
+## Crystal Extender
+
+Holds 9 more crystals. It joins the terminal when it touches either half, on any side, so up to 10 extenders fit around one
+terminal. An extender that only touches another extender isn't connected.
+
+- All crystals work as one storage. An item stays in the crystal that already has it and spills into another when that is full.
+  It then counts as a kind in both.
+- Every crystal has its own tier. Put the next material in the slot beside a crystal to upgrade it where it is.
+- Pipes can use the extender just like the terminal.
+
+## Crystal Drive
+
+The Crystal Drive button on the terminal opens the statistics: kinds, items, how much of each fits and how full it is, for
+every crystal and tank or all crystals together. It also lists what there is most of, what is closest to full, and how much
+comes from each mod.
+
+"Full" compares what is stored with every kind being in use and filled to its limit.
 
 ## Upgrade slots
 
@@ -47,14 +74,14 @@ The holder has 8 slots. Workstations are the ordinary blocks, so they need no ne
 
 ## Pipes
 
-Hoppers, pipes and conduits work on either half, from any side, for items, fluids and Mekanism gases. They see everything
+Hoppers, pipes and conduits work on either half and on connected extenders, from any side, for items, fluids and Mekanism gases. They see everything
 that is stored, so use a filter on the pipe to choose what comes out.
 
 ## Good to know
 
 - Right-click the holder with a crystal, tank or workstation to put it in. Sneak and right-click it with an empty hand to
   take the crystal out.
-- Breaking the terminal drops the crystal and the upgrades. Nothing is lost.
+- Breaking a terminal or extender drops the crystals and upgrades in it. Nothing is lost.
 - Contents are saved with the world, not on the item. A crystal copied in creative mode opens the same contents as the original.
 - If a mod is removed, its stored items are kept and come back when the mod does.
 

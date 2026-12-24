@@ -37,7 +37,7 @@ public class ExtenderScreen extends AbstractContainerScreen<ExtenderMenu> {
         for (Slot slot : this.menu.slots) {
             boolean material = slot.index >= ExtenderBlockEntity.MATERIAL_START && slot.index < ExtenderBlockEntity.PARTS;
             StoreType.Upgrade next = material ? this.menu.nextUpgrade(slot.index - ExtenderBlockEntity.MATERIAL_START) : null;
-            if (material && next == null && !slot.hasItem()) {
+            if (!slot.isActive()) {
                 continue;
             }
             slot(graphics, x + slot.x - 1, y + slot.y - 1, slot.index < ExtenderBlockEntity.CRYSTALS ? EDGE : material ? EDGE_DIM : SLOT_EDGE);
