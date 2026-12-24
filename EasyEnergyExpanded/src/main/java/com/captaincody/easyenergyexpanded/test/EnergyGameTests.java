@@ -150,7 +150,7 @@ public final class EnergyGameTests {
 
     /** The numbers in the design doc. */
     private static void shapes(GameTestHelper test) {
-        int[][] expected = {{0, 0, 0}, {16, 5, 4}, {25, 24, 4}, {37, 56, 4}, {69, 200, 8}, {297, 224, 8}, {436, 632, 13}};
+        int[][] expected = {{0, 0, 0}, {16, 5, 4}, {37, 12, 4}, {57, 36, 4}, {145, 124, 8}, {221, 300, 8}, {376, 692, 13}};
         for (int tier = 1; tier <= StarTier.MAX_TIER; tier++) {
             CasingShape shape = CasingShape.of(tier);
             for (CasingShape.Part part : CasingShape.Part.values()) {
@@ -232,14 +232,14 @@ public final class EnergyGameTests {
             give(player, ModItems.STAR_CASING.get(), bring[0]);
             give(player, ModItems.STAR_GLASS.get(), bring[1]);
             give(player, ModItems.STAR_PORT.get(), bring[2]);
-            test.assertTrue(bring[0] < 25 && bring[1] < 24, "old blocks count");
+            test.assertTrue(bring[0] < 37 && bring[1] <= 12 && bring[2] == 0, "old blocks count");
             test.assertTrue(reactor.grow(player), "grows with just the difference");
         });
         test.runAfterDelay(220, () -> {
             test.assertTrue(reactor.isFormed(), "tier 3 is finished");
             test.assertTrue(reactor.packUp(player), "packs up");
-            equal(test, has(player, ModItems.STAR_CASING.get()), 25, "casing back");
-            equal(test, has(player, ModItems.STAR_GLASS.get()), 24, "glass back");
+            equal(test, has(player, ModItems.STAR_CASING.get()), 37, "casing back");
+            equal(test, has(player, ModItems.STAR_GLASS.get()), 12, "glass back");
             equal(test, has(player, ModItems.STAR_PORT.get()), 4, "ports back");
             equal(test, reactor.tier(), 3, "the star keeps its tier");
             equal(test, reactor.basePower(), 5_000, "power without a casing");

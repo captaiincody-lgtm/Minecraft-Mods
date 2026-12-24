@@ -45,8 +45,8 @@ public class ServerTest {
         if (t == 560) LOG.info("SELFTEST PAGE {}", page++);
         if (t == 640) at(l, X[5], 0).checkSoon();
         shot(680, p, () -> look(p, 60, -54, 24, 60, -53, 0));
-        shot(800, p, () -> look(p, 95, -52, 32, 95, -48, 0));
-        shot(920, p, () -> look(p, 95 + 5, -47, 8, 95, -50, 0));
+        shot(800, p, () -> look(p, 95, -55, 30, 95, -49, 0));
+        shot(920, p, () -> look(p, 95 + 14, -56, 17, 95, -50, 0));
         shot(1040, p, () -> look(p, 24, -52, 74, 22, -57, 50));
         shot(1160, p, () -> look(p, 1.5, -58, 55, 5, -59, 50));
         shot(1280, p, () -> { l.setBlock(new BlockPos(17, -58, 20), Blocks.STONE.defaultBlockState(), 3); reactor(p, 17, 20, 3, 5); at(l, 17, 20).build(p); look(p, 17, -56, 34, 17, -57, 20); });

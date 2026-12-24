@@ -47,7 +47,7 @@
   "gui.easyenergyexpanded.status.no_casing": "Casing incomplete",
   "gui.easyenergyexpanded.status.full": "Full, resting",
   "gui.easyenergyexpanded.status.burning": "Burning",
-  "gui.easyenergyexpanded.in_the_way": "%s blocks in the way, like the one at %s %s %s",
+  "gui.easyenergyexpanded.in_the_way": "In the way: %s, first at %s %s %s",
   "gui.easyenergyexpanded.next.casing": "With its casing: %s per tick",
   "gui.easyenergyexpanded.next.nothing": "The biggest there is. Enjoy the view!",
   "gui.easyenergyexpanded.next.heat": "Heat %s: %s per tick",

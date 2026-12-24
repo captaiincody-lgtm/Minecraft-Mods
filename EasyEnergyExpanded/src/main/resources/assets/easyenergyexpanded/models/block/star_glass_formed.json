@@ -1,6 +1,9 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "easyenergyexpanded:block/star_glass_formed"
+    "all": {
+      "sprite": "easyenergyexpanded:block/star_glass_formed",
+      "force_translucent": true
+    }
   }
 }

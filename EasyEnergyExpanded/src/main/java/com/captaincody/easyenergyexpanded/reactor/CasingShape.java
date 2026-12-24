@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Where each tier's casing blocks go, seen from the reactor at the middle of the bottom. Tier 2 is a small cube. The rest are glass
- * spheres held by three rings.
+ * spheres in a frame that leaves a big window on each side.
  */
 public final class CasingShape {
     public enum Part {
@@ -85,9 +85,15 @@ public final class CasingShape {
         int a = Math.abs(x);
         int b = Math.abs(y);
         int c = Math.abs(z);
-        // The cube has glass faces. The spheres have rings, three blocks wide on the two biggest.
-        boolean glass = tier == 2 ? a + b + c == 1 : Math.min(a, Math.min(b, c)) > (tier >= 6 ? 1 : 0);
-        this.parts.put(offset, glass ? Part.GLASS : Part.CASING);
+        boolean frame;
+        if (tier == 2) {
+            frame = a + b + c > 1;
+        } else {
+            // Caps, a ring above and below the middle, and ribs on the diagonals. Everything is thicker on the bigger ones.
+            int ring = Math.round(r * 0.55F);
+            frame = b == r || b == ring || tier >= 6 && b == ring + 1 || Math.abs(a - c) <= (tier >= 5 ? 1 : 0);
+        }
+        this.parts.put(offset, frame ? Part.CASING : Part.GLASS);
     }
 
     private boolean within(int x, int y, int z) {
@@ -98,19 +104,19 @@ public final class CasingShape {
     }
 
     private void addPorts(int tier, int r) {
-        this.portsAround(tier == 2 ? 0 : r, r);
+        // At the foot, where cables are easy to lay. The bigger ones have more on their rings, and the last one on its top.
+        int ring = Math.round(r * 0.55F);
+        this.portsAround(0, r);
         if (tier >= 5) {
-            // Where the upright rings are at 45 degrees, both below and, on the last tier, above.
-            int up = (int) Math.round(r * 0.7);
-            this.portsAround(r - up, r);
-            if (tier >= 7) {
-                this.portsAround(r + up, r);
-                this.parts.put(new BlockPos(0, 2 * r, 0), Part.PORT);
-            }
+            this.portsAround(r - ring, r);
+        }
+        if (tier >= 7) {
+            this.portsAround(r + ring, r);
+            this.parts.put(new BlockPos(0, 2 * r, 0), Part.PORT);
         }
     }
 
-    /** One port on each of the four sides, on the outermost block of the ring at a height. */
+    /** One port on each of the four sides, on the outermost block at a height. */
     private void portsAround(int y, int r) {
         int out = r;
         while (!this.parts.containsKey(new BlockPos(out, y, 0))) {

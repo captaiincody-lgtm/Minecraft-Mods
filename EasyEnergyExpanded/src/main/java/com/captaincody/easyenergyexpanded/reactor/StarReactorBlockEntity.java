@@ -232,11 +232,18 @@ public class StarReactorBlockEntity extends BlockEntity {
     private int[] missing(CasingShape shape) {
         int[] missing = new int[this.owed.length];
         for (CasingShape.Spot spot : shape.spots()) {
-            if (!spot.part().accepts(this.level.getBlockState(this.worldPosition.offset(spot.offset())))) {
+            BlockState state = this.level.getBlockState(this.worldPosition.offset(spot.offset()));
+            boolean old = shape != this.shape() && this.shape().partAt(spot.offset()) != null;
+            if (old ? !stays(spot.part(), state) : !spot.part().accepts(state)) {
                 missing[spot.part().ordinal()]++;
             }
         }
         return missing;
+    }
+
+    /** Whether a block of the old casing can stay where it is. Ports move along to where the next casing has them. */
+    private static boolean stays(CasingShape.Part next, BlockState state) {
+        return next != null && state.is(next.block());
     }
 
     /** How many blocks of each part come free when this tier's casing makes way for the next. */
@@ -244,9 +251,8 @@ public class StarReactorBlockEntity extends BlockEntity {
         int[] reused = new int[this.owed.length];
         for (CasingShape.Spot spot : this.shape().spots()) {
             BlockState state = this.level.getBlockState(this.worldPosition.offset(spot.offset()));
-            CasingShape.Part now = next.partAt(spot.offset());
             CasingShape.Part is = partOf(state);
-            if (is != null && (now == null || !now.accepts(state))) {
+            if (is != null && !stays(next.partAt(spot.offset()), state)) {
                 reused[is.ordinal()]++;
             }
         }
@@ -393,8 +399,8 @@ public class StarReactorBlockEntity extends BlockEntity {
         for (CasingShape.Spot spot : this.shape().spots()) {
             BlockPos at = this.worldPosition.offset(spot.offset());
             BlockState state = server.getBlockState(at);
-            CasingShape.Part now = next == null ? null : next.partAt(spot.offset());
-            if (partOf(state) != null && (next != null || spot.part().accepts(state)) && (now == null || !now.accepts(state))) {
+            boolean ours = next != null ? partOf(state) != null : spot.part().accepts(state);
+            if (ours && !stays(next == null ? null : next.partAt(spot.offset()), state)) {
                 server.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
