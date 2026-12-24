@@ -21,7 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: |
           set +e; eval "$PREP"; cp ../.github/scratch/pipes/PackLinks.java src/main/java/com/captaincody/easystorageexpanded/test/
-          mkdir -p /tmp/nest; cd run/mods; curl -sfLO "$PIPEZ"; curl -sfLO https://cdn.modrinth.com/data/49ZofO4f/versions/PobkdAts/enderio-9.0.8-alpha.jar; curl -sfLO https://cdn.modrinth.com/data/fMpvLrnF/versions/2Hfb8P7A/Modern-Dynamics-26.1.2.1.jar; for j in *.jar; do unzip -qo $j "META-INF/jarjar/*.jar" -d /tmp/nest; done; ls /tmp/nest/META-INF/jarjar; cd ../..; sed -i "0,/compileOnly fileTree/s//compileOnly fileTree('/tmp/nest')\n    compileOnly fileTree/" build.gradle; grep -n fileTree build.gradle
+          mkdir -p /tmp/nest; cd run/mods; curl -sfLO "$PIPEZ"; curl -sfLO https://cdn.modrinth.com/data/49ZofO4f/versions/PobkdAts/enderio-9.0.8-alpha.jar; curl -sfLO https://cdn.modrinth.com/data/fMpvLrnF/versions/2Hfb8P7A/Modern-Dynamics-26.1.2.1.jar; for j in *.jar; do unzip -qo $j "META-INF/jarjar/*.jar" -d /tmp/nest; done; ls /tmp/nest/META-INF/jarjar; cd ../..; sed -i "s#compileOnly fileTree('run/mods')#compileOnly fileTree('/tmp/nest'); &#" build.gradle; grep -n fileTree build.gradle
           ./gradlew runGameTestServer > smoke.log 2>&1; eval "$SHOW"
   mek:
     runs-on: ubuntu-latest
