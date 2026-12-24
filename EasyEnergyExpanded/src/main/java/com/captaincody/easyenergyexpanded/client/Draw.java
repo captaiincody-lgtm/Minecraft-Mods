@@ -120,9 +120,9 @@ final class Draw {
         int ix = Mth.floor(x);
         int iy = Mth.floor(y);
         int iz = Mth.floor(z);
-        float fx = Mth.smoothstep(x - ix);
-        float fy = Mth.smoothstep(y - iy);
-        float fz = Mth.smoothstep(z - iz);
+        float fx = (float) Mth.smoothstep(x - ix);
+        float fy = (float) Mth.smoothstep(y - iy);
+        float fz = (float) Mth.smoothstep(z - iz);
         float low = Mth.lerp(fy, Mth.lerp(fx, at(ix, iy, iz), at(ix + 1, iy, iz)), Mth.lerp(fx, at(ix, iy + 1, iz), at(ix + 1, iy + 1, iz)));
         float high = Mth.lerp(fy, Mth.lerp(fx, at(ix, iy, iz + 1), at(ix + 1, iy, iz + 1)),
                 Mth.lerp(fx, at(ix, iy + 1, iz + 1), at(ix + 1, iy + 1, iz + 1)));
