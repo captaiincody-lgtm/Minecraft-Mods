@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "#c:storage_blocks/redstone",
+    "A": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    " R ",
+    "RAR",
+    " R "
+  ],
+  "result": {
+    "id": "easyenergyexpanded:energy_crystal_1"
+  }
+}
