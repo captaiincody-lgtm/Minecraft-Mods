@@ -61,10 +61,11 @@ public final class CableTests {
     static Method find(Class<?> c, String n, int... count) { for (Method m : c.getMethods()) if (m.getName().equals(n) && (count.length == 0 || m.getParameterCount() == count[0]) && !m.isBridge()) return m; throw new RuntimeException(n); }
     static StarReactorBlockEntity star(GameTestHelper t, BlockPos p) {
         t.setBlock(p, ModBlocks.STAR_REACTOR.get()); var r = t.getBlockEntity(p, StarReactorBlockEntity.class);
-        var cheat = t.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE); for (int i = 1; i < StarTier.MAX_HEAT; i++) t.assertTrue(r.grow(cheat), "heats up");
+        set(r, 1);
         try (Transaction x = Transaction.openRoot()) { r.water().insert(FluidResource.of(Fluids.WATER), StarTier.WATER_CAPACITY, x); x.commit(); }
         return r;
     }
+    static void set(StarReactorBlockEntity r, int tier) { ItemStack s = new ItemStack(ModItems.STAR_REACTOR.get()); s.set(ModDataComponents.STAR.get(), new ModDataComponents.Star(5, tier)); r.applyComponentsFromItemStack(s); }
     static CrystalHolderBlockEntity crystal(GameTestHelper t, BlockPos p, long charge) {
         t.setBlock(p, ModBlocks.CRYSTAL_HOLDER.get()); var h = t.getBlockEntity(p, CrystalHolderBlockEntity.class);
         t.assertTrue(h.install(EnergyCrystalItem.withCharge(new ItemStack(ModItems.CRYSTALS.get(0).get()), charge)), "crystal goes in"); return h;
@@ -82,7 +83,8 @@ public final class CableTests {
     static void port(GameTestHelper t, String c) {
         load(t); var r = star(t, AT); BlockPos off = new BlockPos(1, 0, 0); t.assertTrue(CasingShape.of(2).partAt(off) == CasingShape.Part.PORT, "port there");
         CrystalHolderBlockEntity h = crystal(t, AT.east(4), 0); for (int i = 2; i < 4; i++) place(t, c, AT.east(i));
-        t.runAfterDelay(20, () -> { t.assertTrue(h.charge() == 0, "nothing yet"); t.assertTrue(r.grow(t.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE)), "grows"); });
+        t.runAfterDelay(20, () -> { t.assertTrue(h.charge() == 0, "nothing yet"); set(r, 2); var p = t.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            p.getInventory().add(new ItemStack(ModItems.STAR_CASING.get(), 16)); p.getInventory().add(new ItemStack(ModItems.STAR_GLASS.get(), 5)); p.getInventory().add(new ItemStack(ModItems.STAR_PORT.get(), 4)); t.assertTrue(r.build(p), "builds"); });
         t.runAfterDelay(170, () -> { t.assertTrue(r.isFormed(), "formed"); pull(t, c, AT.east(2), Direction.WEST); });
         long[] n = new long[1]; t.runAfterDelay(200, () -> n[0] = h.charge());
         t.runAfterDelay(260, () -> { long got = h.charge() - n[0]; log("{} port: {} FE/t arrives of {} made", c, got / 60, r.power()); t.assertTrue(got > 0 || h.charge() == T1, "power arrives through the port, got " + got);
@@ -95,7 +97,7 @@ public final class CableTests {
     }
     static void crystals(GameTestHelper t, String c, boolean down) {
         load(t); long all = 3_000_000; BlockPos from = down ? AT.above() : AT.west(); CrystalHolderBlockEntity a = crystal(t, from, all), b = crystal(t, AT.east(2), 0);
-        t.runAfterDelay(5, () -> { place(t, c, AT); place(t, c, AT.east()); }); t.runAfterDelay(20, () -> { if (!down) pull(t, c, AT, Direction.WEST); });
+        t.runAfterDelay(5, () -> { place(t, c, AT); place(t, c, AT.east()); }); t.runAfterDelay(20, () -> { if (!down) pull(t, c, AT, Direction.WEST); else if (c.startsWith("pipez")) pull(t, c, AT, Direction.UP); });
         long[] n = new long[1]; t.runAfterDelay(40, () -> n[0] = b.charge());
         t.runAfterDelay(140, () -> { long sum = a.charge() + b.charge(); log("{} crystal_{}: {} FE/t, {} left, {} arrived, {} in the cable", c, down ? "down" : "side", (b.charge() - n[0]) / 100, a.charge(), b.charge(), all - sum);
             t.assertTrue(sum <= all, "no power from nothing: " + sum); if (down || c.matches("(pipez|enderio|mekanism).*")) t.assertTrue(b.charge() > 0, "arrives"); });
