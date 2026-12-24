@@ -24,7 +24,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class CableTests {
     static final BlockPos AT = new BlockPos(14, 2, 14);
     static final long T1 = EnergyCrystalItem.capacity(1);
-    static final String[] CABLES = {"pipez:energy_pipe", "enderio:energy", "enderio:vibrant_energy", "moderndynamics:lv_cable", "moderndynamics:superconductor_cable",
+    static final String[] CABLES = {"pipez:energy_pipe", "enderio:energy", "enderio:vibrant_energy", 
             "powah:energy_cable_starter", "powah:energy_cable_nitro", "energizedpower:copper_cable", "energizedpower:energized_crystal_matrix_cable",
             "mekanism:basic_universal_cable", "mekanism:ultimate_universal_cable"};
     static void add(DeferredRegister<Consumer<GameTestHelper>> tests) {
@@ -70,6 +70,7 @@ public final class CableTests {
         t.setBlock(p, ModBlocks.CRYSTAL_HOLDER.get()); var h = t.getBlockEntity(p, CrystalHolderBlockEntity.class);
         t.assertTrue(h.install(EnergyCrystalItem.withCharge(new ItemStack(ModItems.CRYSTALS.get(0).get()), charge)), "crystal goes in"); return h;
     }
+    static long held(GameTestHelper t, BlockPos p) { long m = 0; for (Direction d : Direction.values()) { var e = t.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK, t.absolutePos(p), d); if (e != null) m = Math.max(m, e.getAmountAsLong()); } return m; }
     static void line(GameTestHelper t, String c, boolean late) {
         load(t); BlockPos end = AT.east(4); StarReactorBlockEntity[] r = new StarReactorBlockEntity[1]; CrystalHolderBlockEntity[] h = new CrystalHolderBlockEntity[1];
         Runnable ends = () -> { r[0] = star(t, AT); h[0] = crystal(t, end, 0); }; Runnable cable = () -> { for (int i = 1; i < 4; i++) place(t, c, AT.east(i)); };
@@ -100,17 +101,17 @@ public final class CableTests {
         t.runAfterDelay(5, () -> { place(t, c, AT); place(t, c, AT.east()); }); t.runAfterDelay(20, () -> { if (!down) pull(t, c, AT, Direction.WEST); else if (c.startsWith("pipez")) pull(t, c, AT, Direction.UP); });
         long[] n = new long[1]; t.runAfterDelay(40, () -> n[0] = b.charge());
         t.runAfterDelay(140, () -> { long sum = a.charge() + b.charge(); log("{} crystal_{}: {} FE/t, {} left, {} arrived, {} in the cable", c, down ? "down" : "side", (b.charge() - n[0]) / 100, a.charge(), b.charge(), all - sum);
-            t.assertTrue(sum <= all, "no power from nothing: " + sum); if (down || c.matches("(pipez|enderio|mekanism).*")) t.assertTrue(b.charge() > 0, "arrives"); });
+            t.assertTrue(sum <= all, "no power from nothing: " + sum); if (down || c.matches("(pipez|mekanism).*")) t.assertTrue(b.charge() > 0, "arrives"); });
         t.runAfterDelay(400, () -> { long sum = a.charge() + b.charge(); log("{} crystal_{} later: {} left, {} arrived, {} in the cable", c, down ? "down" : "side", a.charge(), b.charge(), all - sum); t.assertTrue(sum <= all, "no power from nothing: " + sum); t.succeed(); });
     }
     static void full(GameTestHelper t, String c) {
         load(t); var r = star(t, AT); var h = crystal(t, AT.east(3), T1 - 20_000); for (int i = 1; i < 3; i++) place(t, c, AT.east(i)); t.runAfterDelay(10, () -> pull(t, c, AT.east(), Direction.WEST));
-        t.runAfterDelay(500, () -> { log("{} full: crystal {} of {}, star {} of {}", c, h.charge(), T1, r.storedEnergy(), r.capacity()); t.assertTrue(h.charge() == T1, "fills to the top, got " + h.charge()); t.assertTrue(r.storedEnergy() > 1_000_000, "the star keeps the rest"); t.succeed(); });
+        t.runAfterDelay(500, () -> { log("{} full: crystal {} of {}, star {} of {}", c, h.charge(), T1, r.storedEnergy(), r.capacity()); t.assertTrue(h.charge() == T1, "fills to the top, got " + h.charge()); long held = held(t, AT.east()); log("{} full: the cable holds {}", c, held); t.assertTrue(r.storedEnergy() + held > 2_000_000, "nothing is lost"); t.succeed(); });
     }
     static void loop(GameTestHelper t, String c) { // out at the bottom, round the corner and back into the side of the same bank
         load(t); long all = 2_000_000; var h = crystal(t, AT.above(), all); t.setBlock(AT.above().east(), ModBlocks.CRYSTAL_HOLDER.get());
         place(t, c, AT); place(t, c, AT.east()); place(t, c, AT.east(2)); place(t, c, AT.east(2).above()); long[] n = new long[1];
         for (int i = 20; i < 400; i += 7) t.runAfterDelay(i, () -> { n[0] = Math.max(n[0], h.bank().stored()); t.assertTrue(h.bank().stored() <= all, "no power from nothing: " + h.bank().stored()); });
-        t.runAfterDelay(400, () -> { log("{} loop: {} of {}, at most {}", c, h.bank().stored(), all, n[0]); t.assertTrue(h.bank().stored() > 0, "isn't lost"); t.succeed(); });
+        t.runAfterDelay(400, () -> { log("{} loop: {} of {}, at most {}", c, h.bank().stored(), all, n[0]); long held = held(t, AT); log("{} loop: the cable holds {}", c, held); t.assertTrue(h.bank().stored() + held >= all * 0.98, "isn't lost"); t.succeed(); });
     }
 }

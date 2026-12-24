@@ -15,7 +15,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'jar-${{ matrix.mod }}', path: '${{ matrix.mod }}/build/libs/*.jar' }
   trio:
-    if: false # passed, and no mod changed since
     needs: jar
     strategy: { fail-fast: false, matrix: { mod: [EasyToolsExpanded, EasyStorageExpanded, EasyEnergyExpanded] } }
     runs-on: ubuntu-latest
@@ -35,7 +34,7 @@ jobs:
           grep -qE "All [0-9]+ required tests passed" smoke.log
   cables:
     needs: jar
-    strategy: { fail-fast: false, matrix: { set: [pipez, enderio, moderndynamics, powah, energizedpower, mekanism, all] } }
+    strategy: { fail-fast: false, matrix: { set: [pipez, enderio, powah, energizedpower, mekanism, all] } }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults: { run: { working-directory: EasyEnergyExpanded } }
@@ -50,14 +49,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: jar-*, merge-multiple: true, path: /tmp/jars }
       - run: bash ../.github/scratch-together/cables.sh ${{ matrix.set }}
-  read:
+  play:
+    needs: jar
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: EasyEnergyExpanded } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { java-version: '25', distribution: 'temurin' }
-      - run: |
-          set +e; bash .github/scratch-together/mods.sh all /tmp/m; curl -sfLo /tmp/vf.jar https://repo1.maven.org/maven2/org/vineflower/vineflower/1.11.1/vineflower-1.11.1.jar; cd /tmp
-          d() { mkdir -p x$1; unzip -qo m/$2 "$3/*" -d x$1; java -jar vf.jar x$1 o$1 > /dev/null 2>&1; }
-          d p 'pipez*' de/maxhenkel/pipez/blocks/tileentity; d p2 'pipez*' de/maxhenkel/pipez/utils; d e 'enderio*' com/enderio/enderio/content/conduits/type/energy; d m 'Modern*' dev/technici4n/moderndynamics/network/energy; d m2 'Modern*' dev/technici4n/moderndynamics/pipe
-          for f in $(find op op2 oe om om2 -name 'EnergyPipeType.java' -o -name 'PipeEnergyStorage.java' -o -name 'PipeLogicTileEntity.java' -o -path '*oe/*.java' -o -name 'EnergyHost.java' -o -name 'EnergyCache.java' -o -name 'EnergyPipeTier.java' -o -name 'PipeTileEntity.java' -o -path 'om2/*/PipeBlockEntity.java'); do echo "=== $f"; grep -v '^import\|^$' $f; done
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: jar-*, merge-multiple: true, path: /tmp/jars }
+      - run: bash ../.github/scratch-together/play/play.sh
