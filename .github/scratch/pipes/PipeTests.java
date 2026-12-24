@@ -58,10 +58,10 @@ public final class PipeTests {
         if (!in) put(main, kind, n);
         LongSupplier far = () -> box != null ? box.countItem(Items.COBBLESTONE) : amount(other, kind);
         t.runAfterDelay(5, () -> { link.place(t, pipe, in ? Direction.UP : Direction.DOWN);
-            t.succeedWhen(() -> { eq(t, amount(main, kind), in ? n : 0, "in the terminal (other end " + far.getAsLong() + ", " + link(t, pipe) + ")"); eq(t, far.getAsLong(), in ? 0 : n, "at the other end"); }); });
+            t.succeedWhen(() -> { eq(t, amount(main, kind), in ? n : 0, link(t, pipe) + " in terminal"); eq(t, far.getAsLong(), in ? 0 : n, "at the other end"); }); });
     }
     static String link(GameTestHelper t, BlockPos p) { BlockPos a = t.absolutePos(p); String s = a.toShortString() + " chunk " + (a.getX() & 15) + "/" + (a.getZ() & 15) + " ";
-        for (int dx = -1; dx < 2; dx++) for (int dz = -1; dz < 2; dz++) s += t.getLevel().hasChunk((a.getX() >> 4) + dx, (a.getZ() >> 4) + dz) ? "L" : "-"; s += t.getLevel().shouldTickBlocksAt(a) ? " ticks" : " NOTICK";
+        for (int dx = -1; dx < 2; dx++) for (int dz = -1; dz < 2; dz++) s += t.getLevel().hasChunk((a.getX() >> 4) + dx, (a.getZ() >> 4) + dz) ? "L" : "-"; s += t.getLevel().shouldTickBlocksAt(a) ? " ticks" : " NOTICK"; s += t.getLevel().isPositionEntityTicking(a) ? " ENTITYTICKS" : " NOENTITYTICKS";
         if (t.getLevel().getBlockEntity(a) instanceof net.minecraft.world.level.block.entity.BlockEntity be && be.getClass().getName().contains("moderndynamics")) try { for (Object h : (Object[]) be.getClass().getMethod("getHosts").invoke(be)) s += " conn " + h.getClass().getField("inventoryConnections").get(h) + "/" + h.getClass().getField("pipeConnections").get(h); } catch (ReflectiveOperationException e) { s += e; }
         return s; }
     static void full(GameTestHelper t, Link link) {
