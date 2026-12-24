@@ -4,6 +4,7 @@ import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.registry.ModEntities;
 import com.captaincody.easytoolsexpanded.registry.ModMenus;
 import com.captaincody.easytoolsexpanded.tool.EteMaterial;
+import com.captaincody.easytoolsexpanded.tool.ToolType;
 
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.api.distmarker.Dist;
@@ -14,6 +15,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 /** Client-only setup. This class never loads on a dedicated server. */
 @Mod(value = EasyToolsExpanded.MODID, dist = Dist.CLIENT)
@@ -35,6 +37,13 @@ public class EasyToolsExpandedClient {
     @SubscribeEvent
     static void registerItemProperties(RegisterConditionalItemModelPropertyEvent event) {
         event.register(EasyToolsExpanded.id("has_ammo"), HasAmmo.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    static void registerItemAnimations(RegisterClientExtensionsEvent event) {
+        for (ToolType type : new ToolType[] {ToolType.LONGSWORD, ToolType.RAPIER, ToolType.DAGGER, ToolType.CLAYMORE, ToolType.POLEARM}) {
+            event.registerItem(new MeleeHandAnimation(type), type.item());
+        }
     }
 
     @SubscribeEvent

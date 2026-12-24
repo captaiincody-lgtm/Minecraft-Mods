@@ -2,6 +2,7 @@ package com.captaincody.easytoolsexpanded;
 
 import org.slf4j.Logger;
 
+import com.captaincody.easytoolsexpanded.registry.ModAttachments;
 import com.captaincody.easytoolsexpanded.registry.ModBlockEntities;
 import com.captaincody.easytoolsexpanded.registry.ModBlocks;
 import com.captaincody.easytoolsexpanded.registry.ModCreativeTabs;
@@ -37,6 +38,7 @@ public class EasyToolsExpanded {
         ModItems.ITEMS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModDataComponents.COMPONENTS.register(modEventBus);
+        ModAttachments.ATTACHMENTS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
 

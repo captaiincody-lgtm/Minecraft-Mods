@@ -8,6 +8,24 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
+**Weapon moves (current)**
+
+Each melee weapon handles in its own way. Moves need the weapon in the main hand and not Broken.
+
+| Weapon | Swing | Move |
+| --- | --- | --- |
+| Dagger | quick stabs that can land every 3 ticks and barely push the target | right-click: dash backward |
+| Rapier | a stab | right-click: dash forward |
+| Longsword | slashes one way, then back | a full-strength hit makes the next swing take 5 ticks instead of 18 |
+| Claymore | a slow chop from overhead | hold right-click: block 60% of damage from the front; no shield in the other hand |
+| Polearm | a long thrust | right-click: leap 4.5 blocks up, then slam down for 125% damage to everything within 3 blocks |
+
+- A dash covers about 4 blocks from a standstill and 6 to 7 after a jump. Cooldown 1.5 s; the polearm's is 4 s.
+- A slam makes 10 blocks of falling safe. Dashes and leaps cost as much hunger as a sprinting jump.
+- With a shield in the other hand, a rapier, dagger or polearm uses its move first; the shield works while that recharges.
+- Weapons made before this keep their old damage and speed until a gem or rod is changed, but have the new moves.
+- The numbers are constants at the top of `WeaponMoves`; damage and speed are in `ToolType`.
+
 **Armor levels and gems (current)**
 
 Every plated armor piece (vanilla, modded or ETE's) levels up like a tool, with the same levels, slots and Gems tab.
@@ -76,9 +94,9 @@ Each has one trait, shown in its tooltip. `X` is any material.
 | Weapon | Grid shape | Items | Iron, wood rod | Trait |
 | --- | --- | --- | --- | --- |
 | Sword | 2 stacked (top + middle) | 2 | 6 damage, 1.6 speed | sweeps, as in vanilla |
-| Longsword | a full column of 3 | 3 | 7.5 damage, 1.3 speed | +0.5 blocks reach, sweeps |
+| Longsword | a full column of 3 | 3 | 5.5 damage, 1.1 speed, every second swing much faster | +0.5 blocks reach, sweeps |
 | Rapier | a diagonal of 3 | 3 | 4.6 damage, 1.9 speed | ignores 30% of armor |
-| Dagger | a diagonal of 2 | 2 | 3.8 damage, 2.2 speed | +50% damage from behind |
+| Dagger | a diagonal of 2 | 2 | 2.8 damage, 3.2 speed | +50% damage from behind |
 | Claymore | 2 full columns side by side | 6 | 11 damage, 0.9 speed | its sweep deals 75% of the damage to nearby mobs |
 | Polearm | `.X.` over `XXX` | 4 | 7.6 damage, 1.1 speed | +1.5 blocks reach |
 | Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow (see Ammo) |
@@ -272,9 +290,10 @@ src/main/java/com/captaincody/easytoolsexpanded/
   block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
   item/                      tool, weapon and armor item classes (Broken rule)
   entity/                    the slingshot's pebble
-  event/                     plated armor wear, armor gems and XP, weapon traits, gem effects and combat XP
+  move/                      dashes, the longsword combo and the polearm slam
+  event/                     plated armor wear, armor gems and XP, weapon traits and moves, gem effects and combat XP
   menu/                      WorkbenchMenu (server + client container)
-  client/                    screen registration, WorkbenchScreen, tooltips
+  client/                    screen registration, WorkbenchScreen, tooltips, first-person weapon swings
 src/main/resources/
   assets/easytoolsexpanded/  blockstates, models, item models, textures, lang
   data/                      materials, loot tables, recipes, tags, worldgen
