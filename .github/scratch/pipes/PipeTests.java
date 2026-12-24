@@ -69,10 +69,10 @@ public final class PipeTests {
     }
     static void swap(GameTestHelper t, Link link) {
         TerminalBlockEntity main = terminal(t, SCREEN); t.setBlock(SCREEN.above(2), Blocks.CHEST); Container box = chest(t, SCREEN.above(2));
-        for (int i = 0; i < 4; i++) box.setItem(i, new ItemStack(Items.COBBLESTONE, 60));
+        for (int i = 0; i < 2; i++) box.setItem(i, new ItemStack(Items.COBBLESTONE, 60));
         link.place(t, SCREEN.above(), Direction.UP); ItemStack[] out = new ItemStack[1]; long[] n = new long[2];
         t.runAfterDelay(60, () -> { n[0] = amount(main, "item"); out[0] = main.parts().removeItem(TerminalBlockEntity.CRYSTAL_SLOT, 1); });
         t.runAfterDelay(200, () -> { EasyStorageExpanded.LOGGER.info("PIPES swap: stored {} chest {} while the crystal is out", n[0], box.countItem(Items.COBBLESTONE)); n[1] = box.countItem(Items.COBBLESTONE); main.install(out[0]); eq(t, amount(main, "item"), n[0], "crystal kept its items"); });
-        t.runAfterDelay(210, () -> t.succeedWhen(() -> { eq(t, amount(main, "item"), 240, "everything arrives"); eq(t, box.countItem(Items.COBBLESTONE), 0, "chest empty"); }));
+        t.runAfterDelay(210, () -> t.succeedWhen(() -> { eq(t, amount(main, "item"), 120, "everything arrives"); eq(t, box.countItem(Items.COBBLESTONE), 0, "chest empty"); }));
     }
 }

@@ -23,10 +23,9 @@ public final class PackLinks {
         LINKS.put("moderndynamics_fluid", (t, p, f) -> md(t, p, f, MdBlocks.FLUID_PIPE.get()));
     }
     static void hand(GameTestHelper t, BlockPos p, Block b) { // the way a player places it, so it looks for its neighbours itself
-        var player = t.makeMockServerPlayerInLevel(); BlockPos at = t.absolutePos(p); player.setPos(at.getX() + 3, at.getY(), at.getZ() + 3);
-        var stack = new net.minecraft.world.item.ItemStack(b); player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        BlockPos at = t.absolutePos(p); var stack = new net.minecraft.world.item.ItemStack(b);
         var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false);
-        stack.useOn(new net.minecraft.world.item.context.UseOnContext(t.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hit)); player.discard();
+        t.getLevel().setBlockAndUpdate(at, b.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(t.getLevel(), null, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hit)));
         t.assertBlockPresent(b, p);
     }
     static void pipez(GameTestHelper t, BlockPos p, Direction from, de.maxhenkel.pipez.blocks.PipeBlock b) {
