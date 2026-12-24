@@ -22,8 +22,9 @@ jobs:
       - run: |
           set +e; eval "$PREP"; cp ../.github/scratch/pipes/PackLinks.java src/main/java/com/captaincody/easystorageexpanded/test/
           mkdir -p /tmp/nest; cd run/mods; curl -sfLO "$PIPEZ"; curl -sfLO https://cdn.modrinth.com/data/49ZofO4f/versions/PobkdAts/enderio-9.0.8-alpha.jar; curl -sfLO https://cdn.modrinth.com/data/fMpvLrnF/versions/2Hfb8P7A/Modern-Dynamics-26.1.2.1.jar; for j in *.jar; do unzip -qo $j "META-INF/jarjar/*.jar" -d /tmp/nest; done; ls /tmp/nest/META-INF/jarjar; cd ../..; sed -i "s#compileOnly fileTree('run/mods')#compileOnly fileTree('/tmp/nest'); &#" build.gradle; grep -n fileTree build.gradle
-          ./gradlew runGameTestServer > smoke.log 2>&1; eval "$SHOW"
+          for i in 1 2 3 4; do ./gradlew runGameTestServer > smoke.log 2>&1; echo "=== $i"; eval "$SHOW" | grep -v set_attachment | grep "LogTestReporter\|required\|error:"; done
   mek:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults: { run: { working-directory: EasyStorageExpanded } }
