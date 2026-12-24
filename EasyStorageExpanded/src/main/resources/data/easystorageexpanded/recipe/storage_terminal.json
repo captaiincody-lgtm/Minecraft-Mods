@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:storage_blocks/iron",
+    "R": "#c:dusts/redstone",
+    "D": "#c:gems/diamond"
+  },
+  "pattern": [
+    "IRI",
+    "DRD",
+    "IRI"
+  ],
+  "result": {
+    "id": "easystorageexpanded:storage_terminal"
+  }
+}

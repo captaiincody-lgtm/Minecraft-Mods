@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "easystorageexpanded:item/fluid_tank_9"
+  }
+}

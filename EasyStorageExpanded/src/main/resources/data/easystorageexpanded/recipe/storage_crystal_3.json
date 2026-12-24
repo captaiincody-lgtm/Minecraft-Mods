@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "storage_crystal",
+  "input": "easystorageexpanded:storage_crystal_2",
+  "material": "#c:storage_blocks/copper",
+  "material_count": 4,
+  "result": {
+    "id": "easystorageexpanded:storage_crystal_3"
+  }
+}
