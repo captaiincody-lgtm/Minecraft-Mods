@@ -1,0 +1,73 @@
+{
+  "order": 10,
+  "title": "Getting started",
+  "icon": "tool:pickaxe:iron",
+  "content": [
+    "Every tool is a *head* plus a *rod*, made at one block: the *Tool Bench*.",
+    {
+      "type": "recipe",
+      "rows": [
+        "PTP",
+        "C C",
+        "P P"
+      ],
+      "key": {
+        "P": "#minecraft:planks",
+        "T": "minecraft:crafting_table",
+        "C": "#c:cobblestones"
+      },
+      "result": "easytoolsexpanded:workbench",
+      "text": "Any planks, any cobblestone and a crafting table, made in a crafting table."
+    },
+    "The bench is two blocks wide. The second half goes to your right.",
+    {
+      "type": "heading",
+      "text": "Your first pickaxe"
+    },
+    "Open the bench. On the *Craft* tab, put three of a material in a row to make a pickaxe head.",
+    {
+      "type": "recipe",
+      "rows": [
+        "XXX",
+        "...",
+        "..."
+      ]
+    },
+    "Then make a rod: two items, one above the other, in the middle and bottom rows.",
+    {
+      "type": "recipe",
+      "rows": [
+        "...",
+        ".X.",
+        ".X."
+      ],
+      "key": {
+        "X": "rod"
+      }
+    },
+    "Put the head and the rod in the *Assemble* slots on the right, and take your pickaxe.",
+    {
+      "type": "heading",
+      "text": "What decides what"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "The *head* sets the tier: durability, speed, damage and what the tool can mine.",
+        "The *rod* adds durability and speed. Wood and stone rods add nothing, but have no downside."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Good to know"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Your gear never disappears. At 0 durability it turns *Broken* until you repair it.",
+        "Items from other mods work too, if they are the same kind of material.",
+        "With JEI installed, every recipe is listed there as well."
+      ]
+    }
+  ]
+}

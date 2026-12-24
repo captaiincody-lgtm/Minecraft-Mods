@@ -1,0 +1,61 @@
+{
+  "order": 60,
+  "title": "Ranged weapons",
+  "icon": "tool:slingshot:iron",
+  "content": [
+    "Ranged weapons have no rod. Put the handle or frame in the Assemble slots with a piece of *string*. The material decides damage, draw speed and durability.",
+    {
+      "type": "tool",
+      "tool": "bow",
+      "rows": [
+        ".X.",
+        "X..",
+        ".X."
+      ],
+      "text": "The vanilla bow's shape, without the string. A wooden one is as good as a vanilla bow."
+    },
+    {
+      "type": "tool",
+      "tool": "slingshot",
+      "rows": [
+        "X.X",
+        ".X.",
+        ".X."
+      ],
+      "text": "Fires {pebbles} pebbles in a wide, tall spread. Up close they can all hit one mob. Further out they hit a group."
+    },
+    {
+      "type": "heading",
+      "text": "Ammunition"
+    },
+    "Made on the *Craft* tab from any material. Better materials do more damage.",
+    {
+      "type": "recipe",
+      "rows": [
+        ".X.",
+        "X.X",
+        "..."
+      ],
+      "text": "{pebbles_per_craft} *pebbles*, the only ammo for slingshots."
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        ".X.",
+        ".S.",
+        ".F."
+      ],
+      "key": {
+        "S": "minecraft:stick",
+        "F": "minecraft:feather"
+      },
+      "text": "{arrows_per_craft} *arrows*. They fit vanilla bows and crossbows too."
+    },
+    {
+      "type": "item",
+      "item": "minecraft:arrow",
+      "text": "ETE bows also fire any other arrow, tipped and spectral ones too."
+    },
+    "You can draw and let go without ammo. Nothing is fired, and it costs no durability."
+  ]
+}

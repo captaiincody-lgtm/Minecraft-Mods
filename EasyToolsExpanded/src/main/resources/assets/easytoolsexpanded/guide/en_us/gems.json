@@ -1,0 +1,85 @@
+{
+  "order": 100,
+  "title": "Gems",
+  "icon": "gem:speed:3",
+  "content": [
+    "Gems go into tools, weapons and plated armor on the bench's *Gems* tab. Taking them out is free, and you keep them.",
+    "Each piece of gear holds only *one gem of each type*, in at most {max_slots} slots. {tool_gem_types} types fit tools and {armor_gem_types} fit armor, so choose what suits you.",
+    {
+      "type": "heading",
+      "text": "Making gems"
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        ".X.",
+        "X.X",
+        ".X."
+      ],
+      "key": {
+        "X": "minecraft:redstone"
+      },
+      "result": "gem:speed:1",
+      "text": "Four of a material in a diamond, in a crafting table. This is a speed gem."
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "XX.",
+        "...",
+        "..."
+      ],
+      "key": {
+        "X": "gem:speed:1"
+      },
+      "result": "gem:speed:2",
+      "text": "Two gems of the same type and tier make the next tier, side by side or not."
+    },
+    {
+      "type": "heading",
+      "text": "Gems for tools"
+    },
+    {
+      "type": "gems",
+      "from": {
+        "speed": "minecraft:redstone",
+        "luck": "minecraft:lapis_lazuli",
+        "durability": "minecraft:diamond",
+        "self_repair": "minecraft:emerald",
+        "power": "minecraft:quartz",
+        "reach": "minecraft:ender_pearl"
+      }
+    },
+    "Durability and Self-Repair fit armor too.",
+    {
+      "type": "heading",
+      "text": "Gems for armor"
+    },
+    "These look like small shields. The numbers are for one piece, and the pieces you wear add up.",
+    {
+      "type": "gems",
+      "armor": true,
+      "from": {
+        "vitality": "minecraft:glistering_melon_slice",
+        "guard": "minecraft:obsidian",
+        "thorns": "minecraft:cactus",
+        "swiftness": "minecraft:sugar",
+        "fire_ward": "minecraft:magma_cream",
+        "feather": "minecraft:feather"
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Notes"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Luck adds to a tool's enchantments.",
+        "Self-Repair works anywhere in your inventory, but not on Broken gear.",
+        "Bows and slingshots can't take Reach.",
+        "Broken armor's gems do nothing until it is repaired."
+      ]
+    }
+  ]
+}

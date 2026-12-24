@@ -8,6 +8,34 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
+**Guide book (current)**
+
+The *Easy Tools Guide* explains the whole mod in the game: tools, materials and where to find them, weapons, armor,
+repairs, levels and gems. You get one with your first Tool Bench. More can be crafted from a book and a stick.
+
+- **Chapters are files:** `assets/easytoolsexpanded/guide/en_us/<chapter>.json`. Add a file to add a chapter; `order`
+  sets its place. Text wraps and flows over pages by itself. A resource pack can replace a chapter, and a translation
+  goes in a folder named after its language code.
+- **Numbers come from the mod:** material, tool, gem, level and bench tables are built from the same data the game
+  uses. In text, `{rapier_pierce}` becomes the real value. The names are listed in `GuideValues`.
+- **Tool Bench recipes are checked:** the result shown is what the bench really makes from that shape. A shape it
+  doesn't accept is left out and logged. (Crafting table recipes, with a `result`, are typed in by hand.)
+
+| Block in `content` | Shows |
+| --- | --- |
+| `"text"` | A paragraph. `*word*` is highlighted, `{name}` is a number from the mod |
+| `heading` | `text`, optional `icon` |
+| `list` | `entries`: bullet points |
+| `item` | An `item` with `text` beside it |
+| `recipe` | `rows` of a 3x3 grid, optional `key`, `text` and `result` |
+| `tool` | A `tool` with the `rows` of its head, its stats in every material, and `text` |
+| `materials`, `gem_slots`, `bench_tiers` | Tables built from the mod's data |
+| `gems` | Every gem that fits tools, or with `"armor": true` the armor-only ones; `from` says what each is made from |
+| `page_break` | Starts a new page |
+
+Items are written as `minecraft:flint`, `#c:ingots/iron`, `tool:drill:iron`, `part:rod:steel`, `armor:helmet:mithril`
+or `gem:speed:1`.
+
 **Weapon moves (current)**
 
 Each melee weapon handles in its own way. Moves need the weapon in the main hand and not Broken.
@@ -294,8 +322,9 @@ src/main/java/com/captaincody/easytoolsexpanded/
   event/                     plated armor wear, armor gems and XP, weapon traits and moves, gem effects and combat XP
   menu/                      WorkbenchMenu (server + client container)
   client/                    screen registration, WorkbenchScreen, tooltips, first-person weapon swings
+  client/guide/              the guide book: reads the chapters, lays out the pages
 src/main/resources/
-  assets/easytoolsexpanded/  blockstates, models, item models, textures, lang
+  assets/easytoolsexpanded/  blockstates, models, item models, textures, lang, guide chapters
   data/                      materials, loot tables, recipes, tags, worldgen
 ```
 
