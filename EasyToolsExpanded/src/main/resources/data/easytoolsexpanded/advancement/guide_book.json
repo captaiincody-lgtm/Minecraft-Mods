@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "has_tool_bench": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "easytoolsexpanded:workbench" }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "loot": ["easytoolsexpanded:guide_book"]
+  }
+}

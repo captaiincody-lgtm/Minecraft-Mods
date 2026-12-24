@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:thorns_gem_2",
+    "easytoolsexpanded:thorns_gem_2"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:thorns_gem_3"
+  }
+}

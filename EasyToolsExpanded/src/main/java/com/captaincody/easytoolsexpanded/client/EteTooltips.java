@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.captaincody.easytoolsexpanded.EasyToolsExpanded;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
+import com.captaincody.easytoolsexpanded.move.WeaponMoves;
 import com.captaincody.easytoolsexpanded.registry.ModDataComponents;
 import com.captaincody.easytoolsexpanded.tool.ArmorPiece;
 import com.captaincody.easytoolsexpanded.tool.Gem;
@@ -72,7 +73,7 @@ public final class EteTooltips {
                         .withStyle(ChatFormatting.RED));
             }
             ToolBuilder.materialOf(stack).ifPresent(own -> lines.add(tierLine(own)));
-            lines.add(Component.translatable("tooltip.easytoolsexpanded.plated", plate.displayName(), plateBonus(plate))
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.plated", plate.displayName(), wornPlateBonus(plate))
                     .withStyle(ChatFormatting.GRAY));
             if (plate.builtInBonus() > 0) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.bonus_health",
@@ -83,6 +84,7 @@ public final class EteTooltips {
                     max - stack.getDamageValue(), max).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("tooltip.easytoolsexpanded.repairs_with",
                     plate.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+            addLevelAndGems(lines, stack);
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
             return;
         }
@@ -99,7 +101,8 @@ public final class EteTooltips {
             if (gem.type() == GemType.REACH) {
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_not_ranged").withStyle(ChatFormatting.GRAY));
             }
-            lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_hint").withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("tooltip.easytoolsexpanded.gem_hint."
+                    + gem.type().home().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.DARK_GRAY));
             event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);
             return;
         }
@@ -135,8 +138,12 @@ public final class EteTooltips {
             if (trait != null) {
                 lines.add(trait.copy().withStyle(ChatFormatting.AQUA));
             }
+            Component move = weaponMove(tool);
+            if (move != null) {
+                lines.add(move.copy().withStyle(ChatFormatting.YELLOW));
+            }
             if (!tool.isMelee() && !tool.isRanged()) {
-                float speed = ToolBuilder.miningSpeed(material, rod) * Gems.speedMultiplier(stack)
+                float speed = ToolBuilder.miningSpeed(material, rod) * Gems.miningSpeedMultiplier(stack)
                         * (tool == ToolType.DRILL ? ToolBuilder.DRILL_SPEED : 1.0F);
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.mining_speed",
                         format(speed)).withStyle(ChatFormatting.GRAY));
@@ -156,6 +163,10 @@ public final class EteTooltips {
                             format(material.builtInBonus() * ToolBuilder.BONUS_HEALTH_PER_PIECE_LEVEL)).withStyle(ChatFormatting.AQUA));
                 }
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.plate_part_hint").withStyle(ChatFormatting.DARK_GRAY));
+            } else if (part.isAmmo()) {
+                lines.add(Component.translatable("tooltip.easytoolsexpanded.ammo_damage",
+                        Math.round((ToolBuilder.ammoMultiplier(stack) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("tooltip.easytoolsexpanded." + part.id() + "_hint").withStyle(ChatFormatting.DARK_GRAY));
             } else if (part == PartType.ROD) {
                 lines.add(rodBonus(material));
                 lines.add(Component.translatable("tooltip.easytoolsexpanded.rod_hint").withStyle(ChatFormatting.DARK_GRAY));
@@ -187,7 +198,7 @@ public final class EteTooltips {
         for (GemType type : GemType.values()) {
             int tier = Gems.tier(stack, type);
             if (tier > 0) {
-                lines.add(Component.literal(" ").append(type.effect(tier)).withColor(type.color()));
+                lines.add(Component.literal(" ").append(type.effectOn(stack, tier)).withColor(type.color()));
             }
         }
     }
@@ -206,7 +217,7 @@ public final class EteTooltips {
                 Math.round((ToolBuilder.drawSpeed(stack) - 1.0F) * 100)).withStyle(ChatFormatting.GRAY));
     }
 
-    /** The one thing that sets a weapon apart, or null (the sword and the bow are as in vanilla). */
+    /** The one thing that sets a weapon apart, or null (the sword is as in vanilla). Bows and slingshots say what they fire. */
     private static Component weaponTrait(ToolType tool) {
         String key = "tooltip.easytoolsexpanded.trait." + tool.id();
         return switch (tool) {
@@ -215,7 +226,17 @@ public final class EteTooltips {
             case RAPIER -> Component.translatable(key, Math.round(ToolType.RAPIER_ARMOR_PIERCE * 100));
             case DAGGER -> Component.translatable(key, Math.round(ToolType.DAGGER_BACKSTAB * 100));
             case CLAYMORE -> Component.translatable(key, Math.round(ToolType.CLAYMORE_SWEEP * 100));
-            case SLINGSHOT -> Component.translatable(key);
+            case BOW, SLINGSHOT -> Component.translatable(key);
+            default -> null;
+        };
+    }
+
+    /** What the weapon's own move is and how to do it, or null. */
+    private static Component weaponMove(ToolType tool) {
+        String key = "tooltip.easytoolsexpanded.move." + tool.id();
+        return switch (tool) {
+            case LONGSWORD, RAPIER, DAGGER, POLEARM -> Component.translatable(key);
+            case CLAYMORE -> Component.translatable(key, Math.round(WeaponMoves.CLAYMORE_BLOCK * 100));
             default -> null;
         };
     }
@@ -257,10 +278,17 @@ public final class EteTooltips {
                 Math.round(rod.rodDurabilityBonus() * 100), Math.round(rod.rodSpeedBonus() * 100)).withStyle(ChatFormatting.GREEN);
     }
 
+    /** What the plate on a finished piece adds. The durability line already includes its durability. */
+    private static Component wornPlateBonus(EteMaterial material) {
+        MaterialData.PlateStats plate = material.plateStats();
+        return Component.translatable("tooltip.easytoolsexpanded.plate_bonus_worn", format(plate.armor()), format(plate.toughness()))
+                .withStyle(ChatFormatting.GREEN);
+    }
+
     private static Component plateBonus(EteMaterial material) {
         MaterialData.PlateStats plate = material.plateStats();
         return Component.translatable("tooltip.easytoolsexpanded.plate_bonus",
-                Math.round(plate.durabilityBonus() * 100), format(plate.armor()), format(plate.toughness()))
+                Math.round(plate.durabilityBonus() * 100), Plating.minDurability(material), format(plate.armor()), format(plate.toughness()))
                 .withStyle(ChatFormatting.GREEN);
     }
 

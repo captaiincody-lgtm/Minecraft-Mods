@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -47,8 +48,13 @@ public class WorkbenchBlock extends Block implements EntityBlock {
     public static final int MAX_TIER = 3;
     public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, MAX_TIER);
 
-    /** Table height: the top is at 15 pixels; the tools and pegboard on top are decoration only. */
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 15, 16);
+    /** The table itself, 15 pixels high. The tools lying on top are decoration only. */
+    private static final VoxelShape TABLE = Block.box(0, 0, 0, 16, 15, 16);
+    /** The table plus the solid back wall, which stands on the side away from FACING. */
+    private static final VoxelShape FACING_NORTH = Shapes.or(TABLE, Block.box(0, 15, 13.5, 16, 26.5, 15.5));
+    private static final VoxelShape FACING_EAST = Shapes.or(TABLE, Block.box(0.5, 15, 0, 2.5, 26.5, 16));
+    private static final VoxelShape FACING_SOUTH = Shapes.or(TABLE, Block.box(0, 15, 0.5, 16, 26.5, 2.5));
+    private static final VoxelShape FACING_WEST = Shapes.or(TABLE, Block.box(13.5, 15, 0, 15.5, 26.5, 16));
 
     private static final Component TITLE = Component.translatable("container.easytoolsexpanded.workbench");
 
@@ -148,7 +154,12 @@ public class WorkbenchBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(FACING)) {
+            case EAST -> FACING_EAST;
+            case SOUTH -> FACING_SOUTH;
+            case WEST -> FACING_WEST;
+            default -> FACING_NORTH;
+        };
     }
 
     @Override

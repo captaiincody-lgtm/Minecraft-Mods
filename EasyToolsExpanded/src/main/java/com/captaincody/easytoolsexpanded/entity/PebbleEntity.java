@@ -1,6 +1,7 @@
 package com.captaincody.easytoolsexpanded.entity;
 
 import com.captaincody.easytoolsexpanded.registry.ModEntities;
+import com.captaincody.easytoolsexpanded.registry.ModItems;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -30,7 +30,7 @@ public class PebbleEntity extends ThrowableItemProjectile {
 
     @Override
     protected Item getDefaultItem() {
-        return Items.COBBLESTONE;
+        return ModItems.PEBBLE.get();
     }
 
     @Override

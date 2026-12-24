@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:vitality_gem_2",
+    "easytoolsexpanded:vitality_gem_2"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:vitality_gem_3"
+  }
+}

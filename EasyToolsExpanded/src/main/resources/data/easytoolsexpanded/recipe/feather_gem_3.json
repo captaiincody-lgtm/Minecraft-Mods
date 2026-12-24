@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:feather_gem_2",
+    "easytoolsexpanded:feather_gem_2"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:feather_gem_3"
+  }
+}

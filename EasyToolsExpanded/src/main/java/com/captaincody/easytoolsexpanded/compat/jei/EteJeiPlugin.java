@@ -30,6 +30,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * JEI support: every Tool Bench recipe is browsable. Two categories:
@@ -62,6 +63,7 @@ public class EteJeiPlugin implements IModPlugin {
             new Shape(new String[] {".X.", "XXX", "..."}, PartType.POLEARM_HEAD, null),
             new Shape(new String[] {".X.", "X..", ".X."}, PartType.BOW_HANDLE, null),
             new Shape(new String[] {"X.X", ".X.", ".X."}, PartType.SLINGSHOT_FRAME, null),
+            new Shape(new String[] {".X.", "X.X", "..."}, PartType.PEBBLE, null),
             new Shape(new String[] {"...", ".X.", ".X."}, PartType.ROD, null),
             new Shape(new String[] {"XX.", "XX.", "..."}, PartType.PLATE, null),
             new Shape(new String[] {"XXX", "X.X", "..."}, null, ArmorPiece.HELMET),
@@ -120,7 +122,7 @@ public class EteJeiPlugin implements IModPlugin {
                     }
                     output = ToolBuilder.buildArmor(shape.armor(), material, registries);
                 } else {
-                    output = ToolBuilder.buildPart(shape.part(), material, 1);
+                    output = ToolBuilder.buildPart(shape.part(), material, shape.part().craftCount());
                 }
                 List<List<ItemStack>> cells = new ArrayList<>();
                 for (String row : shape.rows()) {
@@ -129,6 +131,14 @@ public class EteJeiPlugin implements IModPlugin {
                     }
                 }
                 recipes.add(new PartDisplay(cells, output));
+            }
+            // Arrows: any material on a stick and a feather.
+            if (!headInputs.isEmpty()) {
+                List<List<ItemStack>> arrowCells = List.of(
+                        List.of(), headInputs, List.of(),
+                        List.of(), stacksFor(items, List.of(Tags.Items.RODS_WOODEN)), List.of(),
+                        List.of(), stacksFor(items, List.of(Tags.Items.FEATHERS)), List.of());
+                recipes.add(new PartDisplay(arrowCells, ToolBuilder.buildPart(PartType.ARROW, material, PartType.ARROW.craftCount())));
             }
             // Combi-Tool head: all 4 basic heads of the same material.
             List<List<ItemStack>> combiCells = List.of(
@@ -180,7 +190,7 @@ public class EteJeiPlugin implements IModPlugin {
     }
 
     private static PartType headFor(ToolType tool) {
-        // (PLATE has no tool, so it never matches here.)
+        // (Plates and ammo have no tool, so they never match here.)
         for (PartType part : PartType.values()) {
             if (part.tool() == tool) {
                 return part;

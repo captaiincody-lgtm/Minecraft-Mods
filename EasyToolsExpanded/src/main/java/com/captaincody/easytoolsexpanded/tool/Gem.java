@@ -4,7 +4,7 @@ import com.captaincody.easytoolsexpanded.item.GemItem;
 
 import net.minecraft.world.item.ItemStack;
 
-/** One kind of gem at one tier (1-3). Stored on tools as text, e.g. {@code speed_2}, and as items named {@code speed_gem_2}. */
+/** One kind of gem at one tier (1 to 3 or 5, see {@link GemType#maxTier}). Stored on tools as text, e.g. {@code speed_2}, and as items named {@code speed_gem_2}. */
 public record Gem(GemType type, int tier) {
     public String id() {
         return this.type.id() + "_" + this.tier;
@@ -23,6 +23,6 @@ public record Gem(GemType type, int tier) {
         }
         GemType type = GemType.byId(id.substring(0, split));
         int tier = id.charAt(split + 1) - '0';
-        return type == null || tier < 1 || tier > GemType.MAX_TIER ? null : new Gem(type, tier);
+        return type == null || tier < 1 || tier > type.maxTier() ? null : new Gem(type, tier);
     }
 }

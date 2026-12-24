@@ -8,30 +8,107 @@ a clear tier ladder, and repairs that never waste materials.
 
 ## Status
 
-**Gems and leveling (current)**
+**Guide book (current)**
 
-Every ETE tool and weapon levels up with use, and levels open gem slots.
+The *Easy Tools Guide* explains the whole mod in the game: tools, materials and where to find them, weapons, armor,
+repairs, levels and gems. You get one with your first Tool Bench. More can be crafted from a book and a stick.
+
+- **Chapters are files:** `assets/easytoolsexpanded/guide/en_us/<chapter>.json`. Add a file to add a chapter; `order`
+  sets its place. Text wraps and flows over pages by itself. A resource pack can replace a chapter, and a translation
+  goes in a folder named after its language code.
+- **Numbers come from the mod:** material, tool, gem, level and bench tables are built from the same data the game
+  uses. In text, `{rapier_pierce}` becomes the real value. The names are listed in `GuideValues`.
+- **Tool Bench recipes are checked:** the result shown is what the bench really makes from that shape. A shape it
+  doesn't accept is left out and logged. (Crafting table recipes, with a `result`, are typed in by hand.)
+
+| Block in `content` | Shows |
+| --- | --- |
+| `"text"` | A paragraph. `*word*` is highlighted, `{name}` is a number from the mod |
+| `heading` | `text`, optional `icon` |
+| `list` | `entries`: bullet points |
+| `item` | An `item` with `text` beside it |
+| `recipe` | `rows` of a 3x3 grid, optional `key`, `text` and `result` |
+| `tool` | A `tool` with the `rows` of its head, its stats in every material, and `text` |
+| `materials`, `gem_slots`, `bench_tiers` | Tables built from the mod's data |
+| `gems` | Every gem that fits tools, or with `"armor": true` the armor-only ones; `from` says what each is made from |
+| `page_break` | Starts a new page |
+
+Items are written as `minecraft:flint`, `#c:ingots/iron`, `tool:drill:iron`, `part:rod:steel`, `armor:helmet:mithril`
+or `gem:speed:1`.
+
+**Weapon moves (current)**
+
+Each melee weapon handles in its own way. Moves need the weapon in the main hand and not Broken.
+
+| Weapon | Swing | Move |
+| --- | --- | --- |
+| Dagger | quick stabs that can land every 3 ticks and barely push the target | right-click: dash backward |
+| Rapier | a stab | right-click: dash forward |
+| Longsword | slashes one way, then back | a full-strength hit makes the next swing take 5 ticks instead of 18 |
+| Claymore | a slow chop from overhead | hold right-click: block 60% of damage from the front; no shield in the other hand |
+| Polearm | a long thrust | right-click: leap 4.5 blocks up, then slam down for 125% damage to everything within 3 blocks |
+
+- A dash covers about 4 blocks from a standstill and 6 to 7 after a jump. Cooldown 1.5 s; the polearm's is 4 s.
+- A slam makes 10 blocks of falling safe. Dashes and leaps cost as much hunger as a sprinting jump.
+- With a shield in the other hand, a rapier, dagger or polearm uses its move first; the shield works while that recharges.
+- Weapons made before this keep their old damage and speed until a gem or rod is changed, but have the new moves.
+- The numbers are constants at the top of `WeaponMoves`; damage and speed are in `ToolType`.
+
+**Armor levels and gems (current)**
+
+Every plated armor piece (vanilla, modded or ETE's) levels up like a tool, with the same levels, slots and Gems tab.
+
+- **XP:** each worn piece gets 2 per point of damage in a hit, counted before armor and gems reduce it, so better armor
+  doesn't level slower. Only hits from a mob, another player or their explosions count; falls, fire, cactus and hits
+  blocked by a shield give none. Broken pieces earn none.
+- **Armor gems** look like small shields. Four of the material in a diamond shape make tier I; two of the same tier,
+  anywhere in the grid, make the next, up to tier III. One of each type per piece. The numbers are
+  **per piece**, and the pieces you wear add up.
+
+| Gem | Made from | I | II | III | Full set of III | Effect |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vitality | glistering melon | +1 | +2 | +3 | +12 | health points (2 = 1 heart) |
+| Guard | obsidian | -2% | -4% | -6% | -24% | damage taken from everything but the void, /kill and starving |
+| Thorns | cactus | 5% | 10% | 15% | 60% | of each hit, before armor, goes back to the attacker |
+| Swiftness | sugar | +2% | +4% | +6% | +24% | movement speed |
+| Fire Ward | magma cream | -8% | -17% | -25% | -100% | fire and lava damage |
+| Feather | feathers | -8% | -17% | -25% | -100% | fall damage |
+
+- **Durability** and **Self-Repair** gems fit armor too, with the same numbers as on tools.
+- A Broken piece's gems do nothing until it is repaired. Re-plating keeps the level and gems.
+- **Durability:** a plated piece lasts at least as long as a tool with a head and rod of the plate's material (a steel
+  piece has 1,040, was 396 to 576; a Dragonsteel one 11,700, was 1,815 to 2,640). If the piece's own durability plus the
+  plate's bonus is higher, that counts instead. Older armor picks this up when it is repaired, re-plated or gets a gem.
+
+**Gems and leveling (done)**
+
+Tools level up by doing their job, weapons by fighting, and levels open gem slots.
 
 | Level | 1 | 10 | 25 | 50 | 100 |
 | --- | --- | --- | --- | --- | --- |
 | Gem slots | 1 | 2 | 3 | 4 | 5 |
 | Total XP | 0 | 315 | 1,740 | 6,615 | 25,740 |
 
-- **XP:** tools get 1 per use that wears them (a block mined, a log stripped, ...; the Drill counts all nine blocks).
-  Anything ETE gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
+- **XP for tools:** 1 per block the tool is made for (its `mineable/...` tag: stone for a pickaxe, logs for an axe, dirt for
+  a shovel) and 1 per log stripped, path made or soil tilled. The Drill counts all nine blocks. Hitting mobs gives none.
+  An axe counts as a tool, so it learns from wood and not from fighting.
+- **XP for weapons:** 1 per point of damage dealt, with melee weapons, bows and slingshots. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
 - **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. One gem of each type per tool,
   whatever its tier.
-- **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Four gems of one tier in
-  the same shape make the next, up to tier III. Upgrading is the only way to get more of one effect.
+- **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Two gems of one tier in
+  any arrangement make the next, up to tier V, or III for Luck and Reach. Tier V takes 64 of the material. Upgrading is
+  the only way to get more of one effect.
 
-| Gem | Made from | I | II | III | Effect |
-| --- | --- | --- | --- | --- | --- |
-| Speed | redstone dust | +10% | +20% | +30% | mining, attack and draw speed |
-| Luck | lapis | +1 | +2 | +3 | extra levels of Fortune and Looting, on top of enchantments |
-| Durability | diamonds | +25% | +50% | +75% | maximum durability |
-| Self-Repair | emeralds | 6 | 12 | 18 | durability per minute, while carried anywhere in the inventory |
-| Power | nether quartz | +10% | +20% | +30% | damage of hits, arrows and pebbles |
-| Reach | ender pearls | +0.5 | +1 | +1.5 | blocks of reach for mining and hitting; not for bows or slingshots |
+| Gem | Made from | I | II | III | IV | V | Effect |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Speed | redstone dust | +25% | +50% | +80% | +115% | +150% | mining speed |
+| | | +10% | +20% | +30% | +40% | +50% | attack and draw speed |
+| Luck | lapis | +1 | +2 | +3 | | | extra levels of Fortune and Looting, on top of enchantments |
+| Durability | diamonds | +25% | +50% | +100% | +150% | +200% | maximum durability |
+| Self-Repair | emeralds | 6 | 12 | 18 | 24 | 30 | durability per minute, while carried anywhere in the inventory |
+| | | 0.25% | 0.5% | 0.75% | 1% | 1.25% | ...or this share of the maximum durability, if that is more |
+| Power | nether quartz | +10% | +20% | +30% | +40% | +50% | damage of hits, arrows and pebbles |
+| Reach | ender pearls | +0.5 | +1 | +1.5 | | | blocks of reach for mining and hitting; not for bows or slingshots |
 
 - Changing gems keeps the same share of durability, so it never repairs anything.
 - Self-Repair does not fix a Broken tool: that still takes the bench.
@@ -45,21 +122,39 @@ Each has one trait, shown in its tooltip. `X` is any material.
 | Weapon | Grid shape | Items | Iron, wood rod | Trait |
 | --- | --- | --- | --- | --- |
 | Sword | 2 stacked (top + middle) | 2 | 6 damage, 1.6 speed | sweeps, as in vanilla |
-| Longsword | a full column of 3 | 3 | 7.5 damage, 1.3 speed | +0.5 blocks reach, sweeps |
+| Longsword | a full column of 3 | 3 | 5.5 damage, 1.1 speed, every second swing much faster | +0.5 blocks reach, sweeps |
 | Rapier | a diagonal of 3 | 3 | 4.6 damage, 1.9 speed | ignores 30% of armor |
-| Dagger | a diagonal of 2 | 2 | 3.8 damage, 2.2 speed | +50% damage from behind |
+| Dagger | a diagonal of 2 | 2 | 2.8 damage, 3.2 speed | +50% damage from behind |
 | Claymore | 2 full columns side by side | 6 | 11 damage, 0.9 speed | its sweep deals 75% of the damage to nearby mobs |
 | Polearm | `.X.` over `XXX` | 4 | 7.6 damage, 1.1 speed | +1.5 blocks reach |
-| Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow |
-| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 7 pebbles, 1.75 damage each | scatter shot in a fan about 34° wide: the closer a mob is, the more pebbles hit it; further out they hit a group |
+| Bow | `.X` / `X.` / `.X` (the vanilla bow without its string) | 3 | arrows +20% damage, draws 10% faster | works with any arrow (see Ammo) |
+| Slingshot | `X.X` / `.X.` / `.X.` | 4 | 11 pebbles, 1.75 damage each | scatter shot about 34° wide and 12° tall: the closer a mob is, the more pebbles hit it; further out they hit a group |
 
 - Material damage and the tier 8-10 bonus are scaled to each weapon's swing speed, so fast and slow weapons keep
   pace with the sword at every tier.
 - Bow: damage x (1 + 10% per point of the material's `attack_damage_bonus`, + 25% per `built_in_bonus`). Draw speed
   is the material's rod `speed_bonus`. Durability is 325 + the material's, so a wooden bow matches vanilla's 384.
-- Slingshot: uses one item from the tag `easytoolsexpanded:slingshot_ammo` (cobblestones and flint) per shot.
 - All of them repair at the Tool Bench with the head's or handle's material, and turn Broken instead of vanishing.
 - ETE swords now sweep like vanilla swords (they didn't before).
+
+### Ammo
+
+Both kinds are made in the Tool Bench grid from any material.
+
+| Ammo | Grid shape | Makes | Fired by |
+| --- | --- | --- | --- |
+| Pebbles | `.X.` / `X.X` (3 of a material) | 24 | slingshots; one pebble per shot, which bursts into 11 |
+| Arrows | material / stick / feather, top to bottom | 8 | any bow or crossbow, vanilla ones too |
+
+| Material | Wood, Gold | Stone, Copper | Iron | Steel | Diamond | Netherite | Mithril | Adamant | Dragonsteel |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Extra damage | — | +10% | +20% | +25% | +30% | +40% | +50% | +60% | +70% |
+
+- That is 10% per point of the material's `attack_damage_bonus`, on top of the bow's or slingshot's own damage.
+- ETE bows also fire vanilla, spectral and tipped arrows. ETE arrows look like vanilla arrows in flight, and can be picked up.
+- Slingshots fire what is in the tag `easytoolsexpanded:slingshot_ammo` (only pebbles by default; no longer cobblestone or flint).
+- As in vanilla, ammo in the other hand is used first, then the first stack in the inventory.
+- **Dry-firing:** with no ammo, both can still be drawn and let go. It makes a sound and costs no durability.
 
 **Armor plates (done)**
 
@@ -81,7 +176,7 @@ Rods upgrade tools; **plates upgrade armor**. Craft a plate from a 2×2 of any m
 | Dragonsteel | +150% | +4 | +3.5 | +75% health per set, fireproof |
 
 Plated armor is repaired at the Tool Bench with the plate's material and turns **Broken** at 0 durability
-instead of being destroyed. Re-plating replaces the old plate (bonuses never stack). ETE only makes armor itself
+instead of being destroyed. Re-plating replaces the old plate (bonuses never stack) and keeps the share of durability left. ETE only makes armor itself
 for materials nothing else does (steel, Mithril, Adamant, Dragonsteel); that armor comes plated with its own
 material. Vanilla-material armor is crafted the vanilla way.
 
@@ -223,11 +318,13 @@ src/main/java/com/captaincody/easytoolsexpanded/
   block/                     WorkbenchBlock, WorkbenchPart, WorkbenchBlockEntity (bank)
   item/                      tool, weapon and armor item classes (Broken rule)
   entity/                    the slingshot's pebble
-  event/                     plated armor wear, weapon traits, gem effects and combat XP
+  move/                      dashes, the longsword combo and the polearm slam
+  event/                     plated armor wear, armor gems and XP, weapon traits and moves, gem effects and combat XP
   menu/                      WorkbenchMenu (server + client container)
-  client/                    screen registration, WorkbenchScreen, tooltips
+  client/                    screen registration, WorkbenchScreen, tooltips, first-person weapon swings
+  client/guide/              the guide book: reads the chapters, lays out the pages
 src/main/resources/
-  assets/easytoolsexpanded/  blockstates, models, item models, textures, lang
+  assets/easytoolsexpanded/  blockstates, models, item models, textures, lang, guide chapters
   data/                      materials, loot tables, recipes, tags, worldgen
 ```
 

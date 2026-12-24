@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:durability_gem_1"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:durability_gem_1",
+    "easytoolsexpanded:durability_gem_1"
   ],
   "result": {
     "id": "easytoolsexpanded:durability_gem_2"

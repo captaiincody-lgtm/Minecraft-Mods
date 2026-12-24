@@ -1,0 +1,68 @@
+{
+  "order": 50,
+  "title": "Melee weapons",
+  "icon": "tool:claymore:mithril",
+  "content": [
+    "A blade or head plus a rod. Each has its own trait, and most have a move of their own. Moves need the weapon in your main hand. The stats are with a wood rod.",
+    {
+      "type": "tool",
+      "tool": "sword",
+      "rows": [
+        ".X.",
+        ".X.",
+        "..."
+      ],
+      "text": "The all-rounder. Sweeps mobs next to your target."
+    },
+    {
+      "type": "tool",
+      "tool": "longsword",
+      "rows": [
+        ".X.",
+        ".X.",
+        ".X."
+      ],
+      "text": "Reaches {longsword_reach} blocks further than a sword, and sweeps. *Combo:* a full-strength hit makes your next swing much faster."
+    },
+    {
+      "type": "tool",
+      "tool": "rapier",
+      "rows": [
+        "..X",
+        ".X.",
+        "X.."
+      ],
+      "text": "Quick. Ignores {rapier_pierce} of the target's armor. *Right-click* to dash forward. Jump first to leap far."
+    },
+    {
+      "type": "tool",
+      "tool": "dagger",
+      "rows": [
+        ".X.",
+        "X..",
+        "..."
+      ],
+      "text": "The fastest weapon. Deals {dagger_backstab} more damage from behind. *Right-click* to dash backward."
+    },
+    {
+      "type": "tool",
+      "tool": "claymore",
+      "rows": [
+        "XX.",
+        "XX.",
+        "XX."
+      ],
+      "text": "Slow and heavy. Its sweep deals {claymore_sweep} of the damage to mobs around the target. *Hold right-click* to block {claymore_block} of damage from the front. It needs both hands, so no shield."
+    },
+    {
+      "type": "tool",
+      "tool": "polearm",
+      "rows": [
+        ".X.",
+        "XXX",
+        "..."
+      ],
+      "text": "The longest reach: {polearm_reach} blocks further than a sword. *Right-click* to leap up and slam down, for {slam_damage} of its damage to everything within {slam_radius} blocks."
+    }
+  ]
+}

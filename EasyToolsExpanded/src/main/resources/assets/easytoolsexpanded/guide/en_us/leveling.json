@@ -1,0 +1,23 @@
+{
+  "order": 90,
+  "title": "Levels",
+  "icon": "minecraft:experience_bottle",
+  "content": [
+    "Tools, weapons and plated armor gain experience as you use them. Levels open *gem slots*.",
+    {
+      "type": "list",
+      "entries": [
+        "*Tools* learn from their own job: 1 XP per block they are made for, log stripped, path made or soil tilled. Hitting mobs teaches them nothing.",
+        "An *axe* is a tool, so it learns from wood.",
+        "*Weapons* earn 1 XP per point of damage you deal.",
+        "*Plated armor* earns {armor_xp} XP per point of damage in a hit from a mob or player. Falls and fire give none.",
+        "Broken gear earns nothing."
+      ]
+    },
+    {
+      "type": "gem_slots"
+    },
+    "The first level takes {first_level_xp} XP, and each one after that takes {xp_step} more. The highest level is {max_level}.",
+    "The tooltip shows the level. The bench's *Gems* tab shows progress too."
+  ]
+}

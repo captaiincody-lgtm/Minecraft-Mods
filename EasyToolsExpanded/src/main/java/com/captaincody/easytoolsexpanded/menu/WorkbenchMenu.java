@@ -29,7 +29,7 @@ import net.neoforged.neoforge.common.Tags;
  * Workbench container.
  * <p>Craft tab: a 3x3 grid that makes parts, and an assembly area (head + rod) that makes tools.
  * <p>Repair tab: a shred slot that feeds the bench's material bank, and a repair slot.
- * <p>Gems tab: a tool or weapon, and the gem slots its level has unlocked.
+ * <p>Gems tab: a tool, weapon or plated armor piece, and the gem slots its level has unlocked.
  * Only the slots of the visible tab are active; the tab is synced to the server so shift-click goes to the right place.
  *
  * <pre>
@@ -43,7 +43,7 @@ import net.neoforged.neoforge.common.Tags;
  *   14     item to repair
  *   15-41  player inventory
  *   42-50  hotbar
- *   51     tool or weapon to slot gems into
+ *   51     gear to slot gems into
  *   52-56  its gem slots
  * </pre>
  */
@@ -182,7 +182,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         this.addSlot(new TabSlot(Tab.GEMS, this.gemTool, 0, GEM_TOOL_X, GEM_TOOL_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return ToolBuilder.isTool(stack);
+                return Leveling.canLevel(stack);
             }
 
             @Override
@@ -293,7 +293,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         return cost != null && this.getGrams(cost.material()) >= cost.grams();
     }
 
-    /** The tool or weapon on the Gems tab. */
+    /** The tool, weapon or armor piece on the Gems tab. */
     public ItemStack getGemTool() {
         return this.gemTool.getItem(0);
     }
@@ -443,8 +443,8 @@ public class WorkbenchMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else if (this.tab == Tab.GEMS) {
-            // Gems tab: tools and weapons to the tool slot, gems to the first open gem slot (one of each type).
-            boolean isTool = ToolBuilder.isTool(stack);
+            // Gems tab: tools, weapons and plated armor to the tool slot, gems to the first open gem slot (one of each type).
+            boolean isTool = Leveling.canLevel(stack);
             if (!this.moveItemStackTo(stack, isTool ? GEM_TOOL : GEM_START, isTool ? GEM_TOOL + 1 : GEM_END, false)) {
                 return ItemStack.EMPTY;
             }

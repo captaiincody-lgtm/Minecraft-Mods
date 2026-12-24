@@ -4,9 +4,11 @@ import com.captaincody.easytoolsexpanded.registry.ModItems;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The finished tools. Base damage/speed are vanilla's per-type values. Axes and hoes take theirs from the
@@ -25,12 +27,12 @@ public enum ToolType {
 
     // Weapons. Each has one trait of its own. The last number scales the material's damage (and the tier 8-10
     // bonus) to the swing speed, so slow and fast weapons stay about as strong as the sword at every tier.
-    /** A bit more reach than the sword, slower swing. */
-    LONGSWORD("longsword", 4.0F, -2.7F, 3, 1.25F),
+    /** A bit more reach than the sword. Swings in pairs: a slow one, then a quick one. */
+    LONGSWORD("longsword", 2.7F, -2.9F, 3, 0.92F),
     /** Quick, and ignores part of the target's armor. */
     RAPIER("rapier", 2.0F, -2.1F, 3, 0.8F),
-    /** The fastest weapon; hits harder from behind. */
-    DAGGER("dagger", 1.5F, -1.8F, 2, 0.65F),
+    /** Twice as fast as the sword, half as strong; hits harder from behind. */
+    DAGGER("dagger", 0.8F, -0.8F, 2, 0.5F),
     /** The slowest and heaviest; its sweep hits everything around the target hard. */
     CLAYMORE("claymore", 6.5F, -3.1F, 6, 1.75F),
     /** The longest reach. */
@@ -136,6 +138,16 @@ public enum ToolType {
     /** Blocks this tool mines quickly; null for weapons. */
     public TagKey<Block> mineable() {
         return this.mineable;
+    }
+
+    /** Whether working this block is what the tool is made for. Weapons have no such blocks. */
+    public boolean isJob(BlockState state) {
+        return switch (this) {
+            case DRILL -> state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL);
+            case COMBI -> state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_AXE)
+                    || state.is(BlockTags.MINEABLE_WITH_SHOVEL) || state.is(BlockTags.MINEABLE_WITH_HOE);
+            default -> this.mineable != null && state.is(this.mineable);
+        };
     }
 
     public float baseDamage(EteMaterial head) {

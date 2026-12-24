@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:fire_ward_gem_2",
+    "easytoolsexpanded:fire_ward_gem_2"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:fire_ward_gem_3"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:sugar"
+  },
+  "pattern": [
+    " G ",
+    "G G",
+    " G "
+  ],
+  "result": {
+    "id": "easytoolsexpanded:swiftness_gem_1"
+  }
+}

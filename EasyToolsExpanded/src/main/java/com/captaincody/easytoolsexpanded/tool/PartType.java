@@ -25,7 +25,11 @@ public enum PartType {
     SLINGSHOT_FRAME("slingshot_frame", ToolType.SLINGSHOT),
     ROD("rod", null),
     /** Not a tool part: goes on armor in the assembly slots. */
-    PLATE("plate", null);
+    PLATE("plate", null),
+    /** Slingshot ammo. */
+    PEBBLE("pebble", null),
+    /** Bow ammo: a material head on a stick and feather. */
+    ARROW("arrow", null);
 
     private final String id;
     private final ToolType tool;
@@ -53,6 +57,19 @@ public enum PartType {
         return this.tool != null && this.tool.isRanged();
     }
 
+    public boolean isAmmo() {
+        return this == PEBBLE || this == ARROW;
+    }
+
+    /** How many one craft makes. (Rods depend on what they're made from: see {@link EteMaterial#rodYield}.) */
+    public int craftCount() {
+        return switch (this) {
+            case PEBBLE -> 24;
+            case ARROW -> 8;
+            default -> 1;
+        };
+    }
+
     public Item item() {
         return switch (this) {
             case PICKAXE_HEAD -> ModItems.PICKAXE_HEAD.get();
@@ -71,6 +88,8 @@ public enum PartType {
             case SLINGSHOT_FRAME -> ModItems.SLINGSHOT_FRAME.get();
             case ROD -> ModItems.ROD.get();
             case PLATE -> ModItems.PLATE.get();
+            case PEBBLE -> ModItems.PEBBLE.get();
+            case ARROW -> ModItems.ARROW.get();
         };
     }
 

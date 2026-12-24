@@ -1,0 +1,71 @@
+{
+  "order": 70,
+  "title": "Armor and plates",
+  "icon": "armor:chestplate:mithril",
+  "content": [
+    "Rods improve tools, and *plates* improve armor.",
+    {
+      "type": "recipe",
+      "rows": [
+        "XX.",
+        "XX.",
+        "..."
+      ],
+      "text": "Four of a material make a plate."
+    },
+    "Put any armor and a plate in the *Assemble* slots. Vanilla and modded armor both work.",
+    {
+      "type": "heading",
+      "text": "What a plate does"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Adds durability, armor and, from iron up, toughness (not gold). The Materials chapter has the numbers.",
+        "The armor lasts at least as long as a tool made of the plate's material.",
+        "It gains *levels* as you are hit, and takes *gems*.",
+        "The top three materials also add health.",
+        "You repair the armor at the bench, with the plate's material.",
+        "At 0 durability the armor turns *Broken* instead of being destroyed."
+      ]
+    },
+    "A new plate replaces the old one, so bonuses never stack. The armor keeps its level and gems.",
+    {
+      "type": "heading",
+      "text": "Armor from the bench"
+    },
+    "Steel, mithril, adamant and dragonsteel armor is made on the Craft tab in the usual shapes. It comes with a plate of its own material.",
+    {
+      "type": "recipe",
+      "rows": [
+        "XXX",
+        "X.X",
+        "..."
+      ]
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "X.X",
+        "XXX",
+        "XXX"
+      ]
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "XXX",
+        "X.X",
+        "X.X"
+      ]
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "X.X",
+        "X.X",
+        "..."
+      ]
+    }
+  ]
+}

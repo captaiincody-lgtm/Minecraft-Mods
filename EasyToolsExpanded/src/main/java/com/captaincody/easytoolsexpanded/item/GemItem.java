@@ -4,7 +4,7 @@ import com.captaincody.easytoolsexpanded.tool.Gem;
 
 import net.minecraft.world.item.Item;
 
-/** A gem to slot into a tool or weapon at the Tool Bench. */
+/** A gem to slot into a tool, weapon or armor piece at the Tool Bench. */
 public class GemItem extends Item {
     private final Gem gem;
 

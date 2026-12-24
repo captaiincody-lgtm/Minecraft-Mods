@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:swiftness_gem_2",
+    "easytoolsexpanded:swiftness_gem_2"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:swiftness_gem_3"
+  }
+}

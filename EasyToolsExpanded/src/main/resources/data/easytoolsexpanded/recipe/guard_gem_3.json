@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:guard_gem_2",
+    "easytoolsexpanded:guard_gem_2"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:guard_gem_3"
+  }
+}

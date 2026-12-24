@@ -11,15 +11,19 @@ import com.captaincody.easytoolsexpanded.item.EteBowItem;
 import com.captaincody.easytoolsexpanded.item.EteCombiItem;
 import com.captaincody.easytoolsexpanded.item.EteDrillItem;
 import com.captaincody.easytoolsexpanded.item.EteHoeItem;
+import com.captaincody.easytoolsexpanded.item.EteMeleeItem;
 import com.captaincody.easytoolsexpanded.item.EteShovelItem;
 import com.captaincody.easytoolsexpanded.item.EteSlingshotItem;
 import com.captaincody.easytoolsexpanded.item.EteToolItem;
 import com.captaincody.easytoolsexpanded.item.GemItem;
+import com.captaincody.easytoolsexpanded.item.GuideBookItem;
 import com.captaincody.easytoolsexpanded.tool.Gem;
 import com.captaincody.easytoolsexpanded.tool.GemType;
 
+import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -30,6 +34,7 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EasyToolsExpanded.MODID);
 
     public static final DeferredItem<BlockItem> WORKBENCH = ITEMS.registerSimpleBlockItem("workbench", ModBlocks.WORKBENCH);
+    public static final DeferredItem<GuideBookItem> GUIDE_BOOK = ITEMS.registerItem("guide_book", p -> new GuideBookItem(p.stacksTo(1)));
 
     // Parts. Their material is stored on the stack (see ModDataComponents.MATERIAL).
     public static final DeferredItem<Item> PICKAXE_HEAD = ITEMS.registerItem("pickaxe_head", Item::new);
@@ -49,6 +54,10 @@ public final class ModItems {
     public static final DeferredItem<Item> ROD = ITEMS.registerItem("rod", Item::new);
     public static final DeferredItem<Item> PLATE = ITEMS.registerItem("plate", Item::new);
 
+    // Ammo. Its material is stored on the stack too.
+    public static final DeferredItem<Item> PEBBLE = ITEMS.registerItem("pebble", Item::new);
+    public static final DeferredItem<ArrowItem> ARROW = ITEMS.registerItem("arrow", ArrowItem::new);
+
     // Tools: one item per type. The wood values here are only defaults; the Workbench writes the
     // real stats onto each assembled stack. Axe and shovel keep their vanilla classes for stripping logs
     // and making paths.
@@ -67,23 +76,23 @@ public final class ModItems {
     public static final DeferredItem<EteCombiItem> COMBI = ITEMS.registerItem("combi",
             p -> new EteCombiItem(p.pickaxe(ToolMaterial.WOOD, 3.0F, -2.8F)));
 
-    // Weapons.
+    // Weapons. The last number is how many ticks the swing is drawn for.
     public static final DeferredItem<EteToolItem> LONGSWORD = ITEMS.registerItem("longsword",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 4.0F, -2.7F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 2.7F, -2.9F), SwingAnimationType.WHACK, 6));
     public static final DeferredItem<EteToolItem> RAPIER = ITEMS.registerItem("rapier",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 2.0F, -2.1F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 2.0F, -2.1F), SwingAnimationType.STAB, 6));
     public static final DeferredItem<EteToolItem> DAGGER = ITEMS.registerItem("dagger",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 1.5F, -1.8F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 0.8F, -0.8F), SwingAnimationType.STAB, 4));
     public static final DeferredItem<EteToolItem> CLAYMORE = ITEMS.registerItem("claymore",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 6.5F, -3.1F)));
+            p -> new EteMeleeItem(EteMeleeItem.blocking(p.sword(ToolMaterial.WOOD, 6.5F, -3.1F)), SwingAnimationType.WHACK, 12));
     public static final DeferredItem<EteToolItem> POLEARM = ITEMS.registerItem("polearm",
-            p -> new EteToolItem(p.sword(ToolMaterial.WOOD, 4.0F, -2.9F)));
+            p -> new EteMeleeItem(p.sword(ToolMaterial.WOOD, 4.0F, -2.9F), SwingAnimationType.STAB, 9));
     public static final DeferredItem<EteBowItem> BOW = ITEMS.registerItem("bow",
             p -> new EteBowItem(p.durability(384).enchantable(1)));
     public static final DeferredItem<EteSlingshotItem> SLINGSHOT = ITEMS.registerItem("slingshot",
             p -> new EteSlingshotItem(p.durability(384).enchantable(1)));
 
-    // Gems, tiers I to III of each kind: speed_gem_1, speed_gem_2, ...
+    // Gems, tiers I to III or V of each kind: speed_gem_1, speed_gem_2, ...
     private static final Map<Gem, DeferredItem<GemItem>> GEMS = registerGems();
 
     // Armor: one item per slot; material, stats and look are written onto each stack when crafted.
@@ -117,7 +126,7 @@ public final class ModItems {
     private static Map<Gem, DeferredItem<GemItem>> registerGems() {
         Map<Gem, DeferredItem<GemItem>> gems = new LinkedHashMap<>();
         for (GemType type : GemType.values()) {
-            for (int tier = 1; tier <= GemType.MAX_TIER; tier++) {
+            for (int tier = 1; tier <= type.maxTier(); tier++) {
                 Gem gem = new Gem(type, tier);
                 gems.put(gem, ITEMS.registerItem(type.id() + "_gem_" + tier, p -> new GemItem(gem, p)));
             }
