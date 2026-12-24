@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:speed_gem_4",
+    "easytoolsexpanded:speed_gem_4"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:speed_gem_5"
+  }
+}

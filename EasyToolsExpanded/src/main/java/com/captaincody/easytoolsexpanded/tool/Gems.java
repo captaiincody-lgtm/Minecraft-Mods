@@ -91,9 +91,14 @@ public final class Gems {
         return tiers;
     }
 
-    /** 1.0 without speed gems. Multiplies mining, attack and draw speed. */
-    public static float speedMultiplier(ItemStack tool) {
-        return 1.0F + tier(tool, GemType.SPEED) * GemType.SPEED_PER_TIER;
+    /** 1.0 without a speed gem. */
+    public static float miningSpeedMultiplier(ItemStack tool) {
+        return 1.0F + GemType.miningSpeedBonus(tier(tool, GemType.SPEED));
+    }
+
+    /** 1.0 without a speed gem. Multiplies attack speed, and the draw speed of bows and slingshots. */
+    public static float attackSpeedMultiplier(ItemStack tool) {
+        return 1.0F + tier(tool, GemType.SPEED) * GemType.ATTACK_SPEED_PER_TIER;
     }
 
     /** 1.0 without a power gem. Multiplies the damage of hits, arrows and pebbles. */
@@ -108,6 +113,6 @@ public final class Gems {
 
     /** 1.0 without durability gems. */
     public static float durabilityMultiplier(ItemStack tool) {
-        return 1.0F + tier(tool, GemType.DURABILITY) * GemType.DURABILITY_PER_TIER;
+        return 1.0F + GemType.durabilityBonus(tier(tool, GemType.DURABILITY));
     }
 }

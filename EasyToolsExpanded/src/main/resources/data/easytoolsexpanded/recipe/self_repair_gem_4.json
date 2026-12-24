@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:self_repair_gem_3",
+    "easytoolsexpanded:self_repair_gem_3"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:self_repair_gem_4"
+  }
+}

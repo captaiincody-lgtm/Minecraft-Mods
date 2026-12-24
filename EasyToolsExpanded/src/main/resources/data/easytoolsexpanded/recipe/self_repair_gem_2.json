@@ -1,13 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "G": "easytoolsexpanded:self_repair_gem_1"
-  },
-  "pattern": [
-    " G ",
-    "G G",
-    " G "
+  "ingredients": [
+    "easytoolsexpanded:self_repair_gem_1",
+    "easytoolsexpanded:self_repair_gem_1"
   ],
   "result": {
     "id": "easytoolsexpanded:self_repair_gem_2"

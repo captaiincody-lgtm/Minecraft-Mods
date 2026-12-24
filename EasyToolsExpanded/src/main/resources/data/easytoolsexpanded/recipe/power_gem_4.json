@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easytoolsexpanded:power_gem_3",
+    "easytoolsexpanded:power_gem_3"
+  ],
+  "result": {
+    "id": "easytoolsexpanded:power_gem_4"
+  }
+}

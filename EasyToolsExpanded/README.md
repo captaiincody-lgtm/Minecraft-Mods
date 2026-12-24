@@ -47,17 +47,20 @@ Every ETE tool and weapon levels up with use, and levels open gem slots.
   Any tool or weapon gets 1 per point of damage dealt. Level L to L + 1 takes `10 + 5 x L` XP. Broken gear earns none.
 - **Gems tab** at the Tool Bench: put in a tool, then add gems or take them out, for free. One gem of each type per tool,
   whatever its tier.
-- **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Four gems of one tier in
-  the same shape make the next, up to tier III. Upgrading is the only way to get more of one effect.
+- **Crafting:** four of the material in a diamond (`.X.` / `X.X` / `.X.`) in a crafting table. Two gems of one tier in
+  any arrangement make the next, up to tier V, or III for Luck and Reach. Tier V takes 64 of the material. Upgrading is
+  the only way to get more of one effect.
 
-| Gem | Made from | I | II | III | Effect |
-| --- | --- | --- | --- | --- | --- |
-| Speed | redstone dust | +10% | +20% | +30% | mining, attack and draw speed |
-| Luck | lapis | +1 | +2 | +3 | extra levels of Fortune and Looting, on top of enchantments |
-| Durability | diamonds | +25% | +50% | +75% | maximum durability |
-| Self-Repair | emeralds | 6 | 12 | 18 | durability per minute, while carried anywhere in the inventory |
-| Power | nether quartz | +10% | +20% | +30% | damage of hits, arrows and pebbles |
-| Reach | ender pearls | +0.5 | +1 | +1.5 | blocks of reach for mining and hitting; not for bows or slingshots |
+| Gem | Made from | I | II | III | IV | V | Effect |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Speed | redstone dust | +25% | +50% | +80% | +115% | +150% | mining speed |
+| | | +10% | +20% | +30% | +40% | +50% | attack and draw speed |
+| Luck | lapis | +1 | +2 | +3 | | | extra levels of Fortune and Looting, on top of enchantments |
+| Durability | diamonds | +25% | +50% | +100% | +150% | +200% | maximum durability |
+| Self-Repair | emeralds | 6 | 12 | 18 | 24 | 30 | durability per minute, while carried anywhere in the inventory |
+| | | 0.25% | 0.5% | 0.75% | 1% | 1.25% | ...or this share of the maximum durability, if that is more |
+| Power | nether quartz | +10% | +20% | +30% | +40% | +50% | damage of hits, arrows and pebbles |
+| Reach | ender pearls | +0.5 | +1 | +1.5 | | | blocks of reach for mining and hitting; not for bows or slingshots |
 
 - Changing gems keeps the same share of durability, so it never repairs anything.
 - Self-Repair does not fix a Broken tool: that still takes the bench.

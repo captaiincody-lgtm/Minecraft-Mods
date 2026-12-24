@@ -32,6 +32,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  */
 @EventBusSubscriber(modid = EasyToolsExpanded.MODID)
 public final class GemEvents {
+    /** How often self-repair gems work, and how many times that is a minute. */
+    private static final int REPAIR_INTERVAL_TICKS = 200;
+    private static final int REPAIRS_PER_MINUTE = 1200 / REPAIR_INTERVAL_TICKS;
+
     private GemEvents() {}
 
     /** 1 experience per point of damage dealt, never more than the target's full health. */
@@ -94,17 +98,21 @@ public final class GemEvents {
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide() || player.tickCount % GemType.REPAIR_INTERVAL_TICKS != 0) {
+        if (player.level().isClientSide() || player.tickCount % REPAIR_INTERVAL_TICKS != 0) {
             return;
         }
+        // Which of the minute's repairs this is, so that they add up to the exact amount per minute.
+        int turn = player.tickCount / REPAIR_INTERVAL_TICKS % REPAIRS_PER_MINUTE;
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (stack.getDamageValue() <= 0 || ToolBuilder.isBroken(stack)) {
                 continue;
             }
-            int points = Gems.tier(stack, GemType.SELF_REPAIR) * GemType.REPAIR_PER_TIER;
-            if (points > 0) {
+            int tier = Gems.tier(stack, GemType.SELF_REPAIR);
+            if (tier > 0) {
+                int perMinute = GemType.repairPerMinute(tier, stack.getMaxDamage());
+                int points = perMinute * (turn + 1) / REPAIRS_PER_MINUTE - perMinute * turn / REPAIRS_PER_MINUTE;
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - points));
             }
         }
