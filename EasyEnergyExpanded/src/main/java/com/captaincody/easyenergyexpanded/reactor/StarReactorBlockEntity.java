@@ -120,6 +120,11 @@ public class StarReactorBlockEntity extends BlockEntity {
         return null;
     }
 
+    /** Lets go of a world that was closed. */
+    public static void forgetAll() {
+        LOADED.clear();
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();

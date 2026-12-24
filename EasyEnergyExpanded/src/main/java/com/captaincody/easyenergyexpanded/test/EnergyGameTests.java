@@ -36,6 +36,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -69,6 +70,7 @@ public final class EnergyGameTests {
         TESTS.register("bank", () -> EnergyGameTests::bank);
         TESTS.register("breaking_a_holder", () -> EnergyGameTests::breakingAHolder);
         TESTS.register("power_flows", () -> EnergyGameTests::powerFlows);
+        TESTS.register("saving", () -> EnergyGameTests::saving);
         TESTS.register("recipes", () -> EnergyGameTests::recipes);
         TESTS.register(modBus);
         modBus.addListener((RegisterGameTestsEvent event) -> {
@@ -388,6 +390,32 @@ public final class EnergyGameTests {
             test.assertTrue(above.bank().stored() > 1_500, "above: " + above.bank().stored());
             test.succeed();
         });
+    }
+
+    /** What is saved comes back the same. */
+    private static void saving(GameTestHelper test) {
+        StarReactorBlockEntity reactor = reactor(test);
+        ServerPlayer player = player(test, GameType.CREATIVE);
+        heatToFull(test, reactor, player);
+        fillWater(reactor);
+        reactor.grow(player);
+        CrystalHolderBlockEntity holder = holders(test, AT.offset(5, 0, 0), 2);
+        holder.install(EnergyCrystalItem.charged(crystal(2)));
+        test.runAfterDelay(80, () -> {
+            StarReactorBlockEntity star = (StarReactorBlockEntity) reloaded(test, reactor);
+            test.assertTrue(star.isFormed() && star.isLit() && star.storedEnergy() == reactor.storedEnergy() && star.storedEnergy() > 0
+                    && star.waterAmount() == reactor.waterAmount(), "the reactor comes back");
+            equal(test, star.tier(), 2, "tier");
+            CrystalHolderBlockEntity crystal = (CrystalHolderBlockEntity) reloaded(test, holder);
+            equal(test, crystal.crystalTier(), 2, "crystal");
+            equal(test, crystal.charge(), 64_000_000, "charge");
+            test.succeed();
+        });
+    }
+
+    private static BlockEntity reloaded(GameTestHelper test, BlockEntity entity) {
+        var registries = test.getLevel().registryAccess();
+        return BlockEntity.loadStatic(entity.getBlockPos(), entity.getBlockState(), entity.saveWithFullMetadata(registries), registries);
     }
 
     // ---------------------------------------------------------------- recipes
