@@ -38,6 +38,7 @@ public final class PipeTests {
     }
     static TerminalBlockEntity terminal(GameTestHelper t, BlockPos screen) {
         BlockState s = ModBlocks.TERMINAL.get().defaultBlockState();
+        for (BlockPos f : new BlockPos[]{screen, screen.west(), screen.east()}) { BlockPos a = t.absolutePos(f); t.getLevel().setChunkForced(a.getX() >> 4, a.getZ() >> 4, true); }
         t.setBlock(screen, s); t.setBlock(screen.west(), s.setValue(TerminalBlock.PART, TerminalPart.HOLDER));
         TerminalBlockEntity be = t.getBlockEntity(screen, TerminalBlockEntity.class);
         be.install(new ItemStack(ModItems.CRYSTALS.get(0).get())); be.install(new ItemStack(ModItems.FLUID_TANKS.get(0).get()));
