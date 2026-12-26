@@ -1,0 +1,30 @@
+name: Scratch guides
+on: { push: { branches: ['claude/project-thread-9bzj6j'] } }
+permissions: { contents: read }
+jobs:
+  jar:
+    strategy: { matrix: { mod: [EasyToolsExpanded, EasyStorageExpanded, EasyEnergyExpanded] } }
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: '${{ matrix.mod }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '25', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build -x test
+      - run: ls -l build/libs; for f in build/libs/*.jar; do echo "JARSHA $(basename $f) $(sha256sum < $f | cut -d' ' -f1)"; base64 -w3000 $f | sed 's/^/JARB64 /'; done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'jar-${{ matrix.mod }}', path: '${{ matrix.mod }}/build/libs/*.jar' }
+  play:
+    needs: jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: EasyEnergyExpanded } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '25', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: jar-*, merge-multiple: true, path: /tmp/jars }
+      - run: bash ../.github/scratch-guides/play.sh
