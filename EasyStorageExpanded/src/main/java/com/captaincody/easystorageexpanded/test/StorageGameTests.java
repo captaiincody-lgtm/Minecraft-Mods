@@ -550,7 +550,7 @@ public final class StorageGameTests {
     private static void recipes(GameTestHelper test) {
         long loaded = test.getLevel().getServer().getRecipeManager().getRecipes().stream()
                 .filter(recipe -> recipe.id().identifier().getNamespace().equals(EasyStorageExpanded.MODID)).count();
-        equal(test, loaded, GasSupport.isLoaded() ? 35 : 24, "recipes loaded");
+        equal(test, loaded, GasSupport.isLoaded() ? 36 : 25, "recipes loaded");
         test.succeed();
     }
 
