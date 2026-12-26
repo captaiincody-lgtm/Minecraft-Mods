@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "easyenergyexpanded:block/star_casing"
+    },
+    "formed=true": {
+      "model": "easyenergyexpanded:block/star_casing_formed"
+    }
+  }
+}

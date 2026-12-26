@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "fluid_tank",
+  "input": "easystorageexpanded:fluid_tank_1",
+  "material": "#c:storage_blocks/coal",
+  "material_count": 4,
+  "result": {
+    "id": "easystorageexpanded:fluid_tank_2"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "has_star_reactor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "easyenergyexpanded:star_reactor" }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "loot": ["easyenergyexpanded:guide_book"]
+  }
+}

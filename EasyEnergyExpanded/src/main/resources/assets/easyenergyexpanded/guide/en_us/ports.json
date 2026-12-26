@@ -1,0 +1,18 @@
+{
+  "order": 60,
+  "title": "Ports and cables",
+  "icon": "easyenergyexpanded:star_port",
+  "content": [
+    "*Star Ports* are the ways in and out of a casing. Every port does everything: power out, water and boosters in.",
+    {
+      "type": "list",
+      "entries": [
+        "Each casing comes with ports at its foot. The biggest ones have more, higher up.",
+        "Right-click any casing block of a finished casing with a port to swap it in. A casing block swaps a port back.",
+        "The reactor block itself still works too, from below."
+      ]
+    },
+    "Ports and the reactor push power out by themselves, so a cable only has to touch one.",
+    "Right-click any part of a finished casing to open the reactor."
+  ]
+}

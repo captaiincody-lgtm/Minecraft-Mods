@@ -1,0 +1,52 @@
+{
+  "order": 70,
+  "title": "Fluids and gases",
+  "icon": "easystorageexpanded:fluid_tank_1",
+  "content": [
+    "A tank in an upgrade slot lets the terminal hold fluids.",
+    {
+      "type": "recipe",
+      "rows": [
+        ".B.",
+        "BDB",
+        ".B."
+      ],
+      "key": {
+        "B": "minecraft:bucket",
+        "D": "#c:gems/diamond"
+      },
+      "result": "easystorageexpanded:fluid_tank_1"
+    },
+    "Open its tab and click the list with a full bucket or portable tank to empty it in. Click a fluid with an empty one to fill it.",
+    "A new tank holds {tank_types} types and {tank_buckets} buckets of each. It upgrades with the same materials as a crystal.",
+    "With Mekanism installed there are gas tanks too.",
+    {
+      "type": "heading",
+      "text": "Gases",
+      "requires": "mekanism"
+    },
+    {
+      "type": "recipe",
+      "requires": "mekanism",
+      "rows": [
+        ".G.",
+        "GDG",
+        ".G."
+      ],
+      "key": {
+        "G": "#c:glass_blocks",
+        "D": "#c:gems/diamond"
+      },
+      "result": "easystorageexpanded:gas_tank_1",
+      "text": "Works like the fluid tank, for Mekanism's gases."
+    },
+    {
+      "type": "heading",
+      "text": "What each tank holds"
+    },
+    {
+      "type": "tiers",
+      "of": "tanks"
+    }
+  ]
+}

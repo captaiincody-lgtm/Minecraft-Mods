@@ -1,0 +1,34 @@
+{
+  "order": 80,
+  "title": "Bigger crystals",
+  "icon": "easyenergyexpanded:energy_crystal_7",
+  "content": [
+    "Each tier holds {crystal_growth} times as much as the one before, and is one holder wider. A tier 2 crystal needs a square of 2x2 holders, and the biggest {top_size}x{top_size}.",
+    "Lay the holders, then right-click any of them with the crystal. They join into one big socket.",
+    {
+      "type": "recipe",
+      "rows": [
+        ".G.",
+        "GXG",
+        ".G."
+      ],
+      "key": {
+        "X": "easyenergyexpanded:energy_crystal_1",
+        "G": "#c:storage_blocks/gold"
+      },
+      "result": "easyenergyexpanded:energy_crystal_2",
+      "text": "The order in the grid doesn't matter, and the charge is kept."
+    },
+    {
+      "type": "crystals",
+      "from": {
+        "2": "#c:storage_blocks/gold",
+        "3": "#c:gems/diamond",
+        "4": "#c:storage_blocks/emerald",
+        "5": "#c:ingots/netherite",
+        "6": "#c:storage_blocks/netherite",
+        "7": "#c:nether_stars"
+      }
+    }
+  ]
+}

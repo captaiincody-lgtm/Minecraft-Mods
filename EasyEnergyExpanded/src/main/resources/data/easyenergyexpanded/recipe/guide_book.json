@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:book", "#c:dusts/glowstone"],
+  "result": {
+    "id": "easyenergyexpanded:guide_book"
+  }
+}

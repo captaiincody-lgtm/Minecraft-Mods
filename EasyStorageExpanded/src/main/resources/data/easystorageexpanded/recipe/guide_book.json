@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:book", "#c:chests/wooden"],
+  "result": {
+    "id": "easystorageexpanded:guide_book"
+  }
+}

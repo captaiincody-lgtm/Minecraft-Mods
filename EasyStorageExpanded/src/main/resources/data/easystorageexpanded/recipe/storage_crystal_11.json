@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "storage_crystal",
+  "input": "easystorageexpanded:storage_crystal_10",
+  "material": "#c:nether_stars",
+  "material_count": 1,
+  "result": {
+    "id": "easystorageexpanded:storage_crystal_11"
+  }
+}

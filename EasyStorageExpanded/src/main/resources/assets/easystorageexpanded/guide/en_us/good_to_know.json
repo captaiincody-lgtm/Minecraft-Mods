@@ -1,0 +1,18 @@
+{
+  "order": 90,
+  "title": "Good to know",
+  "icon": "minecraft:writable_book",
+  "content": [
+    {
+      "type": "list",
+      "entries": [
+        "Breaking a terminal or extender drops the crystals and upgrades in it. Nothing is lost.",
+        "What is stored is saved with the *world*, not on the crystal. A crystal can't be carried to another world with its items.",
+        "A crystal copied in creative mode opens the same storage as the original.",
+        "If you remove a mod, its items stay in the crystal and come back when the mod does.",
+        "Crystals and tanks survive lava.",
+        "This book: craft a book with a chest for another copy."
+      ]
+    }
+  ]
+}

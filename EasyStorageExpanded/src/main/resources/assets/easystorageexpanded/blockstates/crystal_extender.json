@@ -1,0 +1,390 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_0": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_0": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_0": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_0": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_1": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_1": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_1": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_1": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_2": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_2": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_2": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_2": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_3": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_3": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_3": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_3": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_4": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_4": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_4": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_4": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_5": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_5": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_5": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_5": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_6": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_6": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_6": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_6": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_7": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_7": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_7": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_7": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "crystal_8": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "crystal_8": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "crystal_8": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "crystal_8": "true"
+      },
+      "apply": {
+        "model": "easystorageexpanded:block/extender_crystal_8",
+        "y": 270
+      }
+    }
+  ]
+}

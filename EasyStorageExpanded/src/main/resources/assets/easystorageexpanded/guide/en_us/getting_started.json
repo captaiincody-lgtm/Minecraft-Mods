@@ -1,0 +1,61 @@
+{
+  "order": 10,
+  "title": "Getting started",
+  "icon": "easystorageexpanded:storage_terminal",
+  "content": [
+    "You need two things: a *Storage Terminal* to look into your storage, and a *Storage Crystal* to hold the items.",
+    {
+      "type": "recipe",
+      "rows": [
+        "IRI",
+        "DRD",
+        "IRI"
+      ],
+      "key": {
+        "I": "#c:storage_blocks/iron",
+        "R": "#c:dusts/redstone",
+        "D": "#c:gems/diamond"
+      },
+      "result": "easystorageexpanded:storage_terminal",
+      "text": "Iron blocks, redstone and two diamonds."
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "DD.",
+        "DD.",
+        "..."
+      ],
+      "key": {
+        "D": "#c:gems/diamond"
+      },
+      "result": "easystorageexpanded:storage_crystal_1",
+      "text": "Four diamonds in a square."
+    },
+    {
+      "type": "heading",
+      "text": "Set it up"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Place the terminal. It is a table two blocks wide: a see-through screen on one half, a crystal holder on the other.",
+        "Right-click the holder with the crystal. The screen lights up.",
+        "Right-click the terminal to open it."
+      ]
+    },
+    "That's all. It needs no power and no cables.",
+    {
+      "type": "heading",
+      "text": "Where to go next"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "More room: *Storage Crystals* and *Crystal Extender*.",
+        "Crafting and smelting: *Upgrade slots*.",
+        "Machines and farms: *Pipes*."
+      ]
+    }
+  ]
+}

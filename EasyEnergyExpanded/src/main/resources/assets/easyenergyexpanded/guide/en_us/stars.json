@@ -1,0 +1,11 @@
+{
+  "order": 50,
+  "title": "Every star",
+  "icon": "minecraft:nether_star",
+  "content": [
+    "There are {star_tiers} tiers. The first, the ember, is the single block. The blocks listed are for the whole casing.",
+    {
+      "type": "stars"
+    }
+  ]
+}

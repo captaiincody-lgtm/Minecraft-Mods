@@ -1,0 +1,27 @@
+{
+  "order": 20,
+  "title": "Water and boosters",
+  "icon": "minecraft:water_bucket",
+  "content": [
+    "Water is the only fuel. One bucket lasts {water_minutes} minutes, however big the star is. The reactor holds {water_buckets} buckets.",
+    {
+      "type": "heading",
+      "text": "Never fill it again"
+    },
+    "Put a *water source* against the reactor, or against a port of its casing. It drinks from it and the water stays.",
+    "Pipes can bring water too.",
+    {
+      "type": "heading",
+      "text": "Boosters"
+    },
+    "These are optional. Put one in the booster slot for more power for a while. Pipes can fill the slot.",
+    {
+      "type": "boosters"
+    },
+    {
+      "type": "heading",
+      "text": "When it's full"
+    },
+    "The reactor holds {buffer_seconds} seconds of its own power. When that is full it rests, and uses no water or booster."
+  ]
+}

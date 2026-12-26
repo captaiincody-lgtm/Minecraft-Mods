@@ -1,0 +1,53 @@
+{
+  "order": 70,
+  "title": "Energy crystals",
+  "icon": "easyenergyexpanded:energy_crystal_1",
+  "content": [
+    "Crystals store power. They stand in *Crystal Holders*.",
+    {
+      "type": "recipe",
+      "rows": [
+        "III",
+        "SSS",
+        "..."
+      ],
+      "key": {
+        "I": "#c:ingots/iron",
+        "S": "minecraft:smooth_stone"
+      },
+      "result": "easyenergyexpanded:crystal_holder",
+      "text": "Makes 2 holders."
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        ".R.",
+        "RAR",
+        ".R."
+      ],
+      "key": {
+        "R": "#c:storage_blocks/redstone",
+        "A": "minecraft:amethyst_shard"
+      },
+      "result": "easyenergyexpanded:energy_crystal_1",
+      "text": "Holds {first_crystal}."
+    },
+    {
+      "type": "heading",
+      "text": "Using them"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Right-click a holder with a crystal to put it in.",
+        "*Sneak and right-click* with an empty hand to take it out. Its charge stays in it.",
+        "Right-click with an empty hand to see how much is stored."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Side by side"
+    },
+    "Holders that touch share their power, also on top of each other. Add more to store more. A crystal glows brighter the fuller it is."
+  ]
+}

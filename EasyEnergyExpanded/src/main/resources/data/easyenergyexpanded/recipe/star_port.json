@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "easyenergyexpanded:star_casing",
+    "minecraft:hopper"
+  ],
+  "result": {
+    "id": "easyenergyexpanded:star_port"
+  }
+}

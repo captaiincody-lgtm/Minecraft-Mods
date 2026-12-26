@@ -1,0 +1,42 @@
+{
+  "order": 10,
+  "title": "Getting started",
+  "icon": "easyenergyexpanded:star_reactor",
+  "content": [
+    "One block makes power: the *Star Reactor*. It starts as an ember and can grow into a black hole.",
+    {
+      "type": "recipe",
+      "rows": [
+        "IGI",
+        "GBG",
+        "IGI"
+      ],
+      "key": {
+        "I": "#c:ingots/iron",
+        "G": "#c:glass_blocks",
+        "B": "minecraft:blaze_powder"
+      },
+      "result": "easyenergyexpanded:star_reactor"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Place it.",
+        "Give it water: right-click it with a water bucket.",
+        "That's it. It makes {first_power} a tick."
+      ]
+    },
+    "It pushes power into any machine, cable or crystal holder that touches it.",
+    {
+      "type": "heading",
+      "text": "Where to go next"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "More power: *Heating it up*, then *Growing a star*.",
+        "Saving power for later: *Energy crystals*."
+      ]
+    }
+  ]
+}

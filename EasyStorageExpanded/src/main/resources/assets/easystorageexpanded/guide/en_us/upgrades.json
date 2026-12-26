@@ -1,0 +1,37 @@
+{
+  "order": 60,
+  "title": "Upgrade slots",
+  "icon": "minecraft:crafting_table",
+  "content": [
+    "The terminal has {upgrade_slots} upgrade slots. They take ordinary blocks, and tanks for fluids. Each one adds a tab to the terminal.",
+    {
+      "type": "item",
+      "item": "minecraft:crafting_table",
+      "text": "*Crafting table*: a grid that refills itself from your storage."
+    },
+    "With JEI installed, its + button lays out a recipe from what you have stored.",
+    {
+      "type": "item",
+      "item": "minecraft:furnace",
+      "text": "*Furnace*: smelts, using ordinary fuel."
+    },
+    {
+      "type": "item",
+      "item": "minecraft:blast_furnace",
+      "text": "*Blast furnace*: ores and metals, faster."
+    },
+    {
+      "type": "item",
+      "item": "minecraft:smoker",
+      "text": "*Smoker*: food, faster."
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Results go straight into the crystal.",
+        "More of the same kind makes it faster.",
+        "With a furnace tab open, *shift-click* a stored item to send it in to cook or burn."
+      ]
+    }
+  ]
+}
