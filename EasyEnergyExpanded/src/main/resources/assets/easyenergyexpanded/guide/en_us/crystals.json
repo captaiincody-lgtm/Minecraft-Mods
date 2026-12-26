@@ -15,7 +15,8 @@
         "I": "#c:ingots/iron",
         "S": "minecraft:smooth_stone"
       },
-      "result": "easyenergyexpanded:crystal_holder"
+      "result": "easyenergyexpanded:crystal_holder",
+      "text": "Makes 2 holders."
     },
     {
       "type": "recipe",

@@ -19,6 +19,7 @@
     },
     "Open its tab and click the list with a full bucket or portable tank to empty it in. Click a fluid with an empty one to fill it.",
     "A new tank holds {tank_types} types and {tank_buckets} buckets of each. It upgrades with the same materials as a crystal.",
+    "With Mekanism installed there are gas tanks too.",
     {
       "type": "heading",
       "text": "Gases",
@@ -46,7 +47,6 @@
     {
       "type": "tiers",
       "of": "tanks"
-    },
-    "Without Mekanism there are only fluid tanks. With it, gas tanks work the same way."
+    }
   ]
 }

@@ -3,7 +3,7 @@
   "title": "Upgrade slots",
   "icon": "minecraft:crafting_table",
   "content": [
-    "The terminal has {upgrade_slots} upgrade slots. They take ordinary blocks, so there is nothing new to craft. Each one adds a tab to the terminal.",
+    "The terminal has {upgrade_slots} upgrade slots. They take ordinary blocks, and tanks for fluids. Each one adds a tab to the terminal.",
     {
       "type": "item",
       "item": "minecraft:crafting_table",
@@ -32,11 +32,6 @@
         "More of the same kind makes it faster.",
         "With a furnace tab open, *shift-click* a stored item to send it in to cook or burn."
       ]
-    },
-    {
-      "type": "item",
-      "item": "easystorageexpanded:fluid_tank_1",
-      "text": "*Tanks*: see the next chapter."
     }
   ]
 }

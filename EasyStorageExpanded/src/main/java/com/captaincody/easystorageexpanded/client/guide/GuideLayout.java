@@ -107,7 +107,7 @@ final class GuideLayout {
 
     private void addFrontPages(List<Chapter> chapters, List<Integer> starts) {
         List<GuideElement> intro = this.pages.get(0);
-        intro.add(new GuideElement.Heading(Component.translatable("itemGroup.easystorageexpanded"),
+        intro.add(new GuideElement.Heading(Component.translatable("item.easystorageexpanded.guide_book"),
                 new ItemStack(ModItems.GUIDE_BOOK.get())));
         intro.addAll(this.wrap(GuideValues.tr("intro"), 0));
         List<GuideElement> contents = this.pages.get(1);

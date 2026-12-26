@@ -3,7 +3,7 @@
   "title": "Heating it up",
   "icon": "minecraft:copper_block",
   "content": [
-    "Right-click the reactor to open it. It shows what the next step costs. With that in your inventory, press *Heat up*.",
+    "Right-click the reactor to open it. It shows what the next step costs. With that in your inventory, press *Heat up*. The power is per tick.",
     {
       "type": "heats"
     },

@@ -16,7 +16,8 @@
         "S": "minecraft:smooth_stone",
         "R": "#c:dusts/redstone"
       },
-      "result": "easyenergyexpanded:star_casing"
+      "result": "easyenergyexpanded:star_casing",
+      "text": "Makes 8 *Star Casing*."
     },
     {
       "type": "recipe",
@@ -29,7 +30,8 @@
         "G": "#c:glass_blocks",
         "L": "#c:dusts/glowstone"
       },
-      "result": "easyenergyexpanded:star_glass"
+      "result": "easyenergyexpanded:star_glass",
+      "text": "Makes 8 *Star Glass*."
     },
     {
       "type": "recipe",
@@ -42,7 +44,8 @@
         "C": "easyenergyexpanded:star_casing",
         "H": "minecraft:hopper"
       },
-      "result": "easyenergyexpanded:star_port"
+      "result": "easyenergyexpanded:star_port",
+      "text": "Makes 1 *Star Port*."
     },
     {
       "type": "heading",
@@ -69,9 +72,9 @@
     {
       "type": "list",
       "entries": [
-        "If a block of the casing goes missing, the star shrinks until it is back. *Build casing* repairs it.",
-        "*Pack up* takes the casing down and gives you all its blocks. The star keeps its tier.",
-        "A broken reactor remembers its star. Place it anywhere and build the casing again."
+        "If a casing block goes missing, the star shrinks. *Build casing* repairs it.",
+        "*Pack up* gives you all the blocks back. The star keeps its tier.",
+        "A broken reactor remembers its star. Place it anywhere and build again."
       ]
     }
   ]

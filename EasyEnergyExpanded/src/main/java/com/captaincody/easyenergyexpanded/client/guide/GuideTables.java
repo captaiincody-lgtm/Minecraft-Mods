@@ -84,7 +84,8 @@ final class GuideTables {
             ItemStack crystal = new ItemStack(ModItems.CRYSTALS.get(tier - 1).get());
             List<GuideElement> lines = new ArrayList<>();
             lines.add(new GuideElement.Gap(3));
-            lines.add(new GuideElement.Heading(crystal.getHoverName(), crystal));
+            lines.add(new GuideElement.Heading(GuideValues.tr("crystal.title", tier), crystal));
+            lines.addAll(layout.wrap(crystal.getHoverName(), 0));
             lines.addAll(layout.bullet(GuideValues.tr("crystal.holds", Fe.amount(EnergyCrystalItem.capacity(tier)))));
             lines.addAll(layout.bullet(GuideValues.tr("crystal.holders", tier, tier)));
             if (from.has(String.valueOf(tier))) {

@@ -52,8 +52,8 @@
     {
       "type": "list",
       "entries": [
-        "More room: upgrade the crystal, or add a *Crystal Extender*.",
-        "Crafting and smelting in the terminal: *Upgrade slots*.",
+        "More room: *Storage Crystals* and *Crystal Extender*.",
+        "Crafting and smelting: *Upgrade slots*.",
         "Machines and farms: *Pipes*."
       ]
     }
