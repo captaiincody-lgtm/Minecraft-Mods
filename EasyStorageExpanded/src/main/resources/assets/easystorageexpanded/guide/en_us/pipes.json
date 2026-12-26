@@ -1,0 +1,17 @@
+{
+  "order": 80,
+  "title": "Pipes",
+  "icon": "minecraft:hopper",
+  "content": [
+    "Hoppers, pipes and conduits can connect to either half of the terminal, and to every connected extender, from any side.",
+    {
+      "type": "list",
+      "entries": [
+        "They put things in and take them out: items, fluids, and gases with Mekanism.",
+        "They always use all crystals, whatever is ticked in the filter.",
+        "They see everything you stored. Put a filter on a pipe that takes things out, or it takes whatever comes first."
+      ]
+    },
+    "A farm can feed straight into the terminal with one hopper."
+  ]
+}

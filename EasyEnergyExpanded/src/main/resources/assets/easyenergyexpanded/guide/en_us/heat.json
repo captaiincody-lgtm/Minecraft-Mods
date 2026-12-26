@@ -1,0 +1,12 @@
+{
+  "order": 30,
+  "title": "Heating it up",
+  "icon": "minecraft:copper_block",
+  "content": [
+    "Right-click the reactor to open it. It shows what the next step costs. With that in your inventory, press *Heat up*.",
+    {
+      "type": "heats"
+    },
+    "At heat {max_heat} it is as strong as one block gets, and ready to grow."
+  ]
+}

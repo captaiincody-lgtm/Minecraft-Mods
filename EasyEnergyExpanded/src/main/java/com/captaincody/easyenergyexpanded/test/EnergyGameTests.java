@@ -71,6 +71,7 @@ public final class EnergyGameTests {
         TESTS.register("breaking_a_holder", () -> EnergyGameTests::breakingAHolder);
         TESTS.register("power_flows", () -> EnergyGameTests::powerFlows);
         TESTS.register("saving", () -> EnergyGameTests::saving);
+        TESTS.register("guide_book", () -> GuideBookTests::check);
         TESTS.register("recipes", () -> EnergyGameTests::recipes);
         TESTS.register(modBus);
         modBus.addListener((RegisterGameTestsEvent event) -> {

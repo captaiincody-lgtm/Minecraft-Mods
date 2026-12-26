@@ -95,6 +95,30 @@ that is stored, so use a filter on the pipe to choose what comes out.
 - Contents are saved with the world, not on the item. A crystal copied in creative mode opens the same contents as the original.
 - If a mod is removed, its stored items are kept and come back when the mod does.
 
+## Guide book
+
+The *Easy Storage Guide* explains the whole mod in the game. You get one with your first Storage Terminal. More can be crafted from a book and a chest.
+
+- **Chapters are files:** `assets/easystorageexpanded/guide/en_us/<chapter>.json`. `order` sets the place. Text wraps and flows over pages by
+  itself. A resource pack can replace a chapter, and a translation goes in a folder named after its language code.
+- **Numbers come from the mod:** the tables are built from the same data the game uses, and in text `{crystal_types}` becomes the real
+  value. The names are listed in `GuideValues`.
+- **Recipes are typed in by hand,** and the `guide_book` game test checks that each one really makes what the book says. A new
+  chapter has to be added to the list in `GuideBookTests`.
+
+| Block in `content` | Shows |
+| --- | --- |
+| `"text"` | A paragraph. `*word*` is highlighted, `{name}` is a number from the mod |
+| `heading` | `text`, optional `icon` |
+| `list` | `entries`: bullet points |
+| `item` | An `item` with `text` beside it |
+| `recipe` | `rows` of a 3x3 grid, `key`, `result` and optional `text` |
+| `upgrades`, `tiers` | Tables built from the mod's data. `tiers` takes `"of": "crystals"` or `"tanks"` |
+| `page_break` | Starts a new page |
+
+A block with `"requires": "<mod id>"` only shows with that mod installed. Items are written as `minecraft:bucket` or
+`#c:ingots/iron`.
+
 ## Checks
 
 `./gradlew runGameTestServer` runs the in-game checks in `test/StorageGameTests.java`. GitHub runs them on every push.

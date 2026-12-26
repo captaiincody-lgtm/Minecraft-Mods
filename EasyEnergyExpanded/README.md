@@ -25,6 +25,31 @@ Crystal Holders are half blocks. Holders that touch share their power. A tier 2 
 - Use an empty hand to see how much is stored.
 - Power goes in through the top and sides, and comes out underneath. Cables that pull can take it from any side.
 
+## Guide book
+
+The *Easy Energy Guide* explains the whole mod in the game. You get one with your first Star Reactor. More can be crafted from a book and glowstone dust.
+
+- **Chapters are files:** `assets/easyenergyexpanded/guide/en_us/<chapter>.json`. `order` sets the place. Text wraps and flows over pages by
+  itself. A resource pack can replace a chapter, and a translation goes in a folder named after its language code.
+- **Numbers come from the mod:** the tables are built from the same data the game uses, and in text `{first_power}` becomes the real
+  value. The names are listed in `GuideValues`.
+- **Recipes are typed in by hand,** and the `guide_book` game test checks that each one really makes what the book says. A new
+  chapter has to be added to the list in `GuideBookTests`.
+
+| Block in `content` | Shows |
+| --- | --- |
+| `"text"` | A paragraph. `*word*` is highlighted, `{name}` is a number from the mod |
+| `heading` | `text`, optional `icon` |
+| `list` | `entries`: bullet points |
+| `item` | An `item` with `text` beside it |
+| `recipe` | `rows` of a 3x3 grid, `key`, `result` and optional `text` |
+| `heats`, `stars`, `boosters` | Tables built from the mod's data |
+| `crystals` | Every energy crystal; `from` says what each is made with |
+| `page_break` | Starts a new page |
+
+A block with `"requires": "<mod id>"` only shows with that mod installed. Items are written as `minecraft:bucket` or
+`#c:ingots/iron`.
+
 ## Building and testing
 
 ```sh

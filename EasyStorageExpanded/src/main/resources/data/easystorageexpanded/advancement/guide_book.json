@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "has_storage_terminal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "easystorageexpanded:storage_terminal" }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "loot": ["easystorageexpanded:guide_book"]
+  }
+}

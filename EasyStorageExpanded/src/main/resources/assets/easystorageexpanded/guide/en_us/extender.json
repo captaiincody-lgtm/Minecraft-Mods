@@ -1,0 +1,45 @@
+{
+  "order": 40,
+  "title": "Crystal Extender",
+  "icon": "easystorageexpanded:crystal_extender",
+  "content": [
+    "Holds {extender_crystals} more crystals.",
+    {
+      "type": "recipe",
+      "rows": [
+        "IRI",
+        "RDR",
+        "IRI"
+      ],
+      "key": {
+        "I": "#c:storage_blocks/iron",
+        "R": "#c:dusts/redstone",
+        "D": "#c:gems/diamond"
+      },
+      "result": "easystorageexpanded:crystal_extender"
+    },
+    "Place it against the terminal, on any side of either half. An extender that only touches another extender isn't connected.",
+    {
+      "type": "heading",
+      "text": "Crystals in and out"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Right-click a socket on top with a crystal to put it there.",
+        "*Sneak and right-click* a socket with an empty hand to take it out.",
+        "Right-click with an empty hand to open the extender."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "One big storage"
+    },
+    "All crystals work together. An item goes to the crystal that already has it, and spills into another when that is full.",
+    {
+      "type": "heading",
+      "text": "Upgrading in place"
+    },
+    "Every crystal has its own tier. Open the extender and put the next material beside a crystal to upgrade it right there."
+  ]
+}

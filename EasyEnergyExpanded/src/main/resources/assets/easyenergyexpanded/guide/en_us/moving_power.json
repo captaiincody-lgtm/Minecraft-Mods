@@ -1,0 +1,23 @@
+{
+  "order": 90,
+  "title": "Moving power",
+  "icon": "minecraft:redstone",
+  "content": [
+    {
+      "type": "heading",
+      "text": "Into crystals"
+    },
+    "Power goes in through the *top and sides* of a holder. A reactor beside or under one charges it with no cable at all.",
+    {
+      "type": "heading",
+      "text": "Out of crystals"
+    },
+    "Holders push power out *underneath*. Put a machine or a cable below any holder of the group.",
+    "From the sides, power only comes out if the cable *pulls* it. Some cables can be set to pull. If yours can't, connect it underneath.",
+    {
+      "type": "heading",
+      "text": "Reading the level"
+    },
+    "A *comparator* beside a holder shows how full the whole group is."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "order": 50,
+  "title": "Crystal Drive",
+  "icon": "easystorageexpanded:storage_crystal_11",
+  "content": [
+    "The *Crystal Drive* button in the terminal opens the numbers behind your storage.",
+    {
+      "type": "list",
+      "entries": [
+        "Choose one crystal or tank, or all crystals together.",
+        "See its types, items, stacks per slot, how full it is and what its next upgrade costs.",
+        "*Most* lists what you have most of, *Fullest* what is closest to its limit, and *By mod* what comes from each mod."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Names"
+    },
+    "Choose a crystal or tank, type in the name box and press Enter. The name can have up to {name_length} letters.",
+    {
+      "type": "heading",
+      "text": "What full means"
+    },
+    "100% would be every type in use, and every one filled to its limit. So a crystal can run out of types long before it says it is full. Watch *Free types* too."
+  ]
+}

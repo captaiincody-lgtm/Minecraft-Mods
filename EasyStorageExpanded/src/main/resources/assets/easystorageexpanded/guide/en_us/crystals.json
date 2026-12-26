@@ -1,0 +1,49 @@
+{
+  "order": 30,
+  "title": "Storage Crystals",
+  "icon": "easystorageexpanded:storage_crystal_6",
+  "content": [
+    "A crystal has two limits: how many different items fit (*types*), and how many *stacks per slot* you can keep of each.",
+    "A new crystal holds {crystal_types} types and {crystal_stacks} stacks of each. The top one holds {top_types} types and {top_stacks} stacks of each.",
+    {
+      "type": "heading",
+      "text": "Upgrading"
+    },
+    "Craft a crystal together with the next material. What is inside stays inside.",
+    {
+      "type": "recipe",
+      "rows": [
+        ".C.",
+        "CXC",
+        ".C."
+      ],
+      "key": {
+        "X": "easystorageexpanded:storage_crystal_1",
+        "C": "#c:storage_blocks/coal"
+      },
+      "result": "easystorageexpanded:storage_crystal_2",
+      "text": "The order in the grid doesn't matter."
+    },
+    {
+      "type": "heading",
+      "text": "Materials"
+    },
+    {
+      "type": "upgrades"
+    },
+    {
+      "type": "heading",
+      "text": "What each one holds"
+    },
+    {
+      "type": "tiers",
+      "of": "crystals"
+    },
+    "M is a million and B is a billion.",
+    {
+      "type": "heading",
+      "text": "Moving a crystal"
+    },
+    "The items belong to the crystal. *Sneak and right-click* the holder with an empty hand to take it out, and put it in another terminal to find everything there."
+  ]
+}

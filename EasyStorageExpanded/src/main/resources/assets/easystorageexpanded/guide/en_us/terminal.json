@@ -1,0 +1,36 @@
+{
+  "order": 20,
+  "title": "Using the terminal",
+  "icon": "minecraft:chest",
+  "content": [
+    {
+      "type": "heading",
+      "text": "Storing and taking"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "*Shift-click* something you carry to store it.",
+        "*Click* a stored item for a stack, or *right-click* it for half a stack.",
+        "*Shift-click* a stored item to send a stack to your inventory.",
+        "With items on the mouse, click to store them all or right-click to store one."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Search"
+    },
+    "Type part of a name. *@mod* finds everything from a mod, and *#tag* everything with a tag.",
+    {
+      "type": "heading",
+      "text": "Sort"
+    },
+    "Sort by name, amount, newest, oldest or mod. Choose the same one again to turn the order around. With ProjectE installed you can also sort by EMC value.",
+    {
+      "type": "heading",
+      "text": "Filter"
+    },
+    "Show only blocks, tools and armor, food, enchanted items, or what is nearly full.",
+    "You can also tick crystals to see only what is in those. While some are ticked, what you store by hand goes into them."
+  ]
+}

@@ -111,5 +111,13 @@
   "gui.easystorageexpanded.drive.mod_line": "%s types, %s items",
   "gui.easystorageexpanded.extender.connected": "Connected to a storage terminal",
   "gui.easystorageexpanded.extender.alone": "Place it against a storage terminal",
-  "gui.easystorageexpanded.extender.upgrade": "Put in %s x %s to upgrade this crystal"
+  "gui.easystorageexpanded.extender.upgrade": "Put in %s x %s to upgrade this crystal",
+  "item.easystorageexpanded.guide_book": "Easy Storage Guide",
+  "guide.easystorageexpanded.intro": "One terminal for everything you own, and crystals to hold it.\n\nThis book covers how to set it up, how to make room for more, and how to craft, smelt and move things with it.\n\nPick a chapter on the right. Point at any item to see what it is.",
+  "guide.easystorageexpanded.contents": "Contents",
+  "guide.easystorageexpanded.upgrade": "Tier %s:\n%sx %s",
+  "guide.easystorageexpanded.table.tier": "Tier",
+  "guide.easystorageexpanded.table.types": "Types",
+  "guide.easystorageexpanded.table.stacks": "Stacks",
+  "guide.easystorageexpanded.table.buckets": "Buckets"
 }

@@ -1,0 +1,78 @@
+{
+  "order": 40,
+  "title": "Growing a star",
+  "icon": "easyenergyexpanded:star_casing",
+  "content": [
+    "A bigger star needs a casing around it. The reactor stays where it is, and the casing rises above it.",
+    {
+      "type": "recipe",
+      "rows": [
+        "ISI",
+        "SRS",
+        "ISI"
+      ],
+      "key": {
+        "I": "#c:ingots/iron",
+        "S": "minecraft:smooth_stone",
+        "R": "#c:dusts/redstone"
+      },
+      "result": "easyenergyexpanded:star_casing"
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "GGG",
+        "GLG",
+        "GGG"
+      ],
+      "key": {
+        "G": "#c:glass_blocks",
+        "L": "#c:dusts/glowstone"
+      },
+      "result": "easyenergyexpanded:star_glass"
+    },
+    {
+      "type": "recipe",
+      "rows": [
+        "CH.",
+        "...",
+        "..."
+      ],
+      "key": {
+        "C": "easyenergyexpanded:star_casing",
+        "H": "minecraft:hopper"
+      },
+      "result": "easyenergyexpanded:star_port"
+    },
+    {
+      "type": "heading",
+      "text": "How to grow"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "Open the reactor. It lists the blocks to bring and the price of the next tier.",
+        "Press *Outline* to see the casing in the world. Orange is casing, blue is glass, green is ports, and red is in the way.",
+        "Clear what is in the way. Grass, snow and water are fine.",
+        "Press *Grow*. The casing builds itself from your inventory."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The next tier"
+    },
+    "The old casing's blocks are used again, so you only bring the difference.",
+    {
+      "type": "heading",
+      "text": "Damage and moving"
+    },
+    {
+      "type": "list",
+      "entries": [
+        "If a block of the casing goes missing, the star shrinks until it is back. *Build casing* repairs it.",
+        "*Pack up* takes the casing down and gives you all its blocks. The star keeps its tier.",
+        "A broken reactor remembers its star. Place it anywhere and build the casing again."
+      ]
+    }
+  ]
+}

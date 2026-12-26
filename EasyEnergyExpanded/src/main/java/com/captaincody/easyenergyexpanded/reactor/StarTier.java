@@ -57,6 +57,11 @@ public final class StarTier {
         return ItemTags.create(EasyEnergyExpanded.id("star_boosters/" + size));
     }
 
+    /** Every booster, weakest first. */
+    public static List<Boost> boosts() {
+        return BOOSTS;
+    }
+
     public static Boost boost(ItemStack stack) {
         for (int i = BOOSTS.size() - 1; i >= 0; i--) {
             if (stack.is(BOOSTS.get(i).item())) {

@@ -1,0 +1,17 @@
+{
+  "order": 100,
+  "title": "Good to know",
+  "icon": "minecraft:writable_book",
+  "content": [
+    {
+      "type": "list",
+      "entries": [
+        "Nothing here explodes. A star without water or with a broken casing just makes less or nothing.",
+        "Breaking a holder drops its crystal, with the charge in it.",
+        "Reactors and crystals survive lava as items.",
+        "M is a million and B is a billion.",
+        "This book: craft a book with glowstone dust for another copy."
+      ]
+    }
+  ]
+}

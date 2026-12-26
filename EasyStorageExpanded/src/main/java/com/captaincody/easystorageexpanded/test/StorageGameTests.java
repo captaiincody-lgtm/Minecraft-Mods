@@ -84,6 +84,7 @@ public final class StorageGameTests {
         TESTS.register("names", () -> StorageGameTests::names);
         TESTS.register("chosen_crystals", () -> StorageGameTests::chosenCrystals);
         TESTS.register("newest_first", () -> StorageGameTests::newestFirst);
+        TESTS.register("guide_book", () -> GuideBookTests::check);
         TESTS.register("recipes", () -> StorageGameTests::recipes);
         if (GasSupport.isLoaded()) {
             TESTS.register("gases", () -> StorageGameTests::gases);

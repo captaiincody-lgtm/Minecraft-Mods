@@ -55,5 +55,19 @@
   "gui.easyenergyexpanded.booster.tip": "Optional. More power for a while:",
   "gui.easyenergyexpanded.booster.small": "Glowstone Dust: x1.5 for 2 minutes",
   "gui.easyenergyexpanded.booster.medium": "Blaze Rod: x2 for 5 minutes",
-  "gui.easyenergyexpanded.booster.large": "Nether Star: x3 for 1 hour"
+  "gui.easyenergyexpanded.booster.large": "Nether Star: x3 for 1 hour",
+  "item.easyenergyexpanded.guide_book": "Easy Energy Guide",
+  "guide.easyenergyexpanded.intro": "Grow a star for power, and keep that power in giant crystals.\n\nThis book covers your first reactor, every star up to the black hole, and how to store and move what they make.\n\nPick a chapter on the right. Point at any item to see what it is.",
+  "guide.easyenergyexpanded.contents": "Contents",
+  "guide.easyenergyexpanded.heat.first": "Heat 1: %s a tick",
+  "guide.easyenergyexpanded.heat": "Heat %s: %s a tick\n%sx %s",
+  "guide.easyenergyexpanded.tier": "%s (tier %s)",
+  "guide.easyenergyexpanded.cost": "%sx %s",
+  "guide.easyenergyexpanded.star.power": "Makes %s a tick",
+  "guide.easyenergyexpanded.star.size": "%s blocks wide",
+  "guide.easyenergyexpanded.star.blocks": "%s casing, %s glass, %s ports",
+  "guide.easyenergyexpanded.booster": "%s: x%s for %s minutes",
+  "guide.easyenergyexpanded.crystal.holds": "Holds %s",
+  "guide.easyenergyexpanded.crystal.holders": "Needs %sx%s holders",
+  "guide.easyenergyexpanded.crystal.from": "The one before, plus %sx %s"
 }

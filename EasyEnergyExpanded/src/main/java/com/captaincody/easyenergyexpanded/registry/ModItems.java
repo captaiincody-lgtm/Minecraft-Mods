@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.captaincody.easyenergyexpanded.EasyEnergyExpanded;
 import com.captaincody.easyenergyexpanded.crystal.EnergyCrystalItem;
+import com.captaincody.easyenergyexpanded.item.GuideBookItem;
 import com.captaincody.easyenergyexpanded.reactor.StarReactorItem;
 
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STAR_PORT = ITEMS.registerSimpleBlockItem("star_port", ModBlocks.STAR_PORT);
     public static final DeferredItem<BlockItem> CRYSTAL_HOLDER = ITEMS.registerSimpleBlockItem("crystal_holder", ModBlocks.CRYSTAL_HOLDER);
 
+    /** Explains the whole mod. The first Star Reactor gives one for free. */
+    public static final DeferredItem<GuideBookItem> GUIDE_BOOK = ITEMS.registerItem("guide_book", p -> new GuideBookItem(p.stacksTo(1)));
+
     /** Every tier of energy crystal, in order. */
     public static final List<DeferredItem<EnergyCrystalItem>> CRYSTALS = crystals();
 
@@ -37,6 +41,7 @@ public final class ModItems {
             .withTabsBefore(CreativeModeTabs.FUNCTIONAL_BLOCKS)
             .icon(() -> STAR_REACTOR.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
+                output.accept(GUIDE_BOOK.get());
                 output.accept(STAR_REACTOR.get());
                 output.accept(STAR_CASING.get());
                 output.accept(STAR_GLASS.get());
