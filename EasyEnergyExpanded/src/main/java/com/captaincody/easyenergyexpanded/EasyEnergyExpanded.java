@@ -8,6 +8,10 @@ import com.captaincody.easyenergyexpanded.registry.ModItems;
 import com.captaincody.easyenergyexpanded.registry.ModMenus;
 import com.captaincody.easyenergyexpanded.test.EnergyGameTests;
 
+import com.mojang.logging.LogUtils;
+
+import org.slf4j.Logger;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +25,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 @Mod(EasyEnergyExpanded.MODID)
 public class EasyEnergyExpanded {
     public static final String MODID = "easyenergyexpanded";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public EasyEnergyExpanded(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
