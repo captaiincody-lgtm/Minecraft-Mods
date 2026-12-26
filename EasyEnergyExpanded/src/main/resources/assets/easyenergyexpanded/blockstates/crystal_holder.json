@@ -1,0 +1,52 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "filled": "false"
+      },
+      "apply": {
+        "model": "easyenergyexpanded:block/holder"
+      }
+    },
+    {
+      "when": {
+        "filled": "true"
+      },
+      "apply": {
+        "model": "easyenergyexpanded:block/holder_filled"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "easyenergyexpanded:block/holder_wall_north"
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "easyenergyexpanded:block/holder_wall_south"
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "easyenergyexpanded:block/holder_wall_west"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "easyenergyexpanded:block/holder_wall_east"
+      }
+    }
+  ]
+}

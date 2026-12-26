@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "easyenergyexpanded:block/star_glass"
+    },
+    "formed=true": {
+      "model": "easyenergyexpanded:block/star_glass_formed"
+    }
+  }
+}
